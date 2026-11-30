@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-Project: Banking Exception Handling System</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#5b6579;--bd:#dfe3ec;--code:#14192a;--ck:#c792ea;--cs:#a5e075;--cc:#7f8aa8;--ct:#5ccfe6;--cn:#ffb86c;--ca:#ff8fa3}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#171d30;--tx:#e6e9f2;--mu:#98a2b8;--bd:#2a3350;--code:#0a0d19}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;white-space:nowrap}
+nav a{color:var(--tx);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--bd)}
+nav a:hover{background:var(--bd)}
+header{padding:32px 18px 8px;max-width:1000px;margin:auto}
+header h1{margin:0 0 6px;font-size:clamp(24px,5vw,36px)}
+header p{color:var(--mu);margin:0}
+main{max-width:1000px;margin:auto;padding:10px 14px 60px}
+section{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:12px;padding:18px 20px;margin:20px 0}
+section h2{margin:0 0 10px;color:var(--a);font-size:22px}
+section h3{margin:18px 0 6px;font-size:17px}
+.s1{--a:#e8590c}.s2{--a:#7048e8}.s3{--a:#0c8599}.s4{--a:#2f9e44}.s5{--a:#1971c2}.s6{--a:#c2255c}.s7{--a:#e67700}.s8{--a:#e03131}.s9{--a:#5f3dc4}.s10{--a:#099268}
+@media(prefers-color-scheme:dark){.s1{--a:#ff922b}.s2{--a:#9775fa}.s3{--a:#22b8cf}.s4{--a:#51cf66}.s5{--a:#4dabf7}.s6{--a:#f06595}.s7{--a:#fcc419}.s8{--a:#ff6b6b}.s9{--a:#b197fc}.s10{--a:#38d9a9}}
+p{margin:8px 0}
+code.i{background:var(--bd);padding:1px 6px;border-radius:5px;font-size:.9em}
+.co{border-radius:10px;padding:10px 14px;margin:12px 0;border-left:5px solid;font-size:15px}
+.co b.l{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.analogy{background:#fff4e6;border-color:#f76707;color:#5c2d00}
+.jvm{background:#e3fafc;border-color:#0c8599;color:#04353d}
+.tip{background:#ebfbee;border-color:#2f9e44;color:#103b1a}
+.mistake{background:#fff0f0;border-color:#e03131;color:#4a0d0d}
+@media(prefers-color-scheme:dark){.analogy{background:#3a2410;color:#ffd8a8}.jvm{background:#0b2f36;color:#c5f6fa}.tip{background:#12301a;color:#c3fae8}.mistake{background:#3a1515;color:#ffc9c9}}
+.cw{margin:12px 0;border-radius:10px;overflow:hidden;background:var(--code);border:1px solid #2b3350}
+.cb{display:flex;justify-content:space-between;align-items:center;background:#1d2440;color:#aab3cf;font:12px ui-monospace,monospace;padding:6px 10px}
+.cb button{background:#3b4a80;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+.cb button:hover{background:#5468b8}
+pre.code{margin:0;padding:12px 14px;overflow-x:auto;color:#e2e8f8;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
+.k{color:var(--ck)}.s{color:var(--cs)}.c{color:var(--cc);font-style:italic}.t{color:var(--ct)}.n{color:var(--cn)}.a{color:var(--ca)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2>div{min-width:0}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:-6px}
+.bad{background:#e03131}.good{background:#2f9e44}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--bd);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--bd)}
+td code{font-size:12.5px}
+svg{max-width:100%;height:auto;display:block;margin:10px auto}
+svg text{font:13px system-ui,sans-serif;fill:var(--tx)}
+svg .bx{fill:var(--card);stroke:var(--a,#888);stroke-width:2}
+svg .ln{stroke:var(--mu);stroke-width:1.6;fill:none}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:12px 0}
+.st{flex:1 1 140px;border:2px solid var(--a);border-radius:10px;padding:8px 10px;font-size:13.5px;background:var(--card)}
+.st b{display:block;color:var(--a);font-size:12px}
+.st.ok{border-color:#2f9e44}.st.ok b{color:#2f9e44}
+.st.no{border-color:#e03131;background:rgba(224,49,49,.08)}.st.no b{color:#e03131}
+.ar{align-self:center;color:var(--mu);font-weight:700}
+details{border:1px solid var(--bd);border-radius:10px;margin:10px 0;padding:8px 12px}
+summary{cursor:pointer;font-weight:700;color:var(--a)}
+.ck{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px dashed var(--bd);cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--a)}
+.ck input:checked+span{text-decoration:line-through;color:var(--mu)}
+.bar{height:10px;border-radius:99px;background:var(--bd);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--a);transition:width .3s}
+</style>
+</head>
+<body>
+<nav>
+<a href="#s1">1 What</a><a href="#s2">2 Recap</a><a href="#s3">3 JVM</a><a href="#s4">4 Design</a><a href="#s5">5 Code</a><a href="#s6">6 Walkthrough</a><a href="#s7">7 Scenarios</a><a href="#s8">8 Pitfalls</a><a href="#s9">9 Interview</a><a href="#s10">10 Checklist</a>
+</nav>
+<header>
+<h1>Mini-Project: Banking Exception Handling System</h1>
+<p>Ashish's 18-day sprint &middot; Exceptions + Generics in one project &middot; package <code class="i">org.ashish.learning.bank</code> &middot; Java 26, IntelliJ, Maven</p>
+</header>
+<main>
+
+<section id="s1" class="s1">
+<h2>1. What this project builds</h2>
+<p><b>We build a tiny bank that says "no" properly.</b> A request comes in (withdraw, deposit). If it is good, the bank does it. If it is bad, the bank refuses with a <b>clear reason</b> instead of crashing or silently doing the wrong thing.</p>
+<div class="co analogy"><b class="l">Analogy</b>You are a bank teller. A customer asks for 9,000 but has 3,000: you do not hand over random cash, you say "Insufficient funds: you have 3,000". Someone asks to deposit -500: you say "Invalid amount". Someone gives an account number that does not exist: "Account not found". Behind you is a <b>filing cabinet</b> (the repository) where every customer folder lives, and you fetch folders by ID.</div>
+<p>Technical terms in one line each:</p>
+<p><b>Exception</b> = an object that describes "something went wrong" and travels up the call stack until someone handles it.<br>
+<b>Repository</b> = a class whose only job is to store and fetch objects (our filing cabinet).<br>
+<b>Generic <code class="i">&lt;T&gt;</code></b> = one class that works for many types, so one repository serves Accounts and Transactions.</p>
+<p>What you will practise: <b>custom exceptions, checked vs unchecked, try/catch/finally, Optional, generics, records.</b></p>
+</section>
+
+<section id="s2" class="s2">
+<h2>2. Concepts recap</h2>
+<p>Quick refresh. Plain English first, then the term.</p>
+<p><b>Checked exception</b>: the compiler <b>forces</b> you to handle it (<code class="i">try/catch</code>) or pass it on (<code class="i">throws</code>). Use it when the caller can realistically recover, e.g. insufficient funds.</p>
+<p><b>Unchecked exception</b>: extends <code class="i">RuntimeException</code>; the compiler does not force anything. Use it for programmer mistakes or bad input, e.g. negative amount.</p>
+<p><b>Custom exception</b>: your own class extending <code class="i">Exception</code> or <code class="i">RuntimeException</code>, with a meaningful name and message.</p>
+<p><b>try / catch / finally</b>: <code class="i">try</code> = risky code; <code class="i">catch</code> = what to do on failure; <code class="i">finally</code> = always runs (cleanup).</p>
+<p><b><code class="i">throw</code> vs <code class="i">throws</code></b>: <code class="i">throw</code> creates and throws an exception object; <code class="i">throws</code> is a warning on the method signature.</p>
+<p><b>Generic class <code class="i">&lt;T&gt;</code></b>: a placeholder type filled in later: <code class="i">Repository&lt;Account&gt;</code>.</p>
+<svg viewBox="0 0 640 270" role="img" aria-label="Exception hierarchy">
+<line class="ln" x1="320" y1="44" x2="320" y2="62"/><line class="ln" x1="320" y1="62" x2="150" y2="62"/><line class="ln" x1="320" y1="62" x2="480" y2="62"/><line class="ln" x1="150" y1="62" x2="150" y2="78"/><line class="ln" x1="480" y1="62" x2="480" y2="78"/>
+<line class="ln" x1="150" y1="116" x2="150" y2="150"/><line class="ln" x1="150" y1="150" x2="75" y2="150"/><line class="ln" x1="150" y1="150" x2="245" y2="150"/><line class="ln" x1="75" y1="150" x2="75" y2="166"/><line class="ln" x1="245" y1="150" x2="245" y2="166"/>
+<rect class="bx" x="250" y="8" width="140" height="36" rx="8"/><text x="320" y="31" text-anchor="middle">Throwable</text>
+<rect class="bx" x="80" y="78" width="140" height="38" rx="8"/><text x="150" y="101" text-anchor="middle">Exception</text>
+<rect class="bx" x="410" y="78" width="140" height="38" rx="8" style="stroke:#e03131"/><text x="480" y="95" text-anchor="middle">Error</text><text x="480" y="110" text-anchor="middle" style="font-size:11px">(JVM problems: don't catch)</text>
+<rect class="bx" x="0" y="166" width="150" height="56" rx="8" style="stroke:#e03131"/><text x="75" y="188" text-anchor="middle">InsufficientFunds</text><text x="75" y="204" text-anchor="middle" style="font-size:11px">CHECKED (ours)</text>
+<rect class="bx" x="170" y="166" width="150" height="56" rx="8" style="stroke:#2f9e44"/><text x="245" y="186" text-anchor="middle">RuntimeException</text><text x="245" y="204" text-anchor="middle" style="font-size:11px">UNCHECKED family</text>
+<line class="ln" x1="245" y1="222" x2="245" y2="236"/><line class="ln" x1="245" y1="236" x2="160" y2="236"/><line class="ln" x1="245" y1="236" x2="360" y2="236"/><line class="ln" x1="160" y1="236" x2="160" y2="244"/><line class="ln" x1="360" y1="236" x2="360" y2="244"/>
+<text x="160" y="262" text-anchor="middle" style="font-size:12px">InvalidAmount</text><text x="360" y="262" text-anchor="middle" style="font-size:12px">AccountNotFound</text>
+</svg>
+<div class="co tip"><b class="l">Interview tip</b>Checked = everything under <code class="i">Exception</code> <b>except</b> <code class="i">RuntimeException</code> and its children. <code class="i">Error</code> is also unchecked, but you should not catch it.</div>
+</section>
+
+<section id="s3" class="s3">
+<h2>3. JVM view: what happens when you throw</h2>
+<p><b>An exception is an ordinary object.</b> <code class="i">new InsufficientFundsException(...)</code> allocates it on the <b>heap</b>, just like any object. Only the <b>reference</b> travels around. The object also captures a snapshot of the call stack (the "stack trace") at the moment it is created.</p>
+<p><b>Stack unwinding</b> = when <code class="i">throw</code> runs, the JVM stops the current method, pops its frame, and checks the caller: "do you have a matching catch?" If not, it pops that frame too, and so on, until a catch is found or <code class="i">main</code> is left (then the program dies with a stack trace).</p>
+<svg viewBox="0 0 640 290" role="img" aria-label="Call stack unwinding">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--mu)"/></marker></defs>
+<text x="110" y="18" text-anchor="middle" style="font-weight:700">Stack (top = newest)</text>
+<rect x="20" y="30" width="180" height="46" rx="6" style="fill:rgba(224,49,49,.15);stroke:#e03131;stroke-width:2"/><text x="110" y="49" text-anchor="middle">withdraw()</text><text x="110" y="66" text-anchor="middle" style="font-size:11px">throw new InsufficientFunds...</text>
+<rect x="20" y="82" width="180" height="46" rx="6" class="bx"/><text x="110" y="109" text-anchor="middle">BankService frame</text>
+<rect x="20" y="134" width="180" height="46" rx="6" class="bx"/><text x="110" y="161" text-anchor="middle">Demo.main() has try/catch</text>
+<text x="110" y="205" text-anchor="middle" style="font-size:12px">1. throw &#8594; 2. pop withdraw &#8594; 3. main catches</text>
+<path class="ln" d="M205 52 C300 52 330 80 400 80" marker-end="url(#ah)"/>
+<text x="500" y="18" text-anchor="middle" style="font-weight:700">Heap</text>
+<rect x="400" y="30" width="200" height="110" rx="8" style="fill:rgba(12,133,153,.12);stroke:#0c8599;stroke-width:2"/>
+<text x="500" y="54" text-anchor="middle">InsufficientFundsException</text>
+<text x="500" y="76" text-anchor="middle" style="font-size:12px">message = "Account ACC-101 has..."</text>
+<text x="500" y="94" text-anchor="middle" style="font-size:12px">balance = 3000.0, requested = 9000.0</text>
+<text x="500" y="112" text-anchor="middle" style="font-size:12px">stackTrace = [withdraw, main]</text>
+<text x="500" y="130" text-anchor="middle" style="font-size:12px">cause = null</text>
+<text x="320" y="270" text-anchor="middle" style="font-size:12px">The reference <tspan style="font-weight:700">e</tspan> in catch points to the same heap object.</text>
+</svg>
+<div class="co jvm"><b class="l">JVM view</b>Frames are popped in LIFO order. Creating exceptions is relatively costly because the JVM fills in the stack trace (<code class="i">fillInStackTrace</code>). So: don't use exceptions for normal flow control.</div>
+</section>
+
+<section id="s4" class="s4">
+<h2>4. Project design</h2>
+<p>Before code, the map. <b>Each class has one job.</b></p>
+<div class="tw"><table>
+<tr><th>Class</th><th>Kind</th><th>Job</th></tr>
+<tr><td><code>InsufficientFundsException</code></td><td>checked</td><td>Balance too low. Caller must handle.</td></tr>
+<tr><td><code>InvalidAmountException</code></td><td>unchecked</td><td>Amount &le; 0. A caller bug.</td></tr>
+<tr><td><code>AccountNotFoundException</code></td><td>unchecked</td><td>No account with that ID.</td></tr>
+<tr><td><code>Repository&lt;T&gt;</code></td><td>interface</td><td><code>save</code>, <code>findById</code> (Optional), <code>findAll</code></td></tr>
+<tr><td><code>InMemoryRepository&lt;T&gt;</code></td><td>generic class</td><td>Stores objects in a Map (our filing cabinet)</td></tr>
+<tr><td><code>Account</code>, <code>Transaction</code></td><td>records</td><td>Immutable data holders</td></tr>
+<tr><td><code>BankService</code></td><td>service</td><td>The teller: rules + throws exceptions</td></tr>
+<tr><td><code>BankDemo</code></td><td>main()</td><td>Runs the scenarios</td></tr>
+</table></div>
+<svg viewBox="0 0 640 270" role="img" aria-label="Class diagram">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--mu)"/></marker></defs>
+<rect class="bx" x="10" y="10" width="140" height="44" rx="8"/><text x="80" y="37" text-anchor="middle">BankDemo (main)</text>
+<rect class="bx" x="250" y="10" width="140" height="44" rx="8"/><text x="320" y="37" text-anchor="middle">BankService</text>
+<line class="ln" x1="150" y1="32" x2="248" y2="32" marker-end="url(#a2)"/><text x="200" y="26" text-anchor="middle" style="font-size:11px">calls</text>
+<rect class="bx" x="250" y="110" width="140" height="44" rx="8"/><text x="320" y="130" text-anchor="middle">Repository&lt;T&gt;</text><text x="320" y="146" text-anchor="middle" style="font-size:11px">interface</text>
+<line class="ln" x1="320" y1="54" x2="320" y2="108" marker-end="url(#a2)"/><text x="360" y="86" style="font-size:11px">uses (x2)</text>
+<rect class="bx" x="250" y="205" width="140" height="44" rx="8"/><text x="320" y="224" text-anchor="middle">InMemoryRepository&lt;T&gt;</text><text x="320" y="240" text-anchor="middle" style="font-size:11px">implements</text>
+<line class="ln" x1="320" y1="205" x2="320" y2="156" stroke-dasharray="5 4" marker-end="url(#a2)"/>
+<rect class="bx" x="470" y="110" width="150" height="44" rx="8"/><text x="545" y="137" text-anchor="middle">Account / Transaction</text>
+<line class="ln" x1="392" y1="132" x2="468" y2="132" stroke-dasharray="5 4" marker-end="url(#a2)"/><text x="430" y="124" text-anchor="middle" style="font-size:11px">T =</text>
+<rect class="bx" x="10" y="110" width="200" height="130" rx="8" style="stroke:#e03131"/><text x="110" y="132" text-anchor="middle" style="font-weight:700">Exceptions</text>
+<text x="110" y="156" text-anchor="middle" style="font-size:12px">InsufficientFunds (checked)</text><text x="110" y="178" text-anchor="middle" style="font-size:12px">InvalidAmount (unchecked)</text><text x="110" y="200" text-anchor="middle" style="font-size:12px">AccountNotFound (unchecked)</text>
+<line class="ln" x1="250" y1="40" x2="210" y2="110" marker-end="url(#a2)"/><text x="250" y="90" text-anchor="end" style="font-size:11px">throws</text>
+</svg>
+<div class="co analogy"><b class="l">Analogy</b><code class="i">Repository&lt;T&gt;</code> is the <b>filing cabinet's rule-book</b> ("you can file, fetch by ID, list all"). <code class="i">InMemoryRepository</code> is one real cabinet. Tomorrow you could swap it for a database cabinet and the teller would not notice.</div>
+</section>
+
+<section id="s5" class="s5">
+<h2>5. Full code, class by class</h2>
+<p>All files go in <code class="i">src/main/java/org/ashish/learning/bank/</code>. <b>Read the comments first, then type the code yourself</b>; copy only to check. Variables use interfaces (<code class="i">List</code>, <code class="i">Map</code>) on the left side.</p>
+<p><b>Why double?</b> To keep focus on exceptions. Real banks use <code class="i">BigDecimal</code>, because <code class="i">double</code> cannot represent money exactly.</p>
+
+<h3>5.1 InsufficientFundsException (checked)</h3>
+<p>Extends <code class="i">Exception</code>, so callers are forced to deal with it. It carries data (balance, requested) and offers a constructor that keeps a <b>cause</b>.</p>
+<div class="cw"><div class="cb"><span>InsufficientFundsException.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+// extends Exception (not RuntimeException) = CHECKED: the compiler forces callers to handle it
+public class InsufficientFundsException extends Exception {
+
+    private final double balance;   // what the account holds
+    private final double requested; // what the customer asked for
+
+    public InsufficientFundsException(String accountId, double balance, double requested) {
+        // super(message) hands the text to Exception so getMessage() works
+        super("Account " + accountId + " has " + balance + " but " + requested + " was requested");
+        this.balance = balance;
+        this.requested = requested;
+    }
+
+    // Cause-carrying constructor: wraps a lower-level error WITHOUT losing it
+    public InsufficientFundsException(String message, Throwable cause) {
+        super(message, cause); // the cause shows up as "Caused by:" in the stack trace
+        this.balance = 0;
+        this.requested = 0;
+    }
+
+    public double getBalance() { return balance; }
+    public double getRequested() { return requested; }
+}</pre></div>
+
+<h3>5.2 InvalidAmountException (unchecked)</h3>
+<p>Extends <code class="i">RuntimeException</code>: no <code class="i">throws</code> needed anywhere. A negative amount is a caller bug, not a normal business outcome.</p>
+<div class="cw"><div class="cb"><span>InvalidAmountException.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+// extends RuntimeException = UNCHECKED: no try/catch or throws forced
+public class InvalidAmountException extends RuntimeException {
+
+    public InvalidAmountException(double amount) {
+        // builds a clear reason that includes the bad value
+        super("Amount must be positive but was " + amount);
+    }
+}</pre></div>
+
+<h3>5.3 AccountNotFoundException (unchecked)</h3>
+<div class="cw"><div class="cb"><span>AccountNotFoundException.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+public class AccountNotFoundException extends RuntimeException {
+
+    public AccountNotFoundException(String accountId) {
+        super("Account not found: " + accountId); // message names the missing ID
+    }
+}</pre></div>
+
+<h3>5.4 Account and Transaction (records)</h3>
+<p><b>Record</b> = a short way to write an immutable data class. Java auto-generates the constructor, getters (<code class="i">id()</code>, not <code class="i">getId()</code>), <code class="i">equals</code>, <code class="i">hashCode</code>, <code class="i">toString</code>. Immutable means we never edit an Account; we create a new one with the new balance.</p>
+<div class="cw"><div class="cb"><span>Account.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+// one line gives us constructor, getters, equals, hashCode and toString
+public record Account(String id, String holder, double balance) {
+
+    // records are immutable, so "changing" the balance means creating a NEW Account
+    public Account withBalance(double newBalance) {
+        return new Account(id, holder, newBalance);
+    }
+}</pre></div>
+<div class="cw"><div class="cb"><span>Transaction.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+// type is "DEPOSIT" or "WITHDRAW"; status is "SUCCESS" or "FAILED"
+public record Transaction(String id, String accountId, String type, double amount, String status) {
+}</pre></div>
+
+<h3>5.5 Repository&lt;T&gt; and InMemoryRepository&lt;T&gt;</h3>
+<p>The interface is the contract. <code class="i">findById</code> returns <b><code class="i">Optional&lt;T&gt;</code></b>: a box that is either holding a value or empty. This forces callers to think about "what if it is not there?" instead of hitting a surprise <code class="i">NullPointerException</code>.</p>
+<div class="cw"><div class="cb"><span>Repository.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+import java.util.List;
+import java.util.Optional;
+
+// T is a placeholder: Repository&lt;Account&gt;, Repository&lt;Transaction&gt;...
+public interface Repository&lt;T&gt; {
+
+    void save(T item);                  // add new or replace existing
+
+    Optional&lt;T&gt; findById(String id);    // empty box if not found (never null)
+
+    List&lt;T&gt; findAll();                  // everything in the cabinet
+}</pre></div>
+<p>The implementation needs to know <b>how to get the ID</b> out of any <code class="i">T</code>. We pass that in as a <code class="i">Function</code> (a small piece of behaviour), e.g. <code class="i">Account::id</code>.</p>
+<div class="cw"><div class="cb"><span>InMemoryRepository.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+
+public class InMemoryRepository&lt;T&gt; implements Repository&lt;T&gt; {
+
+    // interface on the left, LinkedHashMap on the right (keeps insertion order)
+    private final Map&lt;String, T&gt; store = new LinkedHashMap&lt;&gt;();
+
+    // tells us how to read the ID from a T, e.g. Account::id
+    private final Function&lt;T, String&gt; idExtractor;
+
+    public InMemoryRepository(Function&lt;T, String&gt; idExtractor) {
+        this.idExtractor = idExtractor;
+    }
+
+    @Override
+    public void save(T item) {
+        store.put(idExtractor.apply(item), item); // same ID = replace the old one
+    }
+
+    @Override
+    public Optional&lt;T&gt; findById(String id) {
+        return Optional.ofNullable(store.get(id)); // null becomes an empty Optional
+    }
+
+    @Override
+    public List&lt;T&gt; findAll() {
+        return new ArrayList&lt;&gt;(store.values()); // a copy, so callers can't change our map
+    }
+}</pre></div>
+
+<h3>5.6 BankService</h3>
+<p>The teller. Rules live here: <b>validate first, then look up, then act, then record.</b> It uses <code class="i">orElseThrow</code> to turn an empty Optional into <code class="i">AccountNotFoundException</code>.</p>
+<div class="cw"><div class="cb"><span>BankService.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+import java.util.List;
+
+public class BankService {
+
+    private final Repository&lt;Account&gt; accounts;           // filing cabinet 1
+    private final Repository&lt;Transaction&gt; transactions;   // filing cabinet 2
+
+    // dependencies are passed in, so the service doesn't care which repository it gets
+    public BankService(Repository&lt;Account&gt; accounts, Repository&lt;Transaction&gt; transactions) {
+        this.accounts = accounts;
+        this.transactions = transactions;
+    }
+
+    public Account openAccount(String id, String holder, double opening) {
+        requirePositive(opening);                        // reject bad input first
+        Account account = new Account(id, holder, opening);
+        accounts.save(account);
+        return account;
+    }
+
+    public void deposit(String id, double amount) {
+        requirePositive(amount);                         // throws InvalidAmountException
+        Account acc = findAccount(id);                   // throws AccountNotFoundException
+        accounts.save(acc.withBalance(acc.balance() + amount));
+        record(id, "DEPOSIT", amount, "SUCCESS");
+    }
+
+    // "throws" warns callers: this method can fail with a CHECKED exception
+    public void withdraw(String id, double amount) throws InsufficientFundsException {
+        requirePositive(amount);
+        Account acc = findAccount(id);
+        if (acc.balance() &lt; amount) {
+            record(id, "WITHDRAW", amount, "FAILED");    // keep an audit trail of the refusal
+            // "throw" creates the exception object and starts the stack unwinding
+            throw new InsufficientFundsException(id, acc.balance(), amount);
+        }
+        accounts.save(acc.withBalance(acc.balance() - amount));
+        record(id, "WITHDRAW", amount, "SUCCESS");
+    }
+
+    public double getBalance(String id) {
+        return findAccount(id).balance();
+    }
+
+    public List&lt;Transaction&gt; history() {
+        return transactions.findAll();
+    }
+
+    // Optional empty? -&gt; turn it into a meaningful exception (lambda creates it only when needed)
+    private Account findAccount(String id) {
+        return accounts.findById(id).orElseThrow(() -&gt; new AccountNotFoundException(id));
+    }
+
+    private void requirePositive(double amount) {
+        if (amount &lt;= 0) {
+            throw new InvalidAmountException(amount);
+        }
+    }
+
+    private void record(String accountId, String type, double amount, String status) {
+        String txId = "TX-" + (transactions.findAll().size() + 1); // TX-1, TX-2...
+        transactions.save(new Transaction(txId, accountId, type, amount, status));
+    }
+}</pre></div>
+
+<h3>5.7 BankDemo (main)</h3>
+<p>One <code class="i">try</code> with several small <code class="i">try/catch</code> blocks, so you see each exception type handled on its own. Notice we catch the <b>specific</b> types, not <code class="i">Exception</code>.</p>
+<div class="cw"><div class="cb"><span>BankDemo.java</span></div><pre class="code">package org.ashish.learning.bank;
+
+import java.util.List;
+
+public class BankDemo {
+
+    public static void main(String[] args) {
+        // T is decided here: Account for one cabinet, Transaction for the other
+        Repository&lt;Account&gt; accountRepo = new InMemoryRepository&lt;&gt;(Account::id);
+        Repository&lt;Transaction&gt; txRepo = new InMemoryRepository&lt;&gt;(Transaction::id);
+        BankService bank = new BankService(accountRepo, txRepo);
+
+        try {
+            Account acc = bank.openAccount("ACC-101", "Ashish", 5000.0);
+            System.out.println("Opened: " + acc);                          // line A
+
+            try {
+                bank.withdraw("ACC-101", 2000.0);                          // success
+                System.out.println("Withdraw OK. New balance: " + bank.getBalance("ACC-101"));
+                bank.withdraw("ACC-101", 9000.0);                          // too much!
+            } catch (InsufficientFundsException e) {                       // checked: required
+                System.out.println("Refused: " + e.getMessage());
+            }
+
+            try {
+                bank.deposit("ACC-101", -500.0);                           // bad amount
+            } catch (InvalidAmountException e) {                           // unchecked: optional but wise
+                System.out.println("Refused: " + e.getMessage());
+            }
+
+            try {
+                bank.deposit("ACC-999", 100.0);                            // no such account
+            } catch (AccountNotFoundException e) {
+                System.out.println("Refused: " + e.getMessage());
+            }
+
+            List&lt;Transaction&gt; history = bank.history();
+            for (Transaction tx : history) {
+                System.out.println(tx);
+            }
+        } finally {
+            // finally ALWAYS runs: good place for cleanup
+            System.out.println("Demo finished (finally always runs)");
+        }
+    }
+}</pre></div>
+</section>
+
+<section id="s6" class="s6">
+<h2>6. Walkthrough of main() and expected output</h2>
+<p>Run <code class="i">BankDemo</code> and compare. <b>If your output differs, trace the line, don't guess.</b></p>
+<div class="tw"><table>
+<tr><th>#</th><th>What the line does</th><th>Printed output</th></tr>
+<tr><td>1</td><td>Creates both repositories and the service. <code>Account::id</code> tells the repo how to find an ID.</td><td><i>(nothing)</i></td></tr>
+<tr><td>2</td><td><code>openAccount</code> validates 5000 &gt; 0, saves Account, returns it. Record <code>toString</code> prints.</td><td><code>Opened: Account[id=ACC-101, holder=Ashish, balance=5000.0]</code></td></tr>
+<tr><td>3</td><td><code>withdraw 2000</code>: 5000 &ge; 2000, saves new Account(3000), logs TX-1 SUCCESS. Then prints balance.</td><td><code>Withdraw OK. New balance: 3000.0</code></td></tr>
+<tr><td>4</td><td><code>withdraw 9000</code>: 3000 &lt; 9000, logs TX-2 FAILED, throws checked exception, caught by the first <code>catch</code>.</td><td><code>Refused: Account ACC-101 has 3000.0 but 9000.0 was requested</code></td></tr>
+<tr><td>5</td><td><code>deposit -500</code>: <code>requirePositive</code> throws at once. Nothing saved, nothing logged.</td><td><code>Refused: Amount must be positive but was -500.0</code></td></tr>
+<tr><td>6</td><td><code>deposit</code> to ACC-999: <code>findById</code> returns empty Optional, <code>orElseThrow</code> throws.</td><td><code>Refused: Account not found: ACC-999</code></td></tr>
+<tr><td>7</td><td>Loops over history (two transactions).</td><td><code>Transaction[id=TX-1, accountId=ACC-101, type=WITHDRAW, amount=2000.0, status=SUCCESS]</code><br><code>Transaction[id=TX-2, accountId=ACC-101, type=WITHDRAW, amount=9000.0, status=FAILED]</code></td></tr>
+<tr><td>8</td><td><code>finally</code> block runs last.</td><td><code>Demo finished (finally always runs)</code></td></tr>
+</table></div>
+<div class="co mistake"><b class="l">Common mistake</b>Expecting the FAILED transaction to be missing. We deliberately log it <b>before</b> throwing. The negative deposit, however, is rejected before any logging, so it never appears.</div>
+</section>
+
+<section id="s7" class="s7">
+<h2>7. Three banking scenarios</h2>
+<p>Each scenario is a path through <code class="i">BankService</code>. Follow the boxes left to right (they wrap on phones). <b>Green = good path, red = exception.</b></p>
+
+<h3>Scenario A: successful withdrawal (balance 5000, withdraw 2000)</h3>
+<div class="flow">
+<div class="st"><b>1 CALL</b>main calls withdraw("ACC-101", 2000)</div><span class="ar">&#8594;</span>
+<div class="st"><b>2 VALIDATE</b>requirePositive(2000) passes</div><span class="ar">&#8594;</span>
+<div class="st"><b>3 LOOKUP</b>findById returns Optional with Account</div><span class="ar">&#8594;</span>
+<div class="st"><b>4 CHECK</b>5000 &ge; 2000, enough money</div><span class="ar">&#8594;</span>
+<div class="st"><b>5 SAVE</b>new Account(balance 3000) saved</div><span class="ar">&#8594;</span>
+<div class="st ok"><b>6 DONE</b>TX-1 SUCCESS, method returns normally</div>
+</div>
+
+<h3>Scenario B: insufficient funds (balance 3000, withdraw 9000)</h3>
+<div class="flow">
+<div class="st"><b>1 CALL</b>main calls withdraw("ACC-101", 9000)</div><span class="ar">&#8594;</span>
+<div class="st"><b>2 VALIDATE</b>amount positive, OK</div><span class="ar">&#8594;</span>
+<div class="st"><b>3 LOOKUP</b>Account found</div><span class="ar">&#8594;</span>
+<div class="st no"><b>4 CHECK FAILS</b>3000 &lt; 9000</div><span class="ar">&#8594;</span>
+<div class="st"><b>5 LOG</b>TX-2 FAILED recorded</div><span class="ar">&#8594;</span>
+<div class="st no"><b>6 THROW</b>new InsufficientFundsException on heap</div><span class="ar">&#8594;</span>
+<div class="st no"><b>7 UNWIND</b>withdraw frame popped</div><span class="ar">&#8594;</span>
+<div class="st ok"><b>8 CATCH</b>main's catch prints "Refused: ..."</div>
+</div>
+
+<h3>Scenario C: negative deposit (deposit -500)</h3>
+<div class="flow">
+<div class="st"><b>1 CALL</b>main calls deposit("ACC-101", -500)</div><span class="ar">&#8594;</span>
+<div class="st no"><b>2 VALIDATE FAILS</b>-500 &le; 0</div><span class="ar">&#8594;</span>
+<div class="st no"><b>3 THROW</b>new InvalidAmountException(-500)</div><span class="ar">&#8594;</span>
+<div class="st"><b>4 SKIPPED</b>No lookup, no save, no log</div><span class="ar">&#8594;</span>
+<div class="st ok"><b>5 CATCH</b>main's catch prints reason</div>
+</div>
+<div class="co tip"><b class="l">Interview tip</b>"Fail fast": validate input at the top of the method, so bad data never touches your state. Scenario C shows why order matters.</div>
+</section>
+
+<section id="s8" class="s8">
+<h2>8. Common pitfalls</h2>
+<p>Four mistakes that appear in real code reviews. <b>Left is wrong, right is the fix.</b></p>
+
+<h3>Pitfall 1: catching Exception too broadly</h3>
+<p>Catching <code class="i">Exception</code> also swallows bugs like <code class="i">NullPointerException</code> and hides what actually failed.</p>
+<div class="grid2"><div><span class="tag bad">WRONG</span><div class="cw"><pre class="code">try {
+    bank.withdraw("ACC-101", 9000.0);
+} catch (Exception e) {
+    // treats EVERYTHING the same
+    System.out.println("Something failed");
+}</pre></div></div><div><span class="tag good">RIGHT</span><div class="cw"><pre class="code">try {
+    bank.withdraw("ACC-101", 9000.0);
+} catch (InsufficientFundsException e) {
+    System.out.println(e.getMessage());
+} catch (AccountNotFoundException e) {
+    System.out.println(e.getMessage());
+}</pre></div></div></div>
+
+<h3>Pitfall 2: empty catch block</h3>
+<p>The error vanishes. Nobody knows money was refused.</p>
+<div class="grid2"><div><span class="tag bad">WRONG</span><div class="cw"><pre class="code">try {
+    bank.withdraw("ACC-101", 9000.0);
+} catch (InsufficientFundsException e) {
+    // empty: error silently swallowed
+}</pre></div></div><div><span class="tag good">RIGHT</span><div class="cw"><pre class="code">try {
+    bank.withdraw("ACC-101", 9000.0);
+} catch (InsufficientFundsException e) {
+    // at minimum: log it with the reason
+    System.err.println("Withdraw refused: " + e.getMessage());
+}</pre></div></div></div>
+
+<h3>Pitfall 3: losing the cause when rethrowing</h3>
+<p>If you wrap an exception, <b>pass the original as the cause</b>. Otherwise the real root problem is gone from the stack trace.</p>
+<div class="grid2"><div><span class="tag bad">WRONG</span><div class="cw"><pre class="code">catch (InsufficientFundsException e) {
+    // new exception, old one lost forever
+    throw new RuntimeException("Payment failed");
+}</pre></div></div><div><span class="tag good">RIGHT</span><div class="cw"><pre class="code">catch (InsufficientFundsException e) {
+    // "e" travels along as the cause
+    throw new RuntimeException("Payment failed", e);
+}</pre></div></div></div>
+
+<h3>Pitfall 4: orElseThrow() on an empty Optional without a meaning</h3>
+<p>The no-argument <code class="i">orElseThrow()</code> throws a vague <code class="i">NoSuchElementException</code>. Giving your own exception says exactly what is missing.</p>
+<div class="grid2"><div><span class="tag bad">WRONG</span><div class="cw"><pre class="code">// empty Optional -> NoSuchElementException
+// message: "No value present" (useless)
+Account acc = accountRepo
+        .findById("ACC-999")
+        .orElseThrow();</pre></div></div><div><span class="tag good">RIGHT</span><div class="cw"><pre class="code">Account acc = accountRepo
+        .findById("ACC-999")
+        .orElseThrow(() -> new AccountNotFoundException("ACC-999"));
+// message: "Account not found: ACC-999"</pre></div></div></div>
+<div class="co mistake"><b class="l">Common mistake</b>Calling <code class="i">Optional.get()</code> without checking. It has the same problem as <code class="i">orElseThrow()</code>, plus it hides the intent. Prefer <code class="i">orElseThrow(custom)</code>, <code class="i">orElse</code>, or <code class="i">ifPresent</code>.</div>
+</section>
+
+<section id="s9" class="s9">
+<h2>9. Interview questions</h2>
+<p>Try to answer in your own words <b>before</b> opening. Click a question to reveal a short answer.</p>
+<details><summary>Q1. Checked vs unchecked exceptions: what is the difference and when do you use each?</summary>
+<p><b>Checked</b> exceptions extend <code>Exception</code> (not <code>RuntimeException</code>); the compiler forces you to catch or declare them. Use them when the caller can reasonably recover (insufficient funds). <b>Unchecked</b> extend <code>RuntimeException</code>; no compiler enforcement. Use them for programming errors or invalid input (negative amount).</p></details>
+<details><summary>Q2. What does finally do, and does it always run?</summary>
+<p><code>finally</code> runs after try/catch whether or not an exception happened, so it is used for cleanup (close connections, release locks). It does not run only if the JVM stops first, e.g. <code>System.exit()</code> or a crash.</p></details>
+<details><summary>Q3. Why does findById return Optional&lt;T&gt; instead of null?</summary>
+<p>Optional makes "might be missing" part of the method's signature, so callers must deal with it and avoid a surprise <code>NullPointerException</code>. We then convert an empty Optional into a meaningful <code>AccountNotFoundException</code> using <code>orElseThrow(...)</code>.</p></details>
+<details><summary>Q4. What happens in the JVM when an exception is thrown and not caught in the current method?</summary>
+<p>The exception object is created on the heap with a stack trace. The JVM pops the current frame and looks for a matching catch in the caller, and keeps unwinding up the call stack. If none is found, the thread terminates and the stack trace is printed.</p></details>
+<details><summary>Q5. How do you wrap an exception without losing the original?</summary>
+<p>Pass it as the cause: <code>throw new CustomException("message", e)</code>. The cause is stored in the new exception and printed as "Caused by:", which is crucial for debugging. Dropping it hides the root problem.</p></details>
+</section>
+
+<section id="s10" class="s10">
+<h2>10. Checklist</h2>
+<p>Tick each box when it is <b>really</b> true. Your ticks are saved in this browser.</p>
+<div class="bar"><i id="pb"></i></div>
+<p id="pt" style="font-size:14px;color:var(--mu)"></p>
+<label class="ck"><input type="checkbox" data-k="c1"><span>I can explain checked vs unchecked exceptions</span></label>
+<label class="ck"><input type="checkbox" data-k="c2"><span>I can write a custom exception with a cause</span></label>
+<label class="ck"><input type="checkbox" data-k="c3"><span>I can explain why Optional is used in findById</span></label>
+<label class="ck"><input type="checkbox" data-k="c4"><span>I can trace an exception through the call stack</span></label>
+<label class="ck"><input type="checkbox" data-k="c5"><span>I ran the demo and the output matches</span></label>
+<label class="ck"><input type="checkbox" data-k="c6"><span>I committed this to GitHub</span></label>
+</section>
+
+</main>
+<script>
+(function(){
+var KW=/^(package|import|public|private|protected|static|final|class|interface|record|extends|implements|throws|throw|new|return|if|else|try|catch|finally|void|this|super|null|true|false|int|double|boolean|for|while|var)$/;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function hl(src){
+  var re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|(@\w+)|\b([A-Za-z_]\w*)\b|(\b\d+(?:\.\d+)?\b)/g,out='',last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    if(m[1])out+='<span class="c">'+esc(m[1])+'</span>';
+    else if(m[2])out+='<span class="s">'+esc(m[2])+'</span>';
+    else if(m[3])out+='<span class="a">'+esc(m[3])+'</span>';
+    else if(m[4]){
+      if(KW.test(m[4]))out+='<span class="k">'+m[4]+'</span>';
+      else if(/^[A-Z]/.test(m[4]))out+='<span class="t">'+m[4]+'</span>';
+      else out+=m[4];
+    } else out+='<span class="n">'+m[5]+'</span>';
+    last=re.lastIndex;
+  }
+  return out+esc(src.slice(last));
+}
+function copy(text,btn){
+  var done=function(){var o=btn.textContent;btn.textContent='Copied!';setTimeout(function(){btn.textContent=o;},1400);};
+  function fallback(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}else fallback();
+}
+document.querySelectorAll('pre.code').forEach(function(pre){
+  var raw=pre.textContent.replace(/^\n/,'').replace(/\s+$/,'');
+  pre.innerHTML=hl(raw);
+  var wrap=pre.parentNode,bar=wrap.querySelector('.cb');
+  if(!bar){bar=document.createElement('div');bar.className='cb';bar.innerHTML='<span>java</span>';wrap.insertBefore(bar,pre);}
+  var b=document.createElement('button');b.type='button';b.textContent='Copy';
+  b.addEventListener('click',function(){copy(raw,b);});
+  bar.appendChild(b);
+});
+var boxes=document.querySelectorAll('.ck input'),KEY='mini_project_checks';
+var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+function upd(){
+  var n=0;boxes.forEach(function(x){if(x.checked)n++;});
+  document.getElementById('pb').style.width=(n/boxes.length*100)+'%';
+  document.getElementById('pt').textContent=n+' of '+boxes.length+' done'+(n===boxes.length?' - project complete!':'');
+}
+boxes.forEach(function(x){
+  x.checked=!!saved[x.dataset.k];
+  x.addEventListener('change',function(){
+    saved[x.dataset.k]=x.checked;
+    try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+    upd();
+  });
+});
+upd();
+})();
+</script>
+</body>
+</html>
