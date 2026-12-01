@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generics</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#5b6478;--bd:#e2e6f0;--pri:#5b4bdb;--grn:#0f9d6b;--org:#e07a10;--red:#d6405a;--blu:#1f7ae0;--code:#14192b;--codetx:#e6e9f5}
+@media(prefers-color-scheme:dark){:root{--bg:#10131d;--card:#1a1f2e;--tx:#e8ebf5;--mu:#9aa3ba;--bd:#2c3348;--pri:#8f82ff;--grn:#35d09a;--org:#ffa24a;--red:#ff6b85;--blu:#5aa6ff;--code:#0b0e17}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:linear-gradient(135deg,#5b4bdb,#1f7ae0 60%,#0f9d6b);color:#fff;padding:40px 20px;text-align:center}
+header h1{margin:0;font-size:2.2rem}header p{margin:6px 0 0;opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:6px;overflow-x:auto;padding:8px 12px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--pri);font-weight:600;font-size:.85rem;padding:5px 10px;border-radius:99px;background:var(--bg)}
+main{max-width:920px;margin:auto;padding:20px 16px 60px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px;margin:22px 0;border-top:6px solid var(--c,var(--pri))}
+section h2{margin:0 0 12px;color:var(--c,var(--pri))}h3{margin:22px 0 8px}code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:.92em}
+.note,.tip,.warn,.bank{border-left:5px solid;border-radius:10px;padding:10px 14px;margin:12px 0}
+.note{background:#1f7ae01a;border-color:var(--blu)}.tip{background:#0f9d6b1a;border-color:var(--grn)}.warn{background:#d6405a1a;border-color:var(--red)}.bank{background:#e07a101f;border-color:var(--org)}
+.note::before{content:"📘 Term: ";font-weight:700}.tip::before{content:"✅ Remember: ";font-weight:700}.warn::before{content:"⚠️ Careful: ";font-weight:700}.bank::before{content:"🏦 Banking analogy: ";font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.card{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg)}
+.card b{color:var(--c2,var(--pri))}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:14px 0}.flow>div{flex:1;min-width:200px;border-radius:12px;padding:12px;color:#fff;font-size:.9rem}.flow .ar{flex:0 0 auto;min-width:0;background:none;color:var(--mu);font-size:1.6rem;align-self:center;padding:0}
+.flow code{background:#0003;color:#fff}
+pre{background:var(--code);color:var(--codetx);border-radius:12px;padding:14px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;position:relative;margin:10px 0}
+.k{color:#c792ea}.s{color:#9ece6a}.c{color:#7f8aa8;font-style:italic}.cp{position:absolute;top:6px;right:6px;font:12px system-ui;border:0;border-radius:6px;padding:3px 8px;background:#ffffff22;color:#fff;cursor:pointer}
+.out{border-left:4px solid var(--grn)}.err{border-left:4px solid var(--red)}.lbl{font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}th{background:var(--pri);color:#fff;text-align:left}td,th{padding:8px;border:1px solid var(--bd)}.sc{overflow-x:auto}
+ul.chk{list-style:none;padding:0}ul.chk li{padding:6px 0}ul.chk input{margin-right:8px;transform:scale(1.2)}
+.pecs{display:flex;flex-wrap:wrap;gap:12px}.pecs>div{flex:1;min-width:240px;border-radius:12px;padding:12px;border:2px solid}
+</style></head><body>
+<header><h1>☕ Generics </h1><p>Java 26 · banking domain · JVM-level · package <code style="background:#0003">org.ashish.learning</code></p></header>
+<nav><a href="#s1">1 What</a><a href="#s2">2 Fundamentals</a><a href="#s3">3 Bounds &amp; Wildcards</a><a href="#s4">4 Code</a><a href="#s5">5 Pitfalls</a><a href="#s6">6 Table</a><a href="#s7">7 Checklist</a></nav>
+<main>
+
+<section id="s1" style="--c:#5b4bdb"><h2>1. What is Generics? (Simple Version)</h2>
+<p>Generics are a way of putting a <b>label on a container</b> so that it only accepts one kind of thing. Picture a drawer labelled “Cheques”. Anyone opening it knows only cheques are inside, and nobody can slip a pizza menu into it.</p>
+<p>Without labels, every time you take something out of a drawer you must check what it is. Generics let us design the drawer <i>once</i> and put a different label on it later: “Cheques”, “Receipts”, “Passbooks”. One design, many labelled uses.</p>
+<p>The label is checked by the <b>compiler</b> (the tool that translates your code before the program runs), so a wrong item is caught while you type in IntelliJ, not when a customer is using the app.</p>
+<div class="bank">A bank uses one standard locker design in every branch, but each locker carries a label: “Passbooks”, “Cheques”, “Gold-loan documents”. A clerk cannot put a passbook in the cheque locker. That is generics.</div>
+<div class="flow"><div style="background:#d6405a"><b>Without generics</b><br>Locker with no label → you can put anything in, and must check every item on the way out.</div><div class="ar">→</div><div style="background:#0f9d6b"><b>With generics</b><br>Locker labelled <code>Cheque</code> → wrong item is refused at the door (compile time).</div></div></section>
+
+<section id="s2" style="--c:#1f7ae0"><h2>2. Generics Fundamentals</h2>
+<div class="note"><b>Words used below:</b> <b>compile time</b> = when javac translates your <code>.java</code> to <code>.class</code>. <b>Runtime</b> = when the JVM runs it. <b>Bytecode</b> = the instructions inside <code>.class</code>. <b>JVM</b> = the program that runs bytecode. <code>Object</code> = the parent of every Java class.</div>
+<h3>Part A: Type parameter syntax</h3>
+<p>A <code>&lt;T&gt;</code> is a placeholder for a type that will be decided later. Three places it can appear:</p>
+<script type="text/plain" class="src">public class Container<T> { }              // generic CLASS: T is usable everywhere inside
+public <T> void process(T item) { }         // generic METHOD: <T> goes BEFORE the return type
+public interface Repository<T> { }          // generic INTERFACE: implementers pick T</script>
+<h3>Part B: Key concepts</h3>
+<div class="grid">
+<div class="card" style="--c2:#5b4bdb"><b>1. Type Parameter</b><br>The placeholder in the declaration: <code>T</code>, <code>E</code> (element), <code>K</code>/<code>V</code> (key/value). Just a name.</div>
+<div class="card" style="--c2:#0f9d6b"><b>2. Type Argument</b><br>The real type you plug in: <code>String</code>, <code>Integer</code>, <code>Account</code>.</div>
+<div class="card" style="--c2:#1f7ae0"><b>3. Generic Type</b><br>A class with its argument filled in: <code>List&lt;String&gt;</code>, <code>Repository&lt;Account&gt;</code>.</div>
+<div class="card" style="--c2:#d6405a"><b>4. Raw Type</b><br>Generic class used without <code>&lt;…&gt;</code>: <code>List</code>. Compiler stops checking → unsafe.</div>
+<div class="card" style="--c2:#e07a10"><b>5. Bounded Type</b><br>A limit on T: <code>T extends BankingEntity</code> means T must be BankingEntity or its subtype.</div></div>
+<div class="tip">Parameter = the <i>blank</i> in the form. Argument = what you <i>write</i> in the blank.</div>
+
+<h3>Part C: Type erasure (JVM level)</h3>
+<p><b>Type erasure</b> = after checking your types, the compiler <b>deletes</b> them. The JVM never sees <code>List&lt;String&gt;</code>; it sees plain <code>List</code>, and a <code>T</code> becomes <code>Object</code> (or its bound).</p>
+<div class="flow"><div style="background:#5b4bdb"><b>Compile time</b><br><code>List&lt;String&gt; l</code><br>javac checks every add/get</div><div class="ar">→ erase →</div><div style="background:#e07a10"><b>Bytecode (.class)</b><br><code>List l</code><br>+ inserted casts</div><div class="ar">→</div><div style="background:#0f9d6b"><b>Runtime (JVM)</b><br><code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are the <b>same class</b></div></div>
+<p><b>Why?</b> Backward compatibility. Java 5 (2004) added generics, and millions of lines of pre-Java-5 code already existed. Erasing types let old and new <code>.class</code> files work together without recompiling the world.</p>
+<div class="warn">Result: <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> is <b>true</b>.</div>
+
+<h3>Part D: Rules you must know</h3>
+<ol><li><b>Erasure:</b> no runtime type info → no <code>instanceof List&lt;String&gt;</code>, no <code>new T()</code>.</li>
+<li><b>Bounds:</b> <code>&lt;T extends X&gt;</code> works for classes <i>and</i> interfaces; erasure turns T into X, not Object.</li>
+<li><b>Wildcards:</b> <code>?</code> is for <i>using</i> a generic type (parameters, variables), not for declaring a class.</li>
+<li><b>PECS:</b> Producer <b>E</b>xtends, Consumer <b>S</b>uper.</li>
+<li><b>Arrays:</b> <code>new T[10]</code> and <code>new List&lt;String&gt;[10]</code> are illegal; use <code>List&lt;T&gt;</code>.</li></ol>
+<div class="warn"><code>List&lt;Account&gt;</code> is <b>not</b> a <code>List&lt;BankingEntity&gt;</code>, even though Account is a BankingEntity. Generics are <i>invariant</i> (no automatic parent/child relation). Wildcards solve this.</div></section>
+
+<section id="s3" style="--c:#0f9d6b"><h2>3. Bounded Types &amp; Wildcards + JVM Perspective</h2>
+<h3>Part A: Bounded type parameters</h3>
+<script type="text/plain" class="src"><T extends Number>                    // upper bound: T is Number or a subclass
+<T extends Comparable<T> & Serializable> // multiple bounds: class first (if any), then interfaces, joined with &
+// <T super Integer>                     // NOT VALID Java for type parameters!</script>
+<div class="warn">Lower bounds (<code>super</code>) exist <b>only on wildcards</b>: <code>? super Integer</code>. Writing <code>&lt;T super Integer&gt;</code> is a compile error.</div>
+<h3>Part B: Wildcards</h3>
+<p>A <b>wildcard</b> <code>?</code> means “some type I don’t know or care about”.</p>
+<div class="grid"><div class="card"><code>List&lt;?&gt;</code><br>Unknown type. Read as Object; cannot add (except null).</div><div class="card"><code>List&lt;? extends Number&gt;</code><br>Number or any subclass. Safe to <b>read</b>.</div><div class="card"><code>List&lt;? super Integer&gt;</code><br>Integer or any parent. Safe to <b>write</b> Integers.</div></div>
+<h3>Part C: PECS</h3>
+<div class="pecs"><div style="border-color:var(--blu)"><b>🔵 Producer → <code>? extends T</code></b><br>The list <i>gives</i> you data (you read). <br>Bank: <code>printIds(List&lt;? extends BankingEntity&gt;)</code> accepts List&lt;Account&gt; or List&lt;Transaction&gt;.<br><b>Can’t add</b>: compiler doesn’t know the exact subtype.</div>
+<div style="border-color:var(--org)"><b>🟠 Consumer → <code>? super T</code></b><br>The list <i>takes</i> data (you write). <br>Bank: <code>addDefaults(List&lt;? super Account&gt;)</code> accepts List&lt;Account&gt;, List&lt;BankingEntity&gt;, List&lt;Object&gt;.<br><b>Reads give only Object.</b></div></div>
+<h3>Part D: Erasure at JVM level</h3>
+<script type="text/plain" class="src diag">Compile Time (what you write):
+List<String> list = new ArrayList<>();
+list.add("Hello");
+String s = list.get(0);        <- javac checks: only Strings allowed
+
+Runtime (what the bytecode really does after erasure):
+List list = new ArrayList();
+list.add("Hello");
+Object obj = list.get(0);      <- JVM only knows Object
+String s = (String) obj;       <- cast INSERTED by javac (checkcast)</script>
+<h3>Part E: Generic class in the Method Area</h3>
+<div class="note"><b>Method Area</b> = JVM memory holding class metadata (names, methods, bytecode), loaded once per class, shared by all objects.</div>
+<script type="text/plain" class="src diag">Method Area (Class Metadata) - ONE entry, however many Repository<X> you use:
+Repository (Repository.class)
+├─ Class name: Repository
+├─ Signature attribute: <T:Ljava/lang/Object;>   <- generic info kept ONLY as metadata
+│                                                   (used by reflection/IDEs, NOT by type checks)
+├─ Methods (after erasure):
+│  ├─ save(int, T)   ->  save(int, Object)
+│  ├─ findById(int)  ->  Optional findById(int)
+│  └─ findAll()      ->  List findAll()
+└─ Fields: Map store -> all <T> are Object
+Heap: Repository<Account> and Repository<Transaction> objects are BOTH
+      instances of the same Repository class above.
+If bounded (T extends BankingEntity): T erases to BankingEntity, not Object.</script></section>
+
+<section id="s4" style="--c:#e07a10"><h2>4. Code Examples (Banking Domain)</h2>
+<p>Each file goes in <code>src/main/java/org/ashish/learning/generics/</code>. Every one compiles standalone.</p>
+
+<h3>Example 1: Generic Container (Account Storage)</h3>
+<script type="text/plain" class="src">package org.ashish.learning.generics;
+
+public class AccountContainerDemo {
+    static class AccountContainer<T> {
+        private T item;
+        public void store(T item) { this.item = item; }
+        public T retrieve() { return item; }
+    }
+    record Account(int id, double balance) { }
+    record Transaction(int id, String type, double amount) { }
+
+    public static void main(String[] args) {
+        AccountContainer<Account> accBox = new AccountContainer<>();
+        accBox.store(new Account(101, 5000));
+        Account acc = accBox.retrieve();                 // no cast needed
+
+        AccountContainer<Transaction> txnBox = new AccountContainer<>();
+        txnBox.store(new Transaction(1, "DEPOSIT", 2000));
+
+        System.out.println(acc);
+        System.out.println(txnBox.retrieve());
+        // accBox.store(new Transaction(2, "WITHDRAW", 50)); // COMPILE ERROR: wrong type
+    }
+}</script>
+<div class="lbl">Output</div><script type="text/plain" class="src out">Account[id=101, balance=5000.0]
+Transaction[id=1, type=DEPOSIT, amount=2000.0]</script>
+<div class="tip">One <code>AccountContainer</code> class serves Account and Transaction. Without generics you would write one container per type, or use <code>Object</code> and cast (risking ClassCastException).</div>
+
+<h3>Example 2: Generic DAO Layer (Repository Pattern)</h3>
+<p><b>DAO</b> (Data Access Object) = the class that saves and loads data. Here an in-memory Map stands in for a database.</p>
+<script type="text/plain" class="src">package org.ashish.learning.generics;
+
+import java.util.*;
+
+public class RepositoryDemo {
+    static class Repository<T> {
+        private final Map<Integer, T> store = new HashMap<>();
+        public void save(int id, T item) { store.put(id, item); }
+        public Optional<T> findById(int id) { return Optional.ofNullable(store.get(id)); }
+        public List<T> findAll() { return new ArrayList<>(store.values()); }
+    }
+    record Account(int id, String holder) { }
+    record Transaction(int id, double amount) { }
+
+    public static void main(String[] args) {
+        Repository<Account> accounts = new Repository<>();
+        accounts.save(1, new Account(1, "Asha"));
+        accounts.save(2, new Account(2, "Ravi"));
+
+        Repository<Transaction> txns = new Repository<>();
+        txns.save(10, new Transaction(10, 2500.0));
+
+        System.out.println(accounts.findById(1).orElseThrow());
+        System.out.println(accounts.findAll().size() + " accounts");
+        System.out.println(txns.findAll());
+        // accounts.save(3, new Transaction(3, 1.0)); // COMPILE ERROR
+    }
+}</script>
+<div class="lbl">Output</div><script type="text/plain" class="src out">Account[id=1, holder=Asha]
+2 accounts
+[Transaction[id=10, amount=2500.0]]</script>
+<div class="tip">Real backends (Spring Data’s <code>JpaRepository&lt;Account, Long&gt;</code>) use exactly this idea: write save/find logic once, plug in the entity type.</div>
+
+<h3>Example 3: Bounded Types (Only Banking Objects)</h3>
+<script type="text/plain" class="src">package org.ashish.learning.generics;
+
+import java.util.*;
+
+public class BoundedRepoDemo {
+    interface BankingEntity { int getId(); void setId(int id); }
+
+    static class Account implements BankingEntity {
+        private int id;
+        public Account(int id) { this.id = id; }
+        public int getId() { return id; }
+        public void setId(int id) { this.id = id; }
+    }
+
+    static class BankingRepository<T extends BankingEntity> {
+        private final Map<Integer, T> store = new HashMap<>();
+        public void save(T entity) { store.put(entity.getId(), entity); } // getId() allowed: bound guarantees it
+        public int count() { return store.size(); }
+    }
+
+    public static void main(String[] args) {
+        BankingRepository<Account> repo = new BankingRepository<>();
+        repo.save(new Account(7));
+        repo.save(new Account(8));
+        System.out.println("Saved: " + repo.count());
+
+        // BankingRepository<String> bad = new BankingRepository<>(); // COMPILE ERROR
+        // BankingRepository<Random> bad2 = new BankingRepository<>(); // COMPILE ERROR
+    }
+}</script>
+<div class="lbl">Output</div><script type="text/plain" class="src out">Saved: 2</script>
+<div class="lbl">Un-commenting the bad lines gives</div><script type="text/plain" class="src err">error: type argument String is not within bounds of type-variable T
+error: type argument Random is not within bounds of type-variable T</script>
+<div class="tip">Bounds do two jobs: they <b>block wrong types</b> and they <b>unlock methods</b> (<code>entity.getId()</code> works because T is at least BankingEntity). After erasure, T becomes <code>BankingEntity</code> in bytecode.</div>
+
+<h3>Example 4: Wildcards &amp; PECS</h3>
+<script type="text/plain" class="src">package org.ashish.learning.generics;
+
+import java.util.*;
+
+public class PecsDemo {
+    interface BankingEntity { int getId(); }
+    static class Account implements BankingEntity {
+        private final int id;
+        public Account(int id) { this.id = id; }
+        public int getId() { return id; }
+    }
+    static class SavingsAccount extends Account {
+        public SavingsAccount(int id) { super(id); }
+    }
+
+    // PRODUCER: we only READ from the list
+    static void printIds(List<? extends BankingEntity> source) {
+        for (BankingEntity e : source) {
+            System.out.println("Entity id: " + e.getId());
+        }
+        // source.add(new Account(9)); // COMPILE ERROR: exact subtype unknown
+    }
+
+    // CONSUMER: we only WRITE into the list
+    static void addDefaults(List<? super Account> sink) {
+        sink.add(new Account(1));
+        // Account a = sink.get(0);    // COMPILE ERROR: get() only returns Object
+    }
+
+    public static void main(String[] args) {
+        List<SavingsAccount> savings = new ArrayList<>();
+        savings.add(new SavingsAccount(5));
+        printIds(savings);                   // List<SavingsAccount> accepted via ? extends
+
+        List<BankingEntity> entities = new ArrayList<>();
+        List<Object> objects = new ArrayList<>();
+        addDefaults(entities);               // accepted via ? super
+        addDefaults(objects);
+        System.out.println("Entities: " + entities.size() + ", Objects: " + objects.size());
+    }
+}</script>
+<div class="lbl">Output</div><script type="text/plain" class="src out">Entity id: 5
+Entities: 1, Objects: 1</script>
+<div class="lbl">PECS violations</div><script type="text/plain" class="src err">source.add(new Account(9)) -> error: incompatible types: Account cannot be converted to CAP#1
+Account a = sink.get(0)    -> error: incompatible types: CAP#1 cannot be converted to Account</script>
+<div class="tip"><code>printIds</code> works for any <code>List&lt;X&gt;</code> where X is a BankingEntity; without <code>? extends</code> it would only accept exactly <code>List&lt;BankingEntity&gt;</code>.</div></section>
+
+<section id="s5" style="--c:#d6405a"><h2>5. Common Pitfalls &amp; Edge Cases</h2>
+<h3>Pitfall 1: Mixing generic and raw types</h3>
+<script type="text/plain" class="src">List<String> names = new ArrayList<>();
+List raw = names;              // warning only; compiler stops checking
+raw.add(42);                   // compiles! heap pollution
+String s = names.get(0);       // ClassCastException at RUNTIME (Integer -> String)</script>
+<p><b>Why:</b> erased code is just Object, so the JVM happily stores the Integer; the failure appears later at the inserted cast. <b>Avoid:</b> never use raw types in new code. Use <code>@SuppressWarnings("unchecked")</code> only at old-API boundaries, on the smallest scope.</p>
+<h3>Pitfall 2: Generic arrays are not allowed</h3>
+<script type="text/plain" class="src">T[] arr = new T[10];                  // COMPILE ERROR
+List<String>[] lists = new List<String>[3]; // COMPILE ERROR</script>
+<p><b>Why:</b> arrays remember their element type at runtime (reified) and check each store, but erasure removes T, so the JVM could not enforce it. <b>Workaround:</b> use <code>List&lt;T&gt;</code>.</p>
+<h3>Pitfall 3: Type erasure surprises</h3>
+<script type="text/plain" class="src">if (obj instanceof List<String>) { }  // COMPILE ERROR
+if (obj instanceof List<?>) { }        // OK: check the raw shape only
+T t = new T();                         // COMPILE ERROR: T unknown at runtime</script>
+<p><b>Why:</b> the JVM doesn’t know T. <b>Solution:</b> use <code>List&lt;?&gt;</code>, check element types manually, or pass a <code>Class&lt;T&gt;</code> token (<code>type.isInstance(x)</code>, <code>type.cast(x)</code>).</p>
+<h3>Pitfall 4: Overloads that differ only by type argument</h3>
+<script type="text/plain" class="src">void process(List<Account> a) { }
+void process(List<Transaction> t) { }  // COMPILE ERROR: same erasure, process(List)</script></section>
+
+<section id="s6" style="--c:#5b4bdb"><h2>6. Generics in Collections vs Custom Classes</h2>
+<div class="sc"><table><tr><th>Use Case</th><th>Generic Syntax</th><th>Example</th><th>When / Why</th></tr>
+<tr><td>List from Collections</td><td><code>List&lt;String&gt;</code></td><td><code>new ArrayList&lt;String&gt;()</code></td><td>Storing typed objects</td></tr>
+<tr><td>Custom Repository</td><td><code>class Repo&lt;T&gt;</code></td><td><code>Repository&lt;Account&gt;</code></td><td>Reusable DAO layer</td></tr>
+<tr><td>Bounded Generic</td><td><code>&lt;T extends Entity&gt;</code></td><td><code>class Repo&lt;T extends BankingEntity&gt;</code></td><td>Restrict to certain types</td></tr>
+<tr><td>Wildcard (Producer)</td><td><code>List&lt;? extends T&gt;</code></td><td><code>process(List&lt;? extends Account&gt;)</code></td><td>Reading from unknown subtype</td></tr>
+<tr><td>Wildcard (Consumer)</td><td><code>List&lt;? super T&gt;</code></td><td><code>populate(List&lt;? super Account&gt;)</code></td><td>Writing to unknown supertype</td></tr></table></div></section>
+
+<section id="s7" style="--c:#0f9d6b"><h2>7. Quick Revision Checklist</h2>
+<ul class="chk">
+<li><label><input type="checkbox"> Generics = compile-time type safety only</label></li>
+<li><label><input type="checkbox"> Type erasure: &lt;T&gt; becomes Object (or its bound) at runtime</label></li>
+<li><label><input type="checkbox"> Type parameter (T) vs type argument (Account) is clear</label></li>
+<li><label><input type="checkbox"> Raw types (List without &lt;&gt;) are unsafe</label></li>
+<li><label><input type="checkbox"> Bounded types: &lt;T extends Class&gt;</label></li>
+<li><label><input type="checkbox"> Wildcards: &lt;?&gt;, &lt;? extends&gt;, &lt;? super&gt; (super only on wildcards)</label></li>
+<li><label><input type="checkbox"> PECS: Producer extends, Consumer super</label></li>
+<li><label><input type="checkbox"> Generic arrays not allowed: use List&lt;T&gt;</label></li>
+<li><label><input type="checkbox"> Custom generic classes (Container&lt;T&gt;, Repository&lt;T&gt;)</label></li>
+<li><label><input type="checkbox"> All 4 banking examples run locally in IntelliJ</label></li></ul></section>
+</main>
+<script>
+const KW=/(\/\/.*)|("(?:[^"\\]|\\.)*")|\b(public|private|static|void|class|interface|extends|super|implements|new|return|import|package|record|int|double|final|if|for|throws)\b/g;
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+document.querySelectorAll("script.src").forEach(s=>{
+  const t=s.textContent.replace(/^\n/,""),pre=document.createElement("pre"),cl=s.className;
+  if(/\b(out|err)\b/.test(cl))pre.className=/err/.test(cl)?"err":"out";
+  if(/diag|out|err/.test(cl)){pre.innerHTML=esc(t)}else{
+    let o="",l=0,m;KW.lastIndex=0;
+    while((m=KW.exec(t))){o+=esc(t.slice(l,m.index));o+=`<span class="${m[1]?"c":m[2]?"s":"k"}">${esc(m[0])}</span>`;l=KW.lastIndex}
+    pre.innerHTML=o+esc(t.slice(l));}
+  if(!/out|err/.test(cl)){const b=document.createElement("button");b.className="cp";b.textContent="Copy";
+    b.onclick=()=>{navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)};pre.appendChild(b)}
+  s.replaceWith(pre)});
+</script></body></html>
