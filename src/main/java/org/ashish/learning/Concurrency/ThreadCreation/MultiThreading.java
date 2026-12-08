@@ -1,4 +1,4 @@
-package org.ashish.learning.Concurrency;
+package org.ashish.learning.Concurrency.ThreadCreation;
 
 public class MultiThreading extends Thread{
 
