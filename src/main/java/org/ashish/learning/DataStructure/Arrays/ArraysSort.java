@@ -1,4 +1,4 @@
-package org.ashish.learning.Arrays;
+package org.ashish.learning.DataStructure.Arrays;
 
 import java.util.Arrays;
 
