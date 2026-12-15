@@ -1,4 +1,4 @@
-package org.ashish.learning.ComparatorAndComparable.Comparator;
+package org.ashish.learning.CoreConcepts.ComparatorAndComparable.Comparator;
 
 import java.util.Set;
 import java.util.TreeSet;

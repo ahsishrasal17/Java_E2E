@@ -1,9 +1,8 @@
-package org.ashish.learning.ComparatorAndComparable.Comparable;
+package org.ashish.learning.CoreConcepts.ComparatorAndComparable.Comparable;
 
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 class Student implements Comparable<Student> {

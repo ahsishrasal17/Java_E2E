@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparable vs Comparator: Java study guide</title>
+<style>
+:root{--bg:#faf8f4;--fg:#1d2433;--mut:#5b6475;--card:#fff;--bd:#dcd6ca;--code:#14171f;--ct:#e6e9f2}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--fg:#e8eaf0;--mut:#a3abbb;--card:#1b2029;--bd:#323a49}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Georgia,"Times New Roman",serif}
+nav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;font:13px system-ui,sans-serif}
+nav a{white-space:nowrap;padding:4px 9px;border-radius:12px;color:var(--fg);text-decoration:none;border:1px solid var(--bd)}
+nav a:hover{background:var(--bd)}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:1.9rem;margin:.6em 0 .2em}h2{margin:0 0 .5em;font-size:1.3rem;color:var(--a)}h3{font-size:1.08rem;margin:1.2em 0 .3em}
+section{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:8px;padding:14px 18px;margin:18px 0}
+.a1{--a:#b4531a}.a2{--a:#1f7a5a}.a3{--a:#2d5fb8}.a4{--a:#8a3fb0}.a5{--a:#b0293f}.a6{--a:#0f7f8c}.a7{--a:#7a6a00}.a8{--a:#5a5f6b}
+@media(prefers-color-scheme:dark){.a1{--a:#f0894f}.a2{--a:#4fc79a}.a3{--a:#7ba6f5}.a4{--a:#c78ae6}.a5{--a:#f27a8d}.a6{--a:#4fc8d6}.a7{--a:#e0c23a}.a8{--a:#aab0bd}}
+.co{border-radius:6px;padding:8px 12px;margin:10px 0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);font-size:.95rem}
+.co b:first-child{color:var(--c);font:700 .85rem system-ui}.analogy{--c:#2b8a3e}.tip{--c:#1c7ed6}
+code{background:color-mix(in srgb,var(--a,#888) 14%,transparent);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Consolas,monospace}
+pre.code{position:relative;background:var(--code);color:var(--ct);border-radius:8px;padding:14px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;margin:10px 0}
+pre.code code{background:none;padding:0;font:inherit}
+.cp{position:absolute;top:6px;right:6px;background:#2c3345;color:#e6e9f2;border:0;border-radius:5px;padding:3px 9px;font:12px system-ui;cursor:pointer}
+.k{color:#c792ea}.s{color:#a5e075}.c{color:#7f8aa3;font-style:italic}.t{color:#6cc7f2}.n{color:#f2c46c}
+table{border-collapse:collapse;width:100%;font:14px system-ui}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:color-mix(in srgb,var(--a) 15%,transparent)}
+.wrap{overflow-x:auto}
+details{border:1px solid var(--bd);border-radius:6px;margin:8px 0;padding:6px 12px}summary{cursor:pointer;font-weight:600}
+.qs{width:100%;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:15px system-ui;margin-bottom:8px}
+label{display:block;margin:6px 0;font-family:system-ui;cursor:pointer}
+</style></head><body>
+<nav><a href="#s1">Section 1</a><a href="#s2">Section 2</a><a href="#s3">Section 3</a><a href="#s4">Follow-up doubts (q&amp;a)</a><a href="#s5">Common pitfalls</a><a href="#s6">Comparison table: comparable vs comparator</a><a href="#s7">Revision checklist</a></nav>
+<main>
+<h1>Comparable vs Comparator</h1>
+<section class="a1" id="s1"><h2>Section 1: what are comparable and comparator (simple version)</h2>
+<p>Think about sorting a stack of papers. Before you can sort anything — numbers, names, dates — you need a <b>rule</b> that decides, for any two items, which one comes first. Humans do this instinctively (smaller number first, A before B alphabetically). Computers can't guess this rule — you have to tell them explicitly, in code, exactly how to compare two things.</p>
+<p><code>Comparable</code> and <code>Comparator</code> are Java's two different ways of giving that rule to the computer.</p>
+<ul><li><b><code>Comparable</code></b> is a rule an object carries <b>about itself</b> — "I know how to compare myself to another object of my own kind." You build this rule directly into the class.</li><li><b><code>Comparator</code></b> is a rule that lives <b>outside</b> the object, in a separate helper — "Here is a stranger who knows how to compare two of these objects, even though the objects themselves don't know how." You use this when you want flexibility — different sorting rules for different situations, without touching the original class.</li></ul>
+<div class="co analogy"><b>Analogy</b> <code>Comparable</code> is like an account itself declaring, "I always rank myself by account number, that's just who I am." <code>Comparator</code> is like a bank auditor showing up with a <i>separate</i> rulebook saying, "Today, for this report, ignore how accounts normally rank themselves — I want them ranked by balance instead." Same accounts, different external rule, and the accounts themselves never had to change.</div>
+</section>
+<section class="a2" id="s2"><h2>Section 2: syntax fundamentals</h2>
+<h3>Comparable — How to Declare It</h3>
+<p>You don't "declare a Comparable" separately — you make your <b>class itself</b> implement the <code>Comparable</code> interface.</p>
+<pre class="code" data-lang="java"><code>package org.ashish.learning.collections;
+
+// The class declares: "I am Comparable to other Account objects"
+public class Account implements Comparable&lt;Account&gt; {
+    private String accountId;
+    private double balance;
+
+    public Account(String accountId, double balance) {
+        this.accountId = accountId;
+        this.balance = balance;
+    }
+
+    public String getAccountId() {
+        return accountId;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    @Override
+    public int compareTo(Account other) {
+        // Natural ordering: by account ID, alphabetically
+        return this.accountId.compareTo(other.accountId);
+    }
+
+    @Override
+    public String toString() {
+        return accountId + ":" + balance;
+    }
+}</code></pre>
+<h3>Comparable — How to Use It</h3>
+<pre class="code" data-lang="java"><code>package org.ashish.learning.collections;
+
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+
+public class ComparableDemo {
+    public static void main(String[] args) {
+        List&lt;Account&gt; accounts = new ArrayList&lt;&gt;();
+        accounts.add(new Account("ACC1003", 45000.0));
+        accounts.add(new Account("ACC1001", 120000.0));
+        accounts.add(new Account("ACC1002", 78000.0));
+
+        // Collections.sort() calls compareTo() internally on each pair
+        Collections.sort(accounts);
+
+        System.out.println(accounts);
+        // Output: [ACC1001:120000.0, ACC1002:78000.0, ACC1003:45000.0]
+        // Sorted using the rule WE wrote inside compareTo()
+    }
+}</code></pre>
+<h3>Comparator — How to Declare It</h3>
+<p><code>Comparator</code> is a <b>separate object</b>, not baked into <code>Account</code>. You build it wherever you need it.</p>
+<pre class="code" data-lang="java"><code>package org.ashish.learning.collections;
+
+import java.util.Comparator;
+
+public class Account implements Comparable&lt;Account&gt; {
+    private String accountId;
+    private double balance;
+
+    public Account(String accountId, double balance) {
+        this.accountId = accountId;
+        this.balance = balance;
+    }
+
+    public String getAccountId() { return accountId; }
+    public double getBalance() { return balance; }
+
+    @Override
+    public int compareTo(Account other) {
+        return this.accountId.compareTo(other.accountId);
+    }
+
+    @Override
+    public String toString() {
+        return accountId + ":" + balance;
+    }
+
+    // A separate, named rule — sort by balance instead of account ID
+    public static final Comparator&lt;Account&gt; BY_BALANCE = new Comparator&lt;Account&gt;() {
+        @Override
+        public int compare(Account a1, Account a2) {
+            return Double.compare(a1.getBalance(), a2.getBalance());
+        }
+    };
+}</code></pre>
+<h3>Comparator — How to Use It</h3>
+<pre class="code" data-lang="java"><code>package org.ashish.learning.collections;
+
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+
+public class ComparatorDemo {
+    public static void main(String[] args) {
+        List&lt;Account&gt; accounts = new ArrayList&lt;&gt;();
+        accounts.add(new Account("ACC1003", 45000.0));
+        accounts.add(new Account("ACC1001", 120000.0));
+        accounts.add(new Account("ACC1002", 78000.0));
+
+        // Sort using the EXTERNAL rule, not compareTo()
+        Collections.sort(accounts, Account.BY_BALANCE);
+        System.out.println("By balance ascending: " + accounts);
+        // Output: [ACC1003:45000.0, ACC1002:78000.0, ACC1001:120000.0]
+
+        // Modern lambda shorthand — same idea, less boilerplate
+        Comparator&lt;Account&gt; byBalanceDesc = (a1, a2) -&gt; Double.compare(a2.getBalance(), a1.getBalance());
+        Collections.sort(accounts, byBalanceDesc);
+        System.out.println("By balance descending: " + accounts);
+        // Output: [ACC1001:120000.0, ACC1002:78000.0, ACC1003:45000.0]
+    }
+}</code></pre>
+<h3>Key Methods</h3>
+<ul><li><code>compareTo(other)</code> — (Comparable) defined <i>inside</i> the class; compares <code>this</code> object to <code>other</code></li><li><code>compare(a, b)</code> — (Comparator) defined <i>outside</i> the class; compares two objects <code>a</code> and <code>b</code></li><li><code>Comparator.reversed()</code> — flips an existing comparator's order (ascending ↔ descending)</li><li><code>Comparator.comparing(keyExtractor)</code> — builds a comparator from a field, e.g. <code>Comparator.comparing(Account::getBalance)</code></li><li><code>Comparator.thenComparing(next)</code> — chains a second rule as a tiebreaker when the first rule says "equal"</li></ul>
+<h3>Rules You Must Know</h3>
+<ol><li><b><code>compareTo()</code> must return negative/zero/positive — never <code>true</code>/<code>false</code>.</b> This trips up beginners because it "feels" like a boolean comparison, but it's not — the <i>sign</i> and <i>magnitude</i> of the number carry meaning (negative = smaller, positive = larger).</li><li><b>A class can only have ONE <code>compareTo()</code> method — one "natural" order — but unlimited <code>Comparator</code>s.</b> This is exactly why <code>Comparator</code> exists: you can't cram multiple different orderings into one class. You write one <code>Comparable</code> (the "default" identity) and as many <code>Comparator</code>s as you need.</li><li><b><code>compareTo()</code> and <code>equals()</code> should agree, ideally.</b> If <code>a.compareTo(b) == 0</code>, most collections (especially TreeMap/TreeSet) will treat <code>a</code> and <code>b</code> as duplicates/equal, even if <code>a.equals(b)</code> would say they're different objects. Mismatched logic here causes silent bugs.</li><li><b>A <code>Comparator</code> is just an object that implements one method — you can write it as a lambda.</b> In modern Java you almost never write the old-style anonymous class; you use a lambda like <code>(a, b) -&gt; ...</code> or <code>Comparator.comparing(...)</code>. Both do the exact same thing under the hood.</li></ol>
+</section>
+<section class="a3" id="s3"><h2>Section 3: deep dive + jvm perspective</h2>
+<h3>Part A: Internal Structure — What's Really Happening</h3>
+<p>Both <code>Comparable</code> and <code>Comparator</code> are <b>interfaces</b> — they define a method <i>signature</i> (name, parameters, return type) but no actual behavior. They're contracts. When your class "implements" one, you're promising the compiler: "I will provide the real code for this method."</p>
+<ul><li><code>Comparable&lt;T&gt;</code> has ONE method: <code>int compareTo(T o)</code></li><li><code>Comparator&lt;T&gt;</code> has ONE required method: <code>int compare(T o1, T o2)</code></li></ul>
+<p>When something like <code>Collections.sort()</code> or <code>TreeMap.put()</code> needs to order two objects, it doesn't know or care about your specific business logic — it just calls <code>compareTo()</code> or <code>compare()</code> and trusts the number it gets back. This is called <b>polymorphism through interfaces</b> — the sorting algorithm is written once, generically, and it works for <i>any</i> class as long as that class honors the contract.</p>
+<h3>Part B: JVM Memory Layout (ASCII Diagram)</h3>
+<pre class="code" data-lang=""><code>STACK (main thread)                    HEAP
++------------------------+             +------------------------------------+
+| main()                 |             |  Account object #1                  |
+| +---------------------+|             |  +--------------------------+      |
+| | accounts  -----------+|------------&gt;|  | accountId = "ACC1001"    |      |
+| | (List reference)    ||             |  | balance = 120000.0        |      |
+| +---------------------+|             |  | [type ptr] ----------------+--+ |
+|                         |             |  +--------------------------+  | |
+| +---------------------+|             |                                 | |
+| | byBalanceDesc  --------+|---+        |  Account object #2              | |
+| | (Comparator ref)    ||   |        |  +--------------------------+  | |
+| +---------------------+|   |        |  | accountId = "ACC1002"    |  | |
++------------------------+   |        |  | balance = 78000.0         |  | |
+                              |        |  | [type ptr] ----------------+--+ |
+                              |        |  +--------------------------+  | |
+                              |        |                                 | |
+                              |        |  Lambda object (Comparator)     | |
+                              +--------&gt;|  +--------------------------+  | |
+                                       |  | captured variables: none  |  | |
+                                       |  | [type ptr: synthetic class]+--+ |
+                                       |  +--------------------------+  | |
+                                       +------------------------------------+
+                                                          |             |
+METHOD AREA (shared, per JVM)                             v             v
++------------------------------------------------------------------------+
+| Account.class metadata:                                                |
+|   vtable: compareTo(Account) --&gt; bytecode for "this.accountId..."     |
+|                                                                          |
+| Lambda$1.class metadata (synthetic, generated by JVM at runtime):      |
+|   vtable: compare(Account,Account) --&gt; bytecode for the lambda body    |
++------------------------------------------------------------------------+</code></pre>
+<p><b>Reading this diagram:</b></p>
+<ul><li>Every <code>Account</code> object on the heap carries a hidden <b>type pointer</b> to its class's entry in the method area. When <code>Collections.sort()</code> calls <code>account1.compareTo(account2)</code>, the JVM uses that pointer to find <code>Account</code>'s <b>vtable</b> (virtual method table — a lookup list of "which actual method body to run") and jumps to the <code>compareTo()</code> bytecode.</li><li>A lambda like <code>(a1, a2) -&gt; Double.compare(...)</code> is <b>not magic</b> — the JVM actually generates a hidden, synthetic class behind the scenes that implements <code>Comparator</code>, with your lambda body as its <code>compare()</code> method. It lives in the method area just like any other class, and an <i>instance</i> of it sits on the heap.</li><li>This is <i>why</i> both mechanisms work identically for sorting algorithms — whether it's a hand-written class implementing <code>Comparable</code>, an old-style anonymous <code>Comparator</code>, or a modern lambda, they all end up as <b>an object with a vtable entry for a comparison method</b>.</li></ul>
+</section>
+<section class="a4" id="s4"><h2>Follow-up doubts (q&amp;a)</h2>
+<input class="qs" type="search" placeholder="Search questions..." aria-label="Search questions">
+<details><summary>Q1: How does <code>Collections.sort()</code> know to call <code>compareTo()</code>?</summary>
+<p><code>Collections.sort()</code> is written <b>generically</b>, using the <code>Comparable</code> interface type — not any specific class like <code>Account</code>.</p>
+<pre class="code" data-lang="java"><code>// Simplified version of what's inside Collections.sort()
+public static void sort(List&lt;Comparable&gt; list) {
+    // ... sorting algorithm (e.g., merge sort) ...
+    int result = elementA.compareTo(elementB);
+    if (result &lt; 0) {
+        // A comes first
+    } else if (result &gt; 0) {
+        // B comes first
+    }
+    // ... continue sorting ...
+}</code></pre>
+<p><code>Collections.sort()</code> doesn't know or care that you're sorting <code>Account</code> objects specifically. It only knows: "whatever type this is, it promised me it implements <code>Comparable</code>, so it <i>must</i> have a <code>compareTo()</code> method — I'll call it and trust the number." This works because <code>implements Comparable&lt;Account&gt;</code> is a contract with the compiler. This mechanism — "call a method by contract, without knowing the concrete class" — is called <b>polymorphism</b>.</p>
+</details>
+<details><summary>Q2: What does <code>compareTo()</code> return (1, -1, 0) and how does this work internally?</summary>
+<p>By convention:</p>
+<ul><li><b>Negative</b> → "I am smaller than the other"</li><li><b>Zero</b> → "I am equal to the other"</li><li><b>Positive</b> → "I am larger than the other"</li></ul>
+<p>Internal mechanism using <code>&quot;ACC1001&quot;.compareTo(&quot;ACC1002&quot;)</code> as an example:</p>
+<pre class="code" data-lang=""><code>Step 1: Compare character by character, left to right
+  'A' vs 'A' -&gt; same, continue
+  'C' vs 'C' -&gt; same, continue
+  'C' vs 'C' -&gt; same, continue
+  '1' vs '1' -&gt; same, continue
+  '0' vs '0' -&gt; same, continue
+  '0' vs '0' -&gt; same, continue
+  '1' vs '2' -&gt; DIFFERENT! '1' has char code 49, '2' has char code 50
+
+Step 2: Return (charCode of '1') - (charCode of '2') = 49 - 50 = -1</code></pre>
+<p><code>String.compareTo()</code> walks through characters and, the moment it finds a difference, <b>subtracts the character codes</b> — that subtraction naturally produces a negative number if the first string's character is "smaller," positive if "larger." For numbers, <code>Double.compare(a, b)</code> essentially does <code>a &lt; b ? -1 : (a &gt; b ? 1 : 0)</code>.</p>
+<div class="co tip"><b>Key insight</b> the sorting algorithm using <code>compareTo()</code> doesn't care HOW you calculated your number — it only reads the sign to decide ordering.</div>
+</details>
+<details><summary>Q3: Why is <code>Comparator&lt;Account&gt;</code> made <code>static</code>?</summary>
+<p><code>static</code> means "this belongs to the <b>class itself</b>, not to any individual object." <code>BY_BALANCE</code> is a <i>rule</i>, not account-specific data — every <code>Account</code> object doesn't need its own personal copy of "how to sort by balance." Instead, we create it <b>once</b>, attached to the class, and everything shares that same one.</p>
+<pre class="code" data-lang=""><code>WITHOUT static (wasteful, wrong):
+acc1 -&gt; has its own BY_BALANCE copy
+acc2 -&gt; has its own BY_BALANCE copy
+(identical objects wasting memory for no reason)
+
+WITH static (correct):
+Account.class -&gt; holds ONE BY_BALANCE, in the method area
+acc1, acc2, acc3 -&gt; all just reference the same one when needed</code></pre>
+<p>You'd call it as <code>Account.BY_BALANCE</code> (using the class name), not <code>acc1.BY_BALANCE</code>.</p>
+</details>
+<details><summary>Q4: Why is <code>BY_BALANCE</code> written in CAPS?</summary>
+<p>Purely a <b>Java naming convention</b>, not a technical requirement. By strong convention, Java developers write <code>static final</code> constants (fields that don't change once set) in <code>ALL_CAPS_WITH_UNDERSCORES</code> — a visual signal that this is a fixed, shared constant, not a variable that changes per object. Just like <code>Integer.MAX_VALUE</code> or <code>Math.PI</code>. For a true constant it should be marked <code>final</code> too: <code>public static final Comparator&lt;Account&gt; BY_BALANCE = ...</code>.</p>
+</details>
+<details><summary>Q5: Why is the Comparator code inside <code>};</code>? Is it an anonymous class?</summary>
+<p>Yes. This syntax:</p>
+<pre class="code" data-lang="java"><code>public static final Comparator&lt;Account&gt; BY_BALANCE = new Comparator&lt;Account&gt;() {
+    @Override
+    public int compare(Account a1, Account a2) {
+        return Double.compare(a1.getBalance(), a2.getBalance());
+    }
+};</code></pre>
+<p>is called an <b>anonymous class</b>.</p>
+<ul><li><code>new Comparator&lt;Account&gt;()</code> — normally <code>new</code> creates an object from an existing class, but <code>Comparator</code> is an interface with no implementation. You can't directly do <code>new Comparator()</code>.</li><li>The <code>{ ... }</code> right after says: "I'm defining a brand-new, one-time-use class RIGHT HERE, that implements <code>Comparator&lt;Account&gt;</code>, and here's its body." This class has no name — hence "anonymous."</li><li>The final <code>};</code> closes both the class body <code>{ }</code> AND the statement (the <code>;</code> ends the variable assignment).</li></ul>
+<p>This is exactly why lambdas exist — <code>(a1, a2) -&gt; Double.compare(...)</code> does the same thing (creates an anonymous implementation of <code>Comparator</code>, generated behind the scenes) without the ceremony.</p>
+</details>
+<details><summary>Q6: Does <code>Comparator</code> also have a <code>compareTo</code> method? Why override <code>compare</code> this time?</summary>
+<p>No. Two completely different interfaces, two completely different method names:</p>
+<div class="wrap"><table><tr><th></th><th>Method name</th><th>Where it lives</th></tr><tr><td><code>Comparable</code></td><td><code>compareTo(other)</code> — takes <b>ONE</b> argument</td><td>Inside the class being sorted</td></tr><tr><td><code>Comparator</code></td><td><code>compare(a, b)</code> — takes <b>TWO</b> arguments</td><td>A separate, standalone object</td></tr></table></div>
+<p><code>Comparator</code> does NOT have a <code>compareTo()</code> method at all. This naming difference lets you instantly recognize which one you're looking at — even without seeing <code>implements Comparator&lt;Account&gt;</code>, the method signature <code>compare(Account o1, Account o2)</code> gives it away immediately.</p>
+</details>
+<details><summary>Q7: Why does the code say <code>@Override</code> — why override, why explicitly?</summary>
+<p><code>@Override</code> is an <b>annotation</b> telling the compiler: "I intend for this method to be fulfilling a contract already promised by an interface or parent class." It does two things:</p>
+<ol><li><b>Compiler safety check</b> — verifies the method's name and parameters actually match something in the interface. If you misspell it (e.g., <code>compair()</code>), the compiler throws an error immediately, instead of silently creating a new, unrelated method that never gets called.</li><li><b>Signals intent to readers</b> — "this isn't a new method I invented, this fulfills a contract."</li></ol>
+<p>It's technically optional — code still compiles and runs without it — but skipping it is bad practice because you lose the safety check.</p>
+</details>
+<details><summary>Q8: "compareTo defined inside class" vs "compare defined outside class" — what does that mean?</summary>
+<p>Where each method physically lives in your codebase:</p>
+<pre class="code" data-lang="java"><code>// compareTo() lives INSIDE the Account class itself
+public class Account implements Comparable&lt;Account&gt; {
+    @Override
+    public int compareTo(Account other) {   // &lt;- HERE, inside Account.java
+        return this.accountId.compareTo(other.accountId);
+    }
+}</code></pre>
+<pre class="code" data-lang="java"><code>// compare() lives in a SEPARATE object, defined wherever YOU need it
+public class SomeOtherFile {
+    public static void main(String[] args) {
+        Comparator&lt;Account&gt; byBalance = (a1, a2) -&gt;               // &lt;- HERE, outside Account.java
+            Double.compare(a1.getBalance(), a2.getBalance());
+    }
+}</code></pre>
+<p><code>Account.java</code> never needs to change to get a new <code>Comparator</code> — you can write as many different <code>Comparator&lt;Account&gt;</code> rules as you want, in any file, without touching <code>Account.java</code> again.</p>
+</details>
+<details><summary>Q9: Walking through <code>reversed()</code>, <code>comparing()</code>, <code>Comparator.comparing(Account::getBalance)</code>, <code>thenComparing()</code></summary>
+<pre class="code" data-lang="java"><code>package org.ashish.learning.collections;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.ArrayList;
+
+public class ComparatorChainDemo {
+    public static void main(String[] args) {
+        List&lt;Account&gt; accounts = new ArrayList&lt;&gt;();
+        accounts.add(new Account("ACC1003", 45000.0));
+        accounts.add(new Account("ACC1001", 120000.0));
+        accounts.add(new Account("ACC1002", 45000.0));  // same balance as ACC1003
+
+        // comparing(keyExtractor): builds a Comparator from a "getter" reference
+        Comparator&lt;Account&gt; byBalance = Comparator.comparing(Account::getBalance);
+
+        // reversed(): flips ascending -&gt; descending
+        Comparator&lt;Account&gt; byBalanceDesc = byBalance.reversed();
+
+        // thenComparing(): if the FIRST comparator says "equal" (returns 0),
+        // fall back to this SECOND rule as a tiebreaker
+        Comparator&lt;Account&gt; byBalanceThenId = byBalance.thenComparing(Account::getAccountId);
+
+        accounts.sort(byBalanceThenId);
+        System.out.println(accounts);
+        // ACC1002 and ACC1003 both have balance 45000.0 (a TIE on the first rule)
+        // so thenComparing() breaks the tie using accountId alphabetically
+        // Output: [ACC1002:45000.0, ACC1003:45000.0, ACC1001:120000.0]
+    }
+}</code></pre>
+<ul><li><code>Account::getBalance</code> is a <b>method reference</b> — shorthand for <code>account -&gt; account.getBalance()</code>. It tells <code>Comparator.comparing()</code> to extract this value from each account and compare accounts based on it.</li><li><code>thenComparing()</code> only kicks in when the <i>first</i> comparator returns <code>0</code> (a tie) — used for breaking ties deterministically.</li></ul>
+</details>
+<details><summary>Q10: If <code>Comparable</code> already exists on the class, why do we need <code>Comparator</code> at all?</summary>
+<p>This is the core of the whole topic. It's true that this works:</p>
+<pre class="code" data-lang="java"><code>public class Account implements Comparable&lt;Account&gt; {
+    private double balance;
+    @Override
+    public int compareTo(Account other) {
+        return Double.compare(this.balance, other.balance);
+    }
+}</code></pre>
+<p>But the limitation: <b>a class can only have ONE <code>compareTo()</code> method.</b> <code>Comparable</code> defines exactly <b>one</b> "natural" way to sort <code>Account</code> objects, permanently baked into the class.</p>
+<p>In a real banking system, you need many different sort orders depending on context:</p>
+<ul><li>Teller screen: sort by account ID</li><li>Fraud team: sort by balance, descending</li><li>Compliance report: sort by account opening date</li><li>Customer service: sort by last-transaction date</li></ul>
+<p>If <code>compareTo()</code> is hardcoded to sort by balance, every place in the codebase that calls <code>Collections.sort(accounts)</code> will <i>always</i> get sorted by balance — even where a different order is needed. <code>Comparator</code> solves this: create as many separate <code>Comparator</code> objects as needed — <code>BY_BALANCE</code>, <code>BY_ACCOUNT_ID</code>, <code>BY_OPENING_DATE</code> — and pass whichever is needed, per situation, without touching <code>Account.java</code> again.</p>
+<p><b>Rule of thumb:</b></p>
+<ul><li><code>Comparable</code> = the ONE default, "obvious" ordering for the class (often the ID)</li><li><code>Comparator</code> = any ADDITIONAL, situational ordering needed, as many as you want</li></ul>
+</details>
+<details><summary>Q11: Can we check on BOTH <code>accountId</code> and <code>balance</code> using <code>Comparable</code>?</summary>
+<p>Yes — but it's still just <b>ONE</b> <code>compareTo()</code> method, with internal logic checking multiple fields as primary key + tiebreaker:</p>
+<pre class="code" data-lang="java"><code>package org.ashish.learning.collections;
+
+public class Account implements Comparable&lt;Account&gt; {
+    private String accountId;
+    private double balance;
+
+    public Account(String accountId, double balance) {
+        this.accountId = accountId;
+        this.balance = balance;
+    }
+
+    public String getAccountId() { return accountId; }
+    public double getBalance() { return balance; }
+
+    @Override
+    public int compareTo(Account other) {
+        // Primary sort: by balance (descending - highest balance first)
+        int balanceCompare = Double.compare(other.balance, this.balance);
+        if (balanceCompare != 0) {
+            return balanceCompare;   // balances differ, done
+        }
+        // Tiebreaker: if balances are EQUAL, sort by accountId alphabetically
+        return this.accountId.compareTo(other.accountId);
+    }
+
+    @Override
+    public String toString() {
+        return accountId + ":" + balance;
+    }
+}</code></pre>
+<p>This is the same <i>concept</i> as <code>thenComparing()</code> — "primary key, then tiebreaker" — except hand-written directly inside <code>compareTo()</code>, making it the class's ONE permanent natural order. If a different combination were needed elsewhere (e.g., accountId first, balance second), that would require a <code>Comparator</code> — <code>compareTo()</code> can't hold two different orderings simultaneously.</p>
+</details>
+</section>
+<section class="a5" id="s5"><h2>Common pitfalls</h2>
+<ol><li><b>Treating <code>compareTo()</code>/<code>compare()</code> like a boolean.</b> They return signed integers, not <code>true</code>/<code>false</code> — the sign carries the meaning, not the magnitude (except in some algorithms that use magnitude for distance-based sorting, which is not required by the contract).</li><li><b>Forgetting a class can only have ONE natural order.</b> Trying to change <code>compareTo()</code> every time a different sort is needed elsewhere breaks any code that already relies on the original order — use <code>Comparator</code> instead for additional orderings.</li><li><b>Letting <code>compareTo()</code> and <code>equals()</code> disagree.</b> TreeMap/TreeSet use <code>compareTo() == 0</code> to decide "these are duplicates," regardless of what <code>equals()</code> says — silent data loss can result.</li><li><b>Not marking shared <code>Comparator</code> constants <code>static final</code>.</b> Without <code>static</code>, every instance wastes memory holding an identical copy of the same rule; without <code>final</code>, the constant can be reassigned unexpectedly elsewhere in the code.</li><li><b>Skipping <code>@Override</code>.</b> Without it, a typo in the method name/signature silently creates a dead, never-called method instead of failing to compile.</li></ol>
+</section>
+<section class="a6" id="s6"><h2>Comparison table: comparable vs comparator</h2>
+<div class="wrap"><table><tr><th>Feature</th><th>Comparable</th><th>Comparator</th></tr><tr><td>Method name</td><td><code>compareTo(other)</code></td><td><code>compare(a, b)</code></td></tr><tr><td>Number of arguments</td><td>One (<code>this</code> vs <code>other</code>)</td><td>Two (<code>a</code> vs <code>b</code>)</td></tr><tr><td>Where it's defined</td><td>Inside the class being sorted</td><td>A separate, external object</td></tr><tr><td>How many per class</td><td>Exactly one ("natural" order)</td><td>Unlimited</td></tr><tr><td>Requires modifying the original class</td><td>Yes</td><td>No</td></tr><tr><td>Typical use case</td><td>The obvious default order (e.g., account ID)</td><td>Situational orders (by balance, by date, descending, etc.)</td></tr><tr><td>Modern shorthand</td><td>N/A (must be written inside the class)</td><td>Lambda, method reference, or <code>Comparator.comparing(...)</code></td></tr></table></div>
+</section>
+<section class="a7" id="s7"><h2>Revision checklist</h2>
+<div class="cl"><label><input type="checkbox" data-i="0"> Can explain the difference between Comparable and Comparator in plain English + banking analogy</label><label><input type="checkbox" data-i="1"> Can write a class implementing <code>Comparable</code> with a working <code>compareTo()</code></label><label><input type="checkbox" data-i="2"> Can write a <code>Comparator</code> as an anonymous class AND as a lambda</label><label><input type="checkbox" data-i="3"> Understand exactly how <code>Collections.sort()</code> calls <code>compareTo()</code> via polymorphism, without knowing the concrete class</label><label><input type="checkbox" data-i="4"> Can explain how <code>compareTo()</code>'s return value is calculated internally (e.g., String character-code subtraction)</label><label><input type="checkbox" data-i="5"> Understand why <code>Comparator</code> constants are typically <code>static final</code> and in ALL_CAPS</label><label><input type="checkbox" data-i="6"> Can explain what an anonymous class is and why lambdas replace it</label><label><input type="checkbox" data-i="7"> Know that <code>Comparable</code> = <code>compareTo(other)</code> (one arg, inside class) and <code>Comparator</code> = <code>compare(a, b)</code> (two args, outside class) — never confuse the method names</label><label><input type="checkbox" data-i="8"> Understand why <code>@Override</code> matters for catching typos at compile time</label><label><input type="checkbox" data-i="9"> Can chain <code>Comparator.comparing(...).thenComparing(...)</code> and explain when the tiebreaker kicks in</label><label><input type="checkbox" data-i="10"> Can explain WHY Comparator exists even though Comparable already provides sorting (one order vs many)</label><label><input type="checkbox" data-i="11"> Can write a multi-field <code>compareTo()</code> (primary key + tiebreaker) inside a single Comparable implementation</label></div>
+</section>
+</main>
+<script>
+const KW="package|import|public|private|protected|static|final|class|interface|implements|extends|record|void|new|return|if|else|for|while|int|char|boolean|double|long|true|false|null|this|throws";
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(s){return s.replace(new RegExp("(\\/\\/.*)|(\"(?:[^\"\\\\]|\\\\.)*\")|(@\\w+)|\\b(?:("+KW+")|([A-Z]\\w*)|(\\d[\\d.]*))\\b|[&<>]","g"),(m,c,st,an,k,t,n)=>c?'<span class=c>'+esc(c)+'</span>':st?'<span class=s>'+esc(st)+'</span>':an?'<span class=t>'+an+'</span>':k?'<span class=k>'+k+'</span>':t?'<span class=t>'+t+'</span>':n?'<span class=n>'+n+'</span>':esc(m));}
+document.querySelectorAll("pre.code").forEach(p=>{const src=p.textContent;if(p.dataset.lang==="java")p.querySelector("code").innerHTML=hl(src);const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const d=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)};if(navigator.clipboard)navigator.clipboard.writeText(src).then(d,d);else d()};p.appendChild(b);});
+document.querySelectorAll(".qs").forEach(q=>q.oninput=()=>{const v=q.value.toLowerCase();q.closest("section").querySelectorAll("details").forEach(d=>d.style.display=d.textContent.toLowerCase().includes(v)?"":"none")});
+const KEY="chk_comparable_vs_comparator";let sv={};try{sv=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+document.querySelectorAll(".cl input").forEach(c=>{c.checked=!!sv[c.dataset.i];c.onchange=()=>{sv[c.dataset.i]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}}});
+</script></body></html>
