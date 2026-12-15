@@ -41,7 +41,7 @@ Same pattern as `PaymentGateway`/`VisaGateway` from Day 1: the interface is the 
 ```java
 List<String> names = new ArrayList<>(); // ArrayList appears ONCE — at construction
 ```
-This means if you switch implementations later (`ArrayList` → `LinkedList`), you only change one word, at the `new` call — every other line using `names` stays untouched, because it was always written against the `List` interface. Same "swap implementations without breaking callers" payoff as Abstraction.
+This means if you switch implementations later (`ArrayListDemo` → `LinkedList`), you only change one word, at the `new` call — every other line using `names` stays untouched, because it was always written against the `List` interface. Same "swap implementations without breaking callers" payoff as Abstraction.
 
 2. **Generics make collections type-safe containers** — `List<String>` only allows `String` elements, enforced **at compile time**:
 ```java
@@ -86,7 +86,7 @@ This is why generics are a **compile-time-only safety feature** — protecting y
 
 ## 4. JVM Perspective — Where Collections Live
 
-Every collection object (`ArrayList`, `HashMap`, etc.) is a **regular object on the heap**, exactly like any other object (`VisaGateway`, `SavingsAccount`). There's no special JVM treatment — collections are ordinary classes from `java.util`, using the same object/reference mechanics as everything else.
+Every collection object (`ArrayListDemo`, `HashMap`, etc.) is a **regular object on the heap**, exactly like any other object (`VisaGateway`, `SavingsAccount`). There's no special JVM treatment — collections are ordinary classes from `java.util`, using the same object/reference mechanics as everything else.
 
 ```
 STACK                          HEAP
