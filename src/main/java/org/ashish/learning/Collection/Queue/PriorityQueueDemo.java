@@ -13,6 +13,5 @@ public class PriorityQueueDemo {
         pq.add(40);
         System.out.println(pq);
         System.out.println(pq.poll());
-        s
     }
 }
