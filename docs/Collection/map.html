@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java Map Family: End to End</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d2330;--mut:#5b6475;--card:#fff;--bd:#dfe3ea;--code:#161b26;--hash:#2563eb;--linked:#0d9488;--weak:#4d7c0f;--ident:#a21caf;--legacy:#b45309;--conc:#dc2626;--sorted:#6d28d9}
+@media(prefers-color-scheme:dark){:root{--bg:#10131a;--fg:#e6e9f0;--mut:#9aa3b5;--card:#181c26;--bd:#2a3040;--code:#0a0d13;--hash:#60a5fa;--linked:#2dd4bf;--weak:#a3e635;--ident:#e879f9;--legacy:#fbbf24;--conc:#f87171;--sorted:#a78bfa}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Georgia,'Times New Roman',serif}
+nav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;font:600 13px system-ui,sans-serif}
+nav a{white-space:nowrap;padding:5px 10px;border-radius:6px;color:var(--fg);text-decoration:none;border-bottom:3px solid var(--c)}
+nav a:hover{background:var(--bd)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--hash);z-index:10}
+main{max-width:900px;margin:auto;padding:16px}
+h1{font-size:2rem;line-height:1.2}h2{font-size:1.5rem;margin:0 0 8px}h3{font-size:1.1rem;margin:20px 0 4px}
+section{border-left:6px solid var(--c);padding:6px 0 6px 16px;margin:36px 0}
+section h2{color:var(--c)}
+p,li{max-width:72ch}
+.co{border:1px solid var(--bd);border-left:5px solid var(--k);border-radius:6px;padding:8px 12px;margin:12px 0;background:var(--card);font-size:.95rem}
+.co b{font-family:system-ui,sans-serif;color:var(--k)}
+.an{--k:#0891b2}.jv{--k:#6366f1}.it{--k:#16a34a}.cm{--k:#dc2626}.pc{--k:#d97706}.bl{--k:#0f766e}.ln{--k:#78716c}
+.cw{position:relative;margin:10px 0}
+pre{background:var(--code);color:#e5e9f0;padding:14px;border-radius:8px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.cw button{position:absolute;top:6px;right:6px;font:12px system-ui;padding:3px 9px;border-radius:5px;border:1px solid #556;background:#2a3142;color:#e5e9f0;cursor:pointer}
+.k{color:#ff9d6b}.s{color:#9ece6a}.c{color:#7a8499;font-style:italic}.n{color:#7dcfff}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font:13px/1.4 system-ui,sans-serif;background:var(--card)}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--bd)}
+.dg{background:var(--card);border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:12px 0;overflow-x:auto}
+.dg svg{max-width:100%;height:auto}.dg text{fill:var(--fg);font:12px system-ui}
+.dg .bx{fill:var(--card);stroke:var(--c);stroke-width:2}.dg .ln{stroke:var(--c);stroke-width:2;fill:none}
+details{border:1px solid var(--bd);border-radius:8px;background:var(--card);margin:8px 0;padding:6px 12px}
+summary{cursor:pointer;font-weight:bold;font-family:system-ui,sans-serif}
+input[type=search]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);font:16px system-ui}
+.ck label{display:block;padding:4px 0;font-family:system-ui,sans-serif}
+@media(max-width:600px){h1{font-size:1.5rem}body{font-size:15px}}
+</style></head><body>
+<div id="bar"></div>
+<nav id="nav"></nav>
+<main>
+<h1>Java Map Family: end to end</h1>
+<p>Written for Ashish: a banking-domain backend developer preparing for interviews. Every term is explained in plain English first, then named.</p>
+
+<section id="basics" style="--c:var(--hash)"><h2>Part 1: Map basics</h2>
+<p>A <b>Map</b> is a lookup table: you give it a <i>key</i> and it hands back the <i>value</i> stored for that key. It is an interface of its own and does <b>not</b> extend <code>Collection</code>.</p>
+<div class="co an"><b>Analogy:</b> A bank's account directory. The account number is the key; the account details are the value.</div>
+<div class="dg" style="--c:var(--hash)"><svg viewBox="0 0 520 90" width="520"><g class="bx"><rect class="bx" x="10" y="10" width="110" height="30"/><rect class="bx" x="140" y="10" width="170" height="30"/><rect class="bx" x="10" y="50" width="110" height="30"/><rect class="bx" x="140" y="50" width="170" height="30"/></g><text x="20" y="30">"ACC1001"</text><text x="150" y="30">Account(Asha, 5000)</text><text x="20" y="70">"ACC1002"</text><text x="150" y="70">Account(Ravi, 900)</text><text x="330" y="30">key → value (one Entry)</text></svg></div>
+<div class="co pc"><b>Premise check:</b> A Map cannot have duplicate keys. A second <code>put</code> with the same key replaces the old value. A Map can have duplicate values.</div>
+<pre><code>Map&lt;String,Integer&gt; m = new HashMap&lt;&gt;();
+m.put("ACC1", 100); m.put("ACC1", 200); // replaces: ACC1=200
+m.put("ACC2", 200);                     // duplicate VALUE is fine
+for (Map.Entry&lt;String,Integer&gt; e : m.entrySet())
+    System.out.println(e.getKey() + "=" + e.getValue());</code></pre>
+<h3>Null keys and values depend on the implementation</h3>
+<p>HashMap: one null key, many null values. TreeMap: no null key (natural ordering), null values fine. Hashtable and ConcurrentHashMap: neither. Full table in Part 12.</p>
+<h3>hashCode</h3>
+<p>A <b>hash code</b> is an <code>int</code> fingerprint of an object. Properties: deterministic (same input, same output), fixed size (32-bit int), cheap to compute. Contract: if <code>a.equals(b)</code> then <code>a.hashCode()==b.hashCode()</code>. The reverse is not required.</p>
+<pre><code>"ACC1001".hashCode();            // String.hashCode: s[0]*31^(n-1) + ... + s[n-1]
+Objects.hash("ACC1001", "SAV");  // combines fields: 31*(31*1+h1)+h2</code></pre>
+</section>
+
+<section id="how" style="--c:var(--hash)"><h2>Part 2: How a hash map works</h2>
+<p>HashMap keeps an <b>array</b> (<code>Node[] table</code>). Each slot is a <b>bucket</b>: empty, one node, a linked chain, or a tree.</p>
+<div class="co pc"><b>Premise check:</b> HashMap uses an array of buckets with linked chains and treeified bins. TreeMap uses a red-black tree. ConcurrentSkipListMap uses a skip list. IdentityHashMap uses one <code>Object[]</code> with linear probing, not buckets.</div>
+<div class="dg" style="--c:var(--hash)"><svg viewBox="0 0 560 190" width="560">
+<g class="bx"><rect class="bx" x="20" y="10" width="60" height="26"/><rect class="bx" x="20" y="40" width="60" height="26"/><rect class="bx" x="20" y="70" width="60" height="26"/><rect class="bx" x="20" y="100" width="60" height="26"/><rect class="bx" x="20" y="130" width="60" height="26"/></g>
+<text x="30" y="28">[0] null</text><text x="30" y="58">[1]</text><text x="30" y="88">[2]</text><text x="30" y="118">[3]</text><text x="30" y="148">[4]</text>
+<rect class="bx" x="110" y="40" width="70" height="26"/><rect class="bx" x="210" y="40" width="70" height="26"/><path class="ln" d="M80 53H110M180 53H210"/><text x="118" y="58">ACC7</text><text x="218" y="58">ACC9</text><text x="300" y="58">collision chain</text>
+<rect class="bx" x="110" y="130" width="40" height="26"/><path class="ln" d="M80 143H110M150 143L180 110M150 143L180 170"/><rect class="bx" x="180" y="98" width="40" height="24"/><rect class="bx" x="180" y="160" width="40" height="24"/><text x="240" y="146">treeified bin (8+ nodes, table ≥ 64)</text></svg></div>
+<h3>Hash to index</h3>
+<p>Spread: <code>h ^ (h &gt;&gt;&gt; 16)</code> mixes high bits into low bits. Index: <code>hash &amp; (n-1)</code>. With n a power of two, <code>n-1</code> is all 1-bits, so the AND acts as a fast modulo.</p>
+<pre><code>// n = 16 -> mask 0b1111
+// hash = 0b...10110101 (181)  &amp;  0b1111  = 0b0101 = bucket 5</code></pre>
+<p><b>Collision:</b> two keys land in the same bucket. HashMap chains them, then treeifies long chains.</p>
+<div class="co pc"><b>Premise check:</b> The table is allocated on the first <code>put</code>, not in the constructor. Default capacity 16, load factor 0.75, capacity doubles on resize. An empty map has a null table; after the first put it has 16 buckets.</div>
+<h3>Rehashing and load factor</h3>
+<p>Threshold = capacity × load factor (16 × 0.75 = 12). When size passes 12, the table doubles to 32. Each node uses <code>(hash &amp; oldCap)</code>: 0 means it stays at the same index, non-zero means it moves to <code>oldIndex + oldCap</code>.</p>
+<div class="dg" style="--c:var(--hash)"><svg viewBox="0 0 560 80" width="560"><rect class="bx" x="10" y="10" width="170" height="26"/><text x="20" y="28">table[16], index 5</text><path class="ln" d="M180 23H240"/><rect class="bx" x="240" y="10" width="140" height="26"/><text x="250" y="28">new[32] idx 5 (bit=0)</text><rect class="bx" x="240" y="44" width="170" height="26"/><text x="250" y="62">new[32] idx 21 (bit=1)</text></svg></div>
+<pre><code>new HashMap&lt;&gt;(64, 0.5f); // lower factor: fewer collisions, more memory
+new HashMap&lt;&gt;(16, 0.95f); // higher factor: saves memory, longer chains</code></pre>
+</section>
+
+<section id="hashmap" style="--c:var(--hash)"><h2>Part 3: HashMap</h2>
+<p>Key-value store, one null key, not synchronized, no order guarantee. Order depends on hash codes and can change after a resize. Concurrent writes can corrupt it; use <code>ConcurrentHashMap</code> or <code>Collections.synchronizedMap</code>.</p>
+<p><b>Complexity:</b> get, put, remove, containsKey are O(1) average; worst case O(log n) with a tree bin (O(n) for a long chain before Java 8). containsValue is O(n). Iteration is O(n + capacity).</p>
+<div class="co pc"><b>Premise check (treeification):</b> A bin with 8 or more nodes becomes a tree only if the table has at least 64 buckets; otherwise the table resizes instead. A tree reverts to a list at 6 or fewer nodes during a resize split.</div>
+<h3>Internal working</h3>
+<p><b>put:</b> hash → index → empty? place node. Otherwise compare keys with hash and <code>equals</code>: same key replaces the value, else append to the chain → if size &gt; threshold, resize. <b>get:</b> hash → index → walk the chain using <code>equals</code>.</p>
+<h3>Important methods (banking)</h3>
+<pre><code>Map&lt;String,Integer&gt; txn = new HashMap&lt;&gt;();
+txn.merge("ACC1", 1, Integer::sum);          // count per account
+txn.getOrDefault("ACC9", 0);                 // 0 if missing
+txn.putIfAbsent("ACC2", 0);
+txn.computeIfAbsent("ACC3", k -&gt; 0);
+txn.computeIfPresent("ACC1", (k,v) -&gt; v + 1);
+txn.compute("ACC1", (k,v) -&gt; v == null ? 1 : v + 1);
+txn.remove("ACC2", 0); txn.replace("ACC1", 5);
+txn.containsKey("ACC1"); txn.containsValue(5);
+txn.keySet(); txn.values(); txn.entrySet();</code></pre>
+<div class="co cm"><b>Common mistake:</b> <code>get</code> returns null for a missing key <i>and</i> for a key stored with null. Use <code>containsKey</code> to tell them apart.</div>
+<div class="co it"><b>Interview tip:</b> Explain put in four words: hash, index, equals, resize.</div>
+<div class="co jv"><b>JVM view:</b> The table array, each Node, and tree bins all live on the heap. Nodes hold hash, key, value, next.</div>
+</section>
+
+<section id="linked" style="--c:var(--linked)"><h2>Part 4: LinkedHashMap</h2>
+<p><code>LinkedHashMap extends HashMap</code> and threads a <b>doubly linked list</b> through all entries (each has <code>before</code> and <code>after</code>). Order is insertion order by default, or access order if configured. Slightly slower and heavier than HashMap, but iteration follows the list. Not thread-safe.</p>
+<div class="dg" style="--c:var(--linked)"><svg viewBox="0 0 560 60" width="560"><rect class="bx" x="10" y="15" width="90" height="28"/><rect class="bx" x="170" y="15" width="90" height="28"/><rect class="bx" x="330" y="15" width="90" height="28"/><text x="30" y="34">ACC1</text><text x="190" y="34">ACC2</text><text x="350" y="34">ACC3</text><path class="ln" d="M100 25H170M170 35H100M260 25H330M330 35H260"/><text x="440" y="34">head ⇄ tail</text></svg></div>
+<h3>LRU cache of exchange rates</h3>
+<pre><code>class RateCache extends LinkedHashMap&lt;String,Double&gt; {
+    RateCache() { super(16, 0.75f, true); }   // accessOrder = true
+    @Override protected boolean removeEldestEntry(Map.Entry&lt;String,Double&gt; e) {
+        return size() &gt; 3;
+    }
+}
+RateCache c = new RateCache();
+c.put("USD", 83.1); c.put("EUR", 90.2); c.put("GBP", 105.0);
+c.get("USD");        // USD moves to the end
+c.put("JPY", 0.55);  // evicts EUR (least recently used)
+System.out.println(c.keySet()); // [GBP, USD, JPY]</code></pre>
+<div class="co bl"><b>Banking link:</b> Statements listing transactions in the order received use LinkedHashMap.</div>
+</section>
+
+<section id="weak" style="--c:var(--weak)"><h2>Part 5: WeakHashMap</h2>
+<p><b>Garbage collection</b>: the JVM frees objects that no strong reference can reach. A <b>weak reference</b> does not keep an object alive. <code>WeakHashMap</code> holds keys weakly: when nothing else references a key, its entry can vanish.</p>
+<div class="co pc"><b>Premise check:</b> String literals are interned and strongly reachable, so their entries may never be removed. Only keys with no other strong reference are collected.</div>
+<pre><code>WeakReference&lt;Object&gt; w = new WeakReference&lt;&gt;(new Object());
+System.gc(); System.out.println(w.get()); // likely null (gc is only a hint)
+
+Map&lt;String,String&gt; m = new WeakHashMap&lt;&gt;();
+m.put("lit", "stays");            // literal: interned, stays
+m.put(new String("tmp"), "gone"); // no other reference
+System.gc();
+System.out.println(m); // {lit=stays} (typical; not guaranteed)</code></pre>
+<div class="dg" style="--c:var(--weak)"><svg viewBox="0 0 560 70" width="560"><rect class="bx" x="10" y="20" width="120" height="28"/><text x="20" y="38">WeakReference</text><path class="ln" stroke-dasharray="5" d="M130 34H220"/><rect class="bx" x="220" y="20" width="100" height="28"/><text x="240" y="38">key object</text><path class="ln" d="M320 34H390"/><rect class="bx" x="390" y="20" width="150" height="28"/><text x="400" y="38">ReferenceQueue</text></svg></div>
+<div class="co ln"><b>Legacy note:</b> After GC, dead references are placed on a <code>ReferenceQueue</code>. WeakHashMap drains it at the start of later operations (get, put, size) and removes the stale entries. Use it for caches tied to object lifetime.</div>
+</section>
+
+<section id="identity" style="--c:var(--ident)"><h2>Part 6: IdentityHashMap</h2>
+<p>Compares keys by <b>reference (==)</b> and uses <code>System.identityHashCode</code>, not equals/hashCode. No order. One null key and null values are allowed. Two equal-content objects are two different keys. Used for serialization, object-graph tracking, proxies. Storage is one <code>Object[]</code> with linear probing.</p>
+<pre><code>String a = new String("ACC1"), b = new String("ACC1");
+Map&lt;String,Integer&gt; id = new IdentityHashMap&lt;&gt;();
+id.put(a, 1); id.put(b, 2);
+System.out.println(id.size());          // 2
+System.out.println(a.equals(b) + " " + (a == b)); // true false</code></pre>
+</section>
+
+<section id="legacy" style="--c:var(--legacy)"><h2>Part 7: Hashtable (legacy)</h2>
+<p>From Java 1.0, retrofitted to Map in 1.2. Rarely used today; prefer ConcurrentHashMap. Still has <code>Enumeration</code> methods.</p>
+<div class="co pc"><b>Premise check:</b> Hashtable does not convert collisions into a balanced tree. It uses linked chains. Only HashMap (Java 8+) and ConcurrentHashMap use tree bins.</div>
+<div class="co pc"><b>Premise check:</b> Hashtable allows no null key and no null value (NullPointerException). HashMap allows one null key and many null values.</div>
+<div class="co pc"><b>Premise check:</b> Every Hashtable method is synchronized, including <code>get</code>. Reads are locked, not lock-free.</div>
+<div class="dg" style="--c:var(--legacy)"><svg viewBox="0 0 520 70" width="520"><rect class="bx" x="10" y="10" width="480" height="50"/><text x="22" y="30">ONE lock for the whole table: get, put, remove all wait in the same queue</text></svg></div>
+<pre><code>Hashtable&lt;String,String&gt; h = new Hashtable&lt;&gt;();
+h.put(null, "x");   // NullPointerException</code></pre>
+<p>Duplicate values are allowed, duplicate keys are not. HashMap is faster because it takes no lock (benchmark idea: 4 threads × 1M get calls each). <code>keySet()</code>/<code>entrySet()</code> iterators are fail-fast; <code>keys()</code>/<code>elements()</code> Enumerations are not.</p>
+</section>
+
+<section id="conc" style="--c:var(--conc)"><h2>Part 8: ConcurrentHashMap</h2>
+<div class="co pc"><b>Premise check:</b> Your note is correct. Java 8 locks per bucket. Java 7 used Segments: a ReentrantLock per segment, default 16.</div>
+<p><b>CAS (compare-and-swap):</b> set a value only if it still equals what you expected. Like updating a balance only if nobody changed it since you read it.</p>
+<p><b>Java 8 design:</b> CAS to insert into an empty bin; <code>synchronized</code> on the head node of a non-empty bin; reads use volatile fields (no lock). Tree bins are added for long chains.</p>
+<div class="dg" style="--c:var(--conc)"><svg viewBox="0 0 560 120" width="560"><rect class="bx" x="10" y="10" width="140" height="28"/><text x="20" y="28">empty bin → CAS</text><rect class="bx" x="10" y="50" width="200" height="28"/><text x="20" y="68">non-empty → synchronized(head)</text><rect class="bx" x="10" y="90" width="200" height="26"/><text x="20" y="107">ForwardingNode → go to new table</text></svg></div>
+<p><b>Incremental resize:</b> threads help move bins to the new table; a <b>ForwardingNode</b> marks moved bins so others route to the new table. <b>size()</b> uses <code>baseCount</code> plus <code>CounterCell[]</code> (like LongAdder) to avoid contention. Iterators are weakly consistent: no ConcurrentModificationException.</p>
+<p><b>No nulls:</b> a null from <code>get</code> would be ambiguous, and <code>containsKey</code> then <code>get</code> cannot be atomic.</p>
+<div class="co cm"><b>Common mistake:</b> <code>if(!m.containsKey(k)) m.put(k,v)</code> is a race. Use <code>putIfAbsent</code> or <code>computeIfAbsent</code>.</div>
+<pre><code>ConcurrentHashMap&lt;String,Integer&gt; s = new ConcurrentHashMap&lt;&gt;();
+s.putIfAbsent("user1", 1);          // atomic
+s.merge("user1", 1, Integer::sum);  // atomic counter
+// Pitfall: computeIfAbsent that updates the same map recursively
+// throws IllegalStateException (Java 9+). Compute outside, then put.</code></pre>
+<div class="co bl"><b>Banking link:</b> A session map of logged-in users shared by many request threads.</div>
+</section>
+
+<section id="sorted" style="--c:var(--sorted)"><h2>Parts 9–11: Sorted maps, TreeMap, ConcurrentSkipListMap</h2>
+<p><b>SortedMap</b> keeps keys sorted: <code>firstKey, lastKey, headMap, tailMap, subMap, comparator</code>. Order comes from <code>Comparable</code> (natural) or a <code>Comparator</code> passed to the constructor. <b>NavigableMap</b> extends it with <code>floorKey, ceilingKey, higherKey, lowerKey, firstEntry, lastEntry, pollFirstEntry, pollLastEntry, descendingMap, navigableKeySet</code>, so you find the nearest key without scanning.</p>
+<p><b>TreeMap:</b> red-black tree (self-balancing), O(log n), no null key with natural ordering, null values fine. Each node on the heap has left, right, parent, color.</p>
+<div class="dg" style="--c:var(--sorted)"><svg viewBox="0 0 320 130" width="320"><path class="ln" d="M160 25L90 70M160 25L230 70M90 70L50 110M90 70L130 110"/><circle cx="160" cy="25" r="16" fill="#111"/><circle cx="90" cy="70" r="16" fill="#c00"/><circle cx="230" cy="70" r="16" fill="#111"/><circle cx="50" cy="110" r="14" fill="#111"/><circle cx="130" cy="110" r="14" fill="#111"/><text x="152" y="29" style="fill:#fff">20</text><text x="82" y="74" style="fill:#fff">10</text><text x="222" y="74" style="fill:#fff">30</text><text x="42" y="114" style="fill:#fff">5</text><text x="120" y="114" style="fill:#fff">15</text></svg></div>
+<pre><code>TreeMap&lt;LocalDate,Double&gt; rate = new TreeMap&lt;&gt;();
+rate.put(LocalDate.of(2026,1,1), 83.0);
+rate.put(LocalDate.of(2026,3,1), 84.5);
+rate.firstKey();
+rate.floorEntry(LocalDate.of(2026,2,10)); // rate effective on that date: 83.0</code></pre>
+<p><b>ConcurrentSkipListMap:</b> sorted, thread-safe NavigableMap with no global lock. A <b>skip list</b> is a sorted linked list with express layers; each node gets a random height, search starts at the top level and drops down: expected O(log n). No null keys or values. Use it over TreeMap when many threads read and write a sorted map.</p>
+<div class="dg" style="--c:var(--sorted)"><svg viewBox="0 0 400 100" width="400"><text x="2" y="20">L3</text><text x="2" y="52">L2</text><text x="2" y="84">L1</text><path class="ln" d="M30 17H370M30 49H370M30 81H370"/><rect class="bx" x="80" y="8" width="30" height="80"/><rect class="bx" x="180" y="40" width="30" height="48"/><rect class="bx" x="280" y="8" width="30" height="80"/><text x="85" y="52">10</text><text x="185" y="70">20</text><text x="285" y="52">30</text></svg></div>
+</section>
+
+<section id="compare" style="--c:var(--hash)"><h2>Part 12: Comparison and best use</h2>
+<div class="tw"><table><tr><th>Map</th><th>Order</th><th>Null key</th><th>Null value</th><th>Thread-safe</th><th>Structure</th><th>Time</th><th>Iterator</th><th>Best use</th></tr>
+<tr><td>HashMap</td><td>None</td><td>1</td><td>Yes</td><td>No</td><td>Node[] + chains + trees</td><td>O(1), worst O(log n)</td><td>Fail-fast</td><td>Account lookup</td></tr>
+<tr><td>LinkedHashMap</td><td>Insertion/access</td><td>1</td><td>Yes</td><td>No</td><td>HashMap + doubly linked list</td><td>O(1)</td><td>Fail-fast</td><td>LRU cache, ordered statement</td></tr>
+<tr><td>TreeMap</td><td>Sorted</td><td>No (natural)</td><td>Yes</td><td>No</td><td>Red-black tree</td><td>O(log n)</td><td>Fail-fast</td><td>Statement by date</td></tr>
+<tr><td>WeakHashMap</td><td>None</td><td>1</td><td>Yes</td><td>No</td><td>Table + weak keys</td><td>O(1)</td><td>Fail-fast</td><td>Cache tied to key lifetime</td></tr>
+<tr><td>IdentityHashMap</td><td>None</td><td>1</td><td>Yes</td><td>No</td><td>Object[] linear probing</td><td>O(1)</td><td>Fail-fast</td><td>Reference tracking</td></tr>
+<tr><td>Hashtable</td><td>None</td><td>No</td><td>No</td><td>Yes (all methods)</td><td>Table + chains</td><td>O(1)</td><td>Fail-fast; Enumeration not</td><td>Legacy only</td></tr>
+<tr><td>ConcurrentHashMap</td><td>None</td><td>No</td><td>No</td><td>Yes (CAS + bin lock)</td><td>Table + chains + trees</td><td>O(1)</td><td>Weakly consistent</td><td>Shared session map</td></tr>
+<tr><td>ConcurrentSkipListMap</td><td>Sorted</td><td>No</td><td>No</td><td>Yes</td><td>Skip list</td><td>O(log n)</td><td>Weakly consistent</td><td>Sorted concurrent map</td></tr></table></div>
+<h3>Decision guide</h3>
+<ul><li>Account lookup: HashMap. Sorted statements: TreeMap. LRU cache: LinkedHashMap.</li><li>Cache tied to object lifetime: WeakHashMap. Reference tracking: IdentityHashMap.</li><li>Multithreaded shared map: ConcurrentHashMap. Sorted concurrent: ConcurrentSkipListMap.</li></ul>
+<div class="co jv"><b>JVM view:</b> Strong references keep objects alive; weak ones don't. ConcurrentHashMap's volatile fields give visibility between threads without locks.</div>
+</section>
+
+<section id="examples" style="--c:var(--linked)"><h2>Part 14: Banking examples</h2>
+<h3>A: Account lookup and transaction counts</h3>
+<pre><code>import java.util.*;
+public class A {
+    record Account(String no, double bal) {}
+    public static void main(String[] x) {
+        Map&lt;String,Account&gt; m = new HashMap&lt;&gt;();
+        m.putIfAbsent("ACC1", new Account("ACC1", 5000));
+        System.out.println(m.getOrDefault("ACC9", new Account("NA", 0)));
+        Map&lt;String,Integer&gt; c = new HashMap&lt;&gt;();
+        for (String a : List.of("ACC1","ACC2","ACC1")) c.merge(a, 1, Integer::sum);
+        System.out.println(c);
+    }
+}
+// Output: Account[no=NA, bal=0.0]
+//         {ACC1=2, ACC2=1}</code></pre>
+<h3>B: LRU rates</h3><p>See the RateCache in Part 4. Expected output <code>[GBP, USD, JPY]</code>.</p>
+<h3>C: Sorted statement by date</h3>
+<pre><code>TreeMap&lt;String,Double&gt; st = new TreeMap&lt;&gt;();
+st.put("2026-03-02", -200.0); st.put("2026-03-01", 1000.0);
+System.out.println(st.firstKey() + " " + st);
+// Output: 2026-03-01 {2026-03-01=1000.0, 2026-03-02=-200.0}</code></pre>
+</section>
+
+<section id="qa" style="--c:var(--conc)"><h2>Q&amp;A</h2>
+<input type="search" id="q" placeholder="Search questions…">
+<div id="qs">
+<details><summary>Can a Map have duplicate keys?</summary><p>No. A put with an existing key replaces the value. Duplicate values are fine.</p><p><i>Banking: one account number, one record.</i></p></details>
+<details><summary>Why must the table size be a power of two?</summary><p>So <code>hash &amp; (n-1)</code> works as a fast modulo.</p><p><i>Banking: account numbers spread evenly across buckets.</i></p></details>
+<details><summary>When does a HashMap bin become a tree?</summary><p>At 8+ nodes with a table of 64+ buckets; else it resizes. Back to a list at 6 or fewer.</p></details>
+<details><summary>HashMap vs Hashtable?</summary><p>HashMap: unsynchronized, one null key. Hashtable: every method locked, no nulls, legacy.</p></details>
+<details><summary>How does LinkedHashMap build an LRU cache?</summary><p>accessOrder=true plus <code>removeEldestEntry</code>.</p><p><i>Banking: cached exchange rates.</i></p></details>
+<details><summary>Why use putIfAbsent instead of containsKey then put?</summary><p>The check-then-act pair is not atomic across threads.</p><p><i>Banking: session map of logged-in users.</i></p></details>
+<details><summary>Does ConcurrentHashMap.get block?</summary><p>No. Reads use volatile fields and take no lock.</p></details>
+<details><summary>TreeMap or ConcurrentSkipListMap?</summary><p>Single thread: TreeMap. Many concurrent threads: ConcurrentSkipListMap.</p></details>
+</div></section>
+
+<section id="check" style="--c:var(--sorted)"><h2>Checklist</h2><div class="ck" id="ck"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const nav=$('#nav');
+document.querySelectorAll('section').forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.querySelector('h2').textContent.replace(/^Parts? [\d–]+: /,'');a.style.setProperty('--c',getComputedStyle(s).getPropertyValue('--c')||'#888');nav.append(a)});
+addEventListener('scroll',()=>{const h=document.documentElement;$('#bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
+document.querySelectorAll('pre').forEach(p=>{const w=document.createElement('div');w.className='cw';p.replaceWith(w);w.append(p);
+ const code=p.textContent;
+ p.firstChild.innerHTML=p.firstChild.innerHTML.replace(/(\/\/[^\n]*)|(&quot;[^&]*?&quot;|"[^"\n]*")|\b(class|record|public|static|void|new|return|import|extends|protected|boolean|int|if|for|String|Map|List)\b/g,(m,c,s,k)=>c?'<span class="c">'+c+'</span>':s?'<span class="s">'+s+'</span>':'<span class="k">'+k+'</span>');
+ const b=document.createElement('button');b.textContent='Copy';b.onclick=()=>{navigator.clipboard.writeText(code).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})};w.append(b)});
+$('#q').oninput=e=>{const t=e.target.value.toLowerCase();document.querySelectorAll('#qs details').forEach(d=>d.style.display=d.textContent.toLowerCase().includes(t)?'':'none')};
+const items=['I can explain why duplicate keys are impossible in a Map','I can draw the bucket array, chain and tree bin','I can compute hash &amp; (n-1) by hand','I know treeify (8 and 64) and untreeify (6)','I can build an LRU cache with LinkedHashMap','I can explain WeakHashMap with literal vs new String keys','I know Hashtable locks every method, including get','I can explain CAS and Java 7 vs Java 8 ConcurrentHashMap','I know when to pick TreeMap vs ConcurrentSkipListMap'];
+let saved={};try{saved=JSON.parse(localStorage.getItem('mapck')||'{}')}catch(e){}
+items.forEach((t,i)=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox"> '+t;const c=l.firstChild;c.checked=!!saved[i];c.onchange=()=>{saved[i]=c.checked;try{localStorage.setItem('mapck',JSON.stringify(saved))}catch(e){}};$('#ck').append(l)});
+</script></body></html>
