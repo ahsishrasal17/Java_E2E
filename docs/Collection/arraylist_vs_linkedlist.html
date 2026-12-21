@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArrayList vs LinkedList – Revision</title>
+<style>
+:root{--bg:#f6f7fb;--fg:#1d2433;--card:#fff;--mut:#5b6478;--bd:#dde1ec}
+@media(prefers-color-scheme:dark){:root{--bg:#10131c;--fg:#e6e9f2;--card:#1a1f2d;--mut:#9aa3b8;--bd:#2c3347}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+nav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:6px 8px;white-space:nowrap}
+nav a{color:var(--fg);text-decoration:none;font-size:13px;padding:4px 9px;border-radius:12px;border:1px solid var(--bd)}
+main{max-width:920px;margin:auto;padding:12px}
+section{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:10px;padding:14px 18px;margin:16px 0}
+h1{font-size:1.6rem}h2{color:var(--a);margin-top:0}
+.co{border-left:4px solid var(--a);background:color-mix(in srgb,var(--a) 10%,transparent);padding:8px 12px;margin:10px 0;border-radius:6px}
+.co b.l{display:block;font-size:12px;text-transform:uppercase;color:var(--a)}
+.cw{position:relative}pre{background:#0f1420;color:#e6edf7;padding:12px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.45;margin:8px 0}
+.cb{position:absolute;right:6px;top:6px;font-size:12px;cursor:pointer}
+.k{color:#ff7b9c}.s{color:#9ece6a}.n{color:#e0af68}.m{color:#7a88a8}
+.out{background:#10281c;color:#b8f5cf;padding:10px;border-radius:8px;font:13px monospace;white-space:pre-wrap;border:1px solid #2d6a4a}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:5px 8px;text-align:left}
+th{background:color-mix(in srgb,var(--a) 15%,transparent)}
+svg{max-width:100%;height:auto}svg text{fill:var(--fg);font:12px sans-serif}svg .bx{fill:var(--card);stroke:var(--a);stroke-width:2}svg .hl{fill:color-mix(in srgb,var(--a) 30%,transparent);stroke:var(--a);stroke-width:2}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:640px){.g2{grid-template-columns:1fr}}
+.card{border:1px solid var(--bd);border-top:4px solid var(--c);border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px}
+details{border:1px solid var(--bd);border-radius:6px;margin:5px 0;padding:4px 10px}summary{cursor:pointer;font-weight:600}
+input[type=search]{width:100%;padding:8px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+.w{color:#d33}.r{color:#2a9d5c}label{display:block;margin:4px 0}
+</style></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>ArrayList vs LinkedList – full revision</h1>
+<p><b>Plain-English first, then the Java term.</b> Built for Ashish (Java backend, banking domain).</p>
+
+<section id="s1" style="--a:#e07a1f"><h2>1. Overview and analogy</h2>
+<p>A <b>list</b> is an ordered collection: items stay in the order you add them, and you can reach each by position (index 0, 1, 2…).</p>
+<div class="co"><b class="l">Analogy</b><b>ArrayList = numbered parking spots in one row.</b> Walk straight to spot #47. But parking a car in the middle of a full row shifts every later car by one.</div>
+<div class="co"><b class="l">Analogy</b><b>LinkedList = a chain of sticky notes.</b> Each note says where the next is. To find note #47 you start at #1 and follow. But inserting in the middle only re-points two neighbours.</div>
+<div class="co"><b class="l">Banking link</b>ArrayList suits <code>List&lt;Transaction&gt;</code> (jump to the 50th recent entry, iterate in order). LinkedList/Deque suits a fraud-review queue: add at back, remove from front.</div></section>
+
+<section id="s2" style="--a:#2b7de9"><h2>2. What is ArrayList</h2>
+<p>An <b>ArrayList is backed by an array (<code>Object[]</code>)</b>: one continuous block of memory where each slot holds a <i>reference</i> (address) to the real object. <b>Capacity</b> = slots available; <b>size</b> = slots used.</p>
+<svg viewBox="0 0 520 110"><rect class="bx" x="10" y="10" width="150" height="50"/><text x="20" y="32">ArrayList object</text><text x="20" y="50">size = 3, elementData →</text>
+<g><rect class="hl" x="220" y="10" width="60" height="36"/><rect class="hl" x="280" y="10" width="60" height="36"/><rect class="hl" x="340" y="10" width="60" height="36"/><rect class="bx" x="400" y="10" width="60" height="36"/><text x="240" y="33">[0]</text><text x="300" y="33">[1]</text><text x="360" y="33">[2]</text><text x="415" y="33">empty</text><text x="215" y="75">"Ashish"    "Priya"    "Rahul"  (objects elsewhere on heap)</text></g><line x1="160" y1="35" x2="220" y2="28" stroke="currentColor"/></svg>
+<table><tr><th>Method</th><th>What it does</th><th>Cost</th></tr>
+<tr><td>add(e)</td><td>append at end</td><td>amortized O(1)</td></tr><tr><td>add(i,e)</td><td>insert, shift right</td><td>O(n)</td></tr><tr><td>get(i) / set(i,e)</td><td>read / replace by index</td><td>O(1)</td></tr>
+<tr><td>remove(int) / remove(Object)</td><td>by index / by value, shift left</td><td>O(n)</td></tr><tr><td>size, isEmpty</td><td>count / empty?</td><td>O(1)</td></tr><tr><td>contains, indexOf</td><td>search by equals()</td><td>O(n)</td></tr><tr><td>clear</td><td>remove all</td><td>O(n)</td></tr><tr><td>subList(a,b)</td><td>a <b>view</b> of a range</td><td>O(1)</td></tr></table>
+<div class="co"><b class="l">Premise check</b>"Is ArrayList backed by an array?" <b>Yes.</b> That is why get(i) is pure arithmetic: <code>base + i × slotSize</code>.</div></section>
+
+<section id="s3" style="--a:#1fa37a"><h2>3. How ArrayList resizes</h2>
+<p>An <b>empty ArrayList uses 10 slots, allocated on the first add</b>. Arrays cannot grow in place, so when full: (1) make a new array ~<b>1.5×</b> bigger, (2) copy all references, (3) add the new element, (4) the old array becomes garbage.</p>
+<svg viewBox="0 0 520 110"><text x="10" y="14">old (full, 10)</text><rect class="hl" x="10" y="20" width="200" height="28"/><text x="10" y="80">new (15)</text><rect class="bx" x="10" y="86" width="300" height="20"/><rect class="hl" x="10" y="86" width="200" height="20"/><text x="230" y="40">copy refs → add new → old = garbage</text></svg>
+<p><b>Amortized O(1)</b> = usually O(1), occasionally O(n), but the <b>average cost over a long sequence of calls is O(1)</b>. With 1.5× growth, resizes happen about <b>log<sub>1.5</sub>(n)</b> times, and the total copy work is proportional to n (not n²). Strict O(1) (like get) means every call is equally fast.</p></section>
+
+<section id="s4" style="--a:#8b5cf6"><h2>4. List vs ArrayList</h2>
+<p><b>Declare the variable as List, create the object as ArrayList.</b> This is "programming to the interface": you can swap implementations later by changing one word.</p>
+<script type="text/x-java">List<Transaction> statement = new ArrayList<>(); // swap to LinkedList later if needed</script>
+<div class="co"><b class="l">Banking link</b>Statement code takes <code>List&lt;Transaction&gt;</code>; callers never care which list sits behind it.</div></section>
+
+<section id="s5" style="--a:#d6336c"><h2>5. Iterator</h2>
+<p>An <b>iterator</b> is an object that walks a collection one element at a time: <code>hasNext()</code>, <code>next()</code>, <code>remove()</code>. <b>For-each uses an iterator internally.</b></p>
+<script type="text/x-java">Iterator<String> it = names.iterator();
+while (it.hasNext()) { String n = it.next(); if (n.isEmpty()) it.remove(); }
+for (String n : names) System.out.println(n); // compiler turns this into an iterator loop</script>
+<div class="co"><b class="l">JVM view</b><code>it.remove()</code> is safe because the iterator removes <i>and</i> updates its own expected-modification counter.</div></section>
+
+<section id="s6" style="--a:#c92a2a"><h2>6. ConcurrentModificationException and fail-fast</h2>
+<p>The list keeps a counter, <b>modCount</b>, that goes up on every structural change. An iterator remembers the value it started with and <b>checks it on every next()</b>. If different, it throws immediately (<b>fail-fast</b>) instead of returning inconsistent results.</p>
+<script type="text/x-java">List<String> l = new ArrayList<>(List.of("a","b","c"));
+for (String s : l) { if (s.equals("a")) l.remove(s); } // throws ConcurrentModificationException</script>
+<svg viewBox="0 0 520 60"><rect class="bx" x="5" y="10" width="120" height="36"/><text x="12" y="32">start: expected=5</text><rect class="bx" x="150" y="10" width="110" height="36"/><text x="158" y="32">l.remove → mod=6</text><rect class="hl" x="285" y="10" width="225" height="36"/><text x="292" y="32">next(): 6 ≠ 5 → throw CME</text></svg>
+<div class="co"><b class="l">Common mistake</b>Fail-fast is a <b>best-effort check, not a thread-safety feature</b>. Don't rely on it across threads.</div>
+<p><b>Fixes:</b></p>
+<script type="text/x-java">it.remove();                       // 1. via the iterator
+l.removeIf(s -> s.equals("a"));    // 2. removeIf
+List<String> dead = new ArrayList<>(); for (String s : l) if (bad(s)) dead.add(s); l.removeAll(dead); // 3. collect, then remove</script></section>
+
+<section id="s7" style="--a:#0c8599"><h2>7. Thread-safe lists</h2>
+<p><b>Plain ArrayList</b>: not thread-safe, fastest single-threaded. <b>Collections.synchronizedList</b>: wraps a list and <b>locks every method call</b> – safe but slow under contention, not lock-free – and you must still lock manually while iterating. <b>CopyOnWriteArrayList</b>: every write copies the whole array; reads never lock.</p>
+<script type="text/x-java">List<String> sl = Collections.synchronizedList(new ArrayList<>());
+synchronized (sl) { for (String s : sl) System.out.println(s); } // required</script>
+<table><tr><th>Use</th><th>When</th><th>Banking example</th></tr><tr><td>ArrayList</td><td>one thread</td><td>build a statement in a request</td></tr><tr><td>synchronizedList</td><td>mixed reads/writes, simple</td><td>shared audit-log buffer</td></tr><tr><td>CopyOnWriteArrayList</td><td>read-heavy, rare writes</td><td>event listeners</td></tr></table></section>
+
+<section id="s8" style="--a:#e67700"><h2>8. LinkedList</h2>
+<p>A <b>linked list</b> stores items in separate small objects called <b>nodes</b>; each node holds the data plus references to its neighbours.</p>
+<svg viewBox="0 0 520 60"><rect class="bx" x="10" y="10" width="140" height="36"/><text x="20" y="32">Ashish</text><rect class="bx" x="190" y="10" width="140" height="36"/><text x="200" y="32">Priya</text><rect class="bx" x="370" y="10" width="140" height="36"/><text x="380" y="32">Rahul</text><text x="152" y="22">next→</text><text x="152" y="42">←prev</text><text x="332" y="22">next→</text><text x="332" y="42">←prev</text></svg>
+<script type="text/x-java">class Node<T> { T data; Node<T> prev; Node<T> next; }</script>
+<p>LinkedList implements <b>both List and Deque</b>. For queue work, declare the type as Deque:</p>
+<script type="text/x-java">Deque<String> queue = new LinkedList<>();</script></section>
+
+<section id="s9" style="--a:#5f3dc4"><h2>9. ArrayList vs LinkedList</h2>
+<table><tr><th></th><th>ArrayList</th><th>LinkedList</th></tr><tr><td>get(i)</td><td>O(1)</td><td>O(n)</td></tr><tr><td>insert front</td><td>O(n)</td><td>O(1) addFirst</td></tr><tr><td>insert end</td><td>amortized O(1)</td><td>O(1)</td></tr><tr><td>insert middle by index</td><td>O(n) shift</td><td>O(n) traverse</td></tr><tr><td>remove middle</td><td>O(n)</td><td>O(n) (O(1) if already positioned)</td></tr><tr><td>memory</td><td>lower</td><td>higher (Node per element)</td></tr><tr><td>cache locality</td><td>good (contiguous)</td><td>poor (scattered)</td></tr></table>
+<p><b>Two-timestamp rule:</b> one currentTimeMillis() call gives the current clock, not a duration. Take a timestamp <b>before</b> and <b>after</b>, then subtract.</p>
+<script type="text/x-java">public class ArrayListVsLinkedList {
+    public static void main(String[] args) {
+        List<Integer> arrayList = new ArrayList<>();
+        List<Integer> linkedList = new LinkedList<>();
+        long arrayStart = System.currentTimeMillis();
+        for (int i = 0; i < 100000; i++) { arrayList.add(0, i); }
+        System.out.println("ArrayList time: " + (System.currentTimeMillis() - arrayStart) + " ms");
+        long linkedStart = System.currentTimeMillis();
+        for (int i = 0; i < 100000; i++) { linkedList.add(0, i); }
+        System.out.println("LinkedList time: " + (System.currentTimeMillis() - linkedStart) + " ms");
+    }
+}</script>
+<p>Earlier measurement: ArrayList ≈ 472 ms vs LinkedList ≈ 16 ms (insert at index 0, 100,000 times) – ArrayList does ~n²/2 shifts in total.</p></section>
+
+<section id="s10" style="--a:#2f9e44"><h2>10. Which to use?</h2>
+<p><b>Fast insertion?</b> It depends on <i>where</i>. Front/end: LinkedList or ArrayDeque. Middle by index: both pay O(n) to reach the spot.</p>
+<div class="co"><b class="l">Premise check</b>LinkedList inserts fast only if you <b>already hold the position</b> (e.g. a ListIterator).</div>
+<p><b>Fast retrieval?</b> ArrayList: O(1) get by index.</p>
+<p><b>Both?</b> No single winner. ArrayDeque for end-heavy work; cache locality often favours ArrayList.</p>
+<div class="co"><b class="l">Interview tip</b>"It depends on the operation pattern, and I would measure before deciding."</div></section>
+
+<section id="s11" style="--a:#f08c00"><h2>11. add(e) vs add(index, e)</h2>
+<p><b>add(e)</b> appends and returns <code>boolean</code>. <b>add(index, e)</b> inserts at the position, shifts the rest right, returns <code>void</code>, and throws <code>IndexOutOfBoundsException</code> if index &gt; size.</p>
+<svg viewBox="0 0 520 90"><text x="5" y="14">add(e):</text><rect class="bx" x="70" y="2" width="40" height="18"/><rect class="bx" x="110" y="2" width="40" height="18"/><rect class="hl" x="150" y="2" width="40" height="18"/><text x="5" y="54">add(1,e):</text><rect class="bx" x="70" y="42" width="40" height="18"/><rect class="hl" x="110" y="42" width="40" height="18"/><rect class="bx" x="150" y="42" width="40" height="18"/><rect class="bx" x="190" y="42" width="40" height="18"/><text x="240" y="56">→ B, C shift right</text></svg>
+<script type="text/x-java">List<String> l = new ArrayList<>(List.of("A","B"));
+boolean ok = l.add("C");   // [A, B, C]
+l.add(1, "X");             // [A, X, B, C]
+l.add(10, "Z");            // IndexOutOfBoundsException</script></section>
+
+<section id="s12" style="--a:#099268"><h2>12. JVM view</h2>
+<div class="co"><b class="l">JVM view</b>The list object, its <code>Object[]</code> and every node live on the <b>heap</b>. The list holds a reference to the array (or to first/last nodes). The CPU reads memory in <b>cache lines</b> (~64 bytes): neighbouring array slots arrive together, while scattered nodes cause cache misses.</div>
+<svg viewBox="0 0 520 80"><text x="5" y="14">Array</text><rect class="hl" x="60" y="2" width="200" height="18"/><text x="270" y="15">one cache line = many slots</text><text x="5" y="55">Nodes</text><rect class="bx" x="60" y="42" width="30" height="18"/><rect class="bx" x="140" y="42" width="30" height="18"/><rect class="bx" x="240" y="42" width="30" height="18"/><text x="290" y="55">scattered = more misses</text></svg></section>
+
+<section id="s13" style="--a:#364fc7"><h2>13. Banking examples</h2>
+<h3>A. Statement: remove failed transactions safely</h3>
+<p>List type, ArrayList object, iterator removal.</p>
+<script type="text/x-java">package bank.statement;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+public class StatementDemo {
+    record Txn(String id, double amount, boolean failed) {}
+    public static void main(String[] args) {
+        List<Txn> statement = new ArrayList<>();
+        statement.add(new Txn("T1", 500.0, false));
+        statement.add(new Txn("T2", 75.5, true));
+        statement.add(new Txn("T3", 120.0, false));
+        Iterator<Txn> it = statement.iterator();
+        while (it.hasNext()) { if (it.next().failed()) it.remove(); }
+        for (Txn t : statement) System.out.println(t);
+    }
+}</script>
+<div class="out">Txn[id=T1, amount=500.0, failed=false]
+Txn[id=T3, amount=120.0, failed=false]</div>
+<p>Steps: build list → get iterator → next() reads each → remove() deletes the failed one safely → print survivors.</p>
+<h3>B. Fraud-review queue (Deque)</h3>
+<script type="text/x-java">package bank.fraud;
+import java.util.Deque;
+import java.util.LinkedList;
+
+public class FraudQueueDemo {
+    public static void main(String[] args) {
+        Deque<String> queue = new LinkedList<>();
+        queue.addLast("Case-101");
+        queue.addLast("Case-102");
+        queue.addLast("Case-103");
+        System.out.println("Reviewing: " + queue.removeFirst());
+        System.out.println("Waiting: " + queue);
+    }
+}</script>
+<div class="out">Reviewing: Case-101
+Waiting: [Case-102, Case-103]</div>
+<p>Steps: new cases join at the back, the reviewer takes from the front (FIFO), both are O(1).</p>
+<h3>C. Shared event listeners (CopyOnWriteArrayList)</h3>
+<script type="text/x-java">package bank.events;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+public class ListenerDemo {
+    public static void main(String[] args) {
+        List<Runnable> listeners = new CopyOnWriteArrayList<>();
+        listeners.add(() -> System.out.println("SMS alert"));
+        listeners.add(() -> System.out.println("Audit log"));
+        for (Runnable r : listeners) {
+            r.run();
+            listeners.add(() -> {}); // safe: loop iterates a snapshot, no exception
+        }
+        System.out.println("Listeners now: " + listeners.size());
+    }
+}</script>
+<div class="out">SMS alert
+Audit log
+Listeners now: 4</div>
+<p>Steps: each write copies the array; the loop keeps reading its old snapshot, so no CME. With <code>synchronizedList</code> the same loop would throw unless you wrap it in <code>synchronized</code> and avoid adding inside it – and every call would lock.</p></section>
+
+<section id="s14" style="--a:#a61e4d"><h2>14. Common pitfalls (wrong | right)</h2><div id="pit"></div></section>
+
+<section id="s15" style="--a:#1971c2"><h2>15. Q&amp;A (38 questions)</h2>
+<input type="search" id="q" placeholder="Search questions…"><div id="qa"></div></section>
+
+<section id="s17" style="--a:#6741d9"><h2>17. Concept recap</h2><div id="rc"></div></section>
+
+<section id="s16" style="--a:#2b8a3e"><h2>16. Checklist</h2><div id="ck"></div></section>
+</main>
+<script>
+const S=[["s1","Overview"],["s2","ArrayList"],["s3","Resize"],["s4","List vs ArrayList"],["s5","Iterator"],["s6","Fail-fast"],["s7","Thread-safe"],["s8","LinkedList"],["s9","Compare"],["s10","Which"],["s11","add"],["s12","JVM"],["s13","Examples"],["s14","Pitfalls"],["s15","Q&A"],["s17","Recap"],["s16","Checklist"]];
+nav.innerHTML=S.map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("");
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(t){return esc(t).replace(/(\/\/.*)|("[^"]*")|\b(public|class|static|void|new|for|while|if|import|package|record|return|boolean|int|long|synchronized|throws)\b|\b(\d+)\b/g,(m,c,s,k,n)=>c?`<span class=m>${c}</span>`:s?`<span class=s>${s}</span>`:k?`<span class=k>${k}</span>`:`<span class=n>${n}</span>`)}
+function mk(t){const w=document.createElement("div");w.className="cw";w.innerHTML=`<button class=cb>Copy</button><pre>${hl(t)}</pre>`;w.querySelector("button").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(t);e.target.textContent="Copied";setTimeout(()=>e.target.textContent="Copy",1200)};return w}
+const P=[["Removing inside for-each","for (String s : l) if (bad(s)) l.remove(s);","l.removeIf(s -> bad(s));"],["get(i) loop on LinkedList (O(n²))","for (int i=0;i<ll.size();i++) ll.get(i);","for (String s : ll) { }"],["LinkedList as declared type","LinkedList<String> q = new LinkedList<>();","Deque<String> q = new LinkedList<>();"],["synchronizedList iteration unguarded","for (String s : sl) { }","synchronized (sl) { for (String s : sl) { } }"],["CopyOnWriteArrayList with frequent writes","List<Tick> t = new CopyOnWriteArrayList<>(); // add() in a hot loop","List<Tick> t = Collections.synchronizedList(new ArrayList<>());"],["One timestamp","long t = System.currentTimeMillis(); work(); // not a duration","long a = System.currentTimeMillis(); work(); long ms = System.currentTimeMillis() - a;"]];
+P.forEach(p=>{const d=document.createElement("div");d.innerHTML=`<b>${p[0]}</b><div class=g2><div><span class=w>✗ Wrong</span></div><div><span class=r>✓ Right</span></div></div>`;const g=d.querySelector(".g2");g.children[0].append(mk(p[1]));g.children[1].append(mk(p[2]));pit.append(d)});
+document.querySelectorAll('script[type="text/x-java"]').forEach(s=>s.replaceWith(mk(s.textContent.trim())));
+const Q=[
+["What is ArrayList?","A resizable list backed by an Object[]. Bank: a customer's transaction history."],
+["Is ArrayList backed by an array?","Yes, Object[] of references."],
+["How does ArrayList resize?","New array ~1.5× larger, copy references, add, old array becomes garbage. Bank: bulk-loading 1M rows costs few resizes."],
+["What are the main ArrayList methods?","add, add(i,e), get, set, remove(int/Object), size, contains, indexOf, clear, isEmpty, subList (see section 2 table)."],
+["When should you use List and when ArrayList?","Declare List, create ArrayList (program to the interface). Use ArrayList type only when you need ArrayList-only methods like ensureCapacity."],
+["What is an iterator?","An object that walks a collection one element at a time: hasNext, next, remove."],
+["What is ConcurrentModificationException?","Thrown when a collection is structurally changed during iteration (other than via the iterator)."],
+["What is fail-fast?","The iterator compares modCount with its expected value on each step and throws at once. Best effort only."],
+["How does Collections.synchronizedList work?","Wraps a list; every method locks. Safe but slow under contention, not lock-free. Iterate inside synchronized(list)."],
+["What is CopyOnWriteArrayList, and when to use it?","Every write copies the array; reads don't lock. Use for read-heavy lists like listeners."],
+["Plain ArrayList vs CopyOnWrite vs synchronizedList?","Single thread: ArrayList. Read-heavy shared: CopyOnWrite. Mixed, write-heavy shared: synchronizedList."],
+["What is a linked list?","Items stored in separate nodes linked by references (doubly linked in Java)."],
+["What is a node?","A small object with data, prev and next references."],
+["ArrayList vs LinkedList?","Array vs chain of nodes: O(1) get vs O(n) get; cheap end/front ops on LinkedList; higher memory on LinkedList."],
+["Fast insertion: LinkedList or ArrayList?","Depends on where. Front/end: LinkedList or ArrayDeque. Middle by index: both O(n) unless you hold an iterator position."],
+["Fast retrieval?","ArrayList: O(1) get by index."],
+["Both fast insertion and retrieval?","No single winner. ArrayDeque for end-heavy work; else ArrayList; measure first."],
+["add(e) vs add(index, e)?","add(e) appends, returns boolean. add(i,e) inserts, shifts right, returns void, throws IOOBE if i &gt; size."],
+["Time complexity of get/add/remove?","ArrayList: get O(1), add amortized O(1) at end, remove O(n). LinkedList: get O(n), addFirst/Last O(1), remove by index O(n)."],
+["Why is LinkedList.get(index) slow?","It must walk node by node from the nearer end."],
+["Why does ArrayList.add(0,e) slow as the list grows?","It shifts all n elements each time; a loop becomes O(n²)."],
+["Default capacity and when allocated?","10 slots, allocated on the first add."],
+["Growth factor?","About 1.5×."],
+["Safely remove inside for-each?","No: modCount changes and the iterator throws CME (or skips items)."],
+["Safely remove while iterating?","it.remove(), removeIf(), or collect then removeAll."],
+["Iterator vs ListIterator?","ListIterator also goes backward, gives indexes and supports add/set."],
+["Why does LinkedList implement Deque?","Its first/last pointers make both-end operations O(1), so it works as queue and stack."],
+["What is ArrayDeque and why beat LinkedList?","A resizable circular array with fast both-end ops; no Node objects, better cache use."],
+["Why is ArrayList usually faster in practice?","Contiguous memory, fewer objects, fewer cache misses."],
+["Cache locality?","The CPU loads neighbouring memory together; arrays benefit, scattered nodes don't."],
+["Does synchronizedList make iteration thread-safe?","No. Hold synchronized(list) during the whole loop."],
+["Why is CopyOnWriteArrayList poor for frequent writes?","Each write copies the whole array: O(n) time and garbage."],
+["What does subList return?","A view backed by the original. Structurally changing the original afterwards makes the subList throw CME."],
+["remove(int) vs remove(Object)?","By index vs by equals(). On List&lt;Integer&gt;, remove(1) removes index 1; use remove(Integer.valueOf(1))."],
+["Convert List to array?","<code>list.toArray(new String[0])</code>"],
+["Arrays.asList vs new ArrayList&lt;&gt;(Arrays.asList(..))?","asList is fixed-size (no add/remove) and writes through to the array; the ArrayList copy is fully resizable."],
+["Why List&lt;T&gt; l = new ArrayList&lt;&gt;()?","You can swap implementations without changing callers."],
+["How do you measure an operation's time?","Two timestamps: System.nanoTime() (or currentTimeMillis) before and after, subtract. Warm up and repeat for fair benchmarks."]];
+Q.forEach((x,i)=>{const d=document.createElement("details");d.innerHTML=`<summary>${i+1}. ${x[0]}</summary><p>${x[1]}</p>`;qa.append(d)});
+q.oninput=()=>{const v=q.value.toLowerCase();qa.querySelectorAll("details").forEach(d=>d.style.display=d.textContent.toLowerCase().includes(v)?"":"none")};
+const R=[["ArrayList","Object[], default capacity 10, grows ~1.5×, get O(1), add amortized O(1)","#2b7de9"],["LinkedList","nodes with prev/next, get O(n), addFirst/addLast O(1), implements Deque","#e67700"],["Iterator","hasNext, next, remove; for-each uses it internally","#d6336c"],["Fail-fast","modCount check, CME, not a thread-safety guarantee","#c92a2a"],["Thread safety","ArrayList none; synchronizedList locks each call + sync block to iterate; CopyOnWrite copies on write, read-heavy","#0c8599"],["Choosing","fast retrieval: ArrayList; end-heavy queue: ArrayDeque/LinkedList; both: depends on pattern","#2f9e44"],["add","add(e) appends, returns boolean; add(i,e) inserts, shifts, returns void","#f08c00"],["Banking rule","ArrayList for statements, Deque for queues, CopyOnWriteArrayList for shared listeners","#6741d9"]];
+rc.innerHTML=R.map(r=>`<div class=card style="--c:${r[2]}"><b>${r[0]}:</b> ${r[1]}</div>`).join("");
+const C=["I can explain how ArrayList resizes and why add is amortized O(1)","I can explain what an iterator is and use iterator.remove() safely","I can explain fail-fast and ConcurrentModificationException","I can choose between ArrayList, synchronizedList, and CopyOnWriteArrayList","I can explain what a node is and when LinkedList helps","I can answer the four \"fast insertion / retrieval\" questions with reasons","I can explain list.add(e) vs list.add(index, e)","I ran all three examples and the output matches","I committed this to GitHub"];
+let sv={};try{sv=JSON.parse(localStorage.getItem("alll")||"{}")}catch(e){}
+C.forEach((t,i)=>{const l=document.createElement("label");l.innerHTML=`<input type=checkbox ${sv[i]?"checked":""}> ${t}`;l.firstChild.onchange=e=>{sv[i]=e.target.checked;try{localStorage.setItem("alll",JSON.stringify(sv))}catch(x){}};ck.append(l)});
+</script></body></html>

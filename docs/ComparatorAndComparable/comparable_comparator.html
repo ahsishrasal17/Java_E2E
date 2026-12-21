@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparable and Comparator: banking revision</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1b2433;--mu:#5a6577;--bd:#dde3ec;--nav:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10141c;--card:#181e29;--tx:#e6ebf3;--mu:#98a3b6;--bd:#2a3344;--nav:#151a24}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav{position:sticky;top:0;z-index:9;background:var(--nav);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;white-space:nowrap}
+nav a{color:var(--tx);text-decoration:none;font-size:13px;padding:4px 10px;border-radius:14px;border:1px solid var(--a);flex:none}
+nav a:hover,nav a:focus-visible{background:var(--a);color:#fff;outline:none}
+header{max-width:860px;margin:0 auto;padding:30px 16px 6px}
+h1{font:700 clamp(26px,5vw,40px)/1.15 Georgia,"Iowan Old Style",serif;margin:0 0 8px}
+header p{color:var(--mu);margin:0}
+section{max-width:860px;margin:22px auto;padding:0 16px;scroll-margin-top:56px}
+.card{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:10px;padding:18px 20px}
+h2{font:700 24px/1.25 Georgia,serif;color:var(--a);margin:0 0 10px}
+h3{margin:18px 0 6px;font-size:17px}
+p{margin:0 0 12px}
+code.i{background:rgba(127,127,127,.15);padding:1px 5px;border-radius:4px;font-size:.92em}
+.co{border-radius:8px;padding:10px 14px;margin:14px 0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}
+.co b.l{display:block;color:var(--c);font-size:13px;margin-bottom:2px}
+.an{--c:#0e9f8a}.jv{--c:#8a5cf6}.tp{--c:#d98a00}.mk{--c:#d33a3a}.pc{--c:#2f7de1}
+.cw{position:relative;margin:12px 0}
+.cw pre{margin:0;background:#0f1522;color:#d6deeb;border-radius:8px;padding:14px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:4}
+.cw .tag{position:absolute;left:10px;top:-9px;font-size:11px;background:var(--a);color:#fff;padding:0 8px;border-radius:8px}
+.cp{position:absolute;right:8px;top:8px;background:#26314a;color:#d6deeb;border:1px solid #3a4766;border-radius:6px;font-size:12px;padding:3px 9px;cursor:pointer}
+.cp:hover,.cp:focus-visible{background:var(--a);outline:none}
+.k{color:#c792ea}.s{color:#c3e88d}.c{color:#6c7b95;font-style:italic}.n{color:#f78c6c}.t{color:#82aaff}.a2{color:#ffcb6b}
+.out{margin:10px 0;border:1px dashed var(--a);border-radius:8px;background:color-mix(in srgb,var(--a) 8%,transparent)}
+.out b{display:block;font-size:12px;color:var(--a);padding:6px 12px 0}
+.out pre{margin:0;padding:4px 12px 10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;color:var(--tx)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--bd);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--a) 15%,transparent)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .cw pre{border-top:3px solid #d33a3a}.pair .cw:nth-child(2n) pre{border-top-color:#3a9d3f}
+@media(max-width:720px){.pair{grid-template-columns:1fr}}
+.dia{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.bx{padding:6px 12px;border-radius:8px;border:2px solid var(--a);font-size:14px;background:var(--card)}
+.ar{color:var(--a);font-weight:700}
+details{border:1px solid var(--bd);border-radius:8px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;padding:10px 14px;font-weight:600}
+details>div{padding:0 14px 8px}
+.bk{font-size:14px;color:var(--mu);border-top:1px dotted var(--bd);padding-top:6px;margin-top:6px}
+#qs{width:100%;padding:10px 12px;font-size:16px;border:2px solid var(--a);border-radius:8px;background:var(--bg);color:var(--tx);margin-bottom:8px}
+.rc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.rc div{border:1px solid var(--bd);border-top:5px solid var(--c);border-radius:8px;padding:10px 12px;background:var(--card);font-size:14.5px}
+.rc b{color:var(--c)}
+.ck label{display:flex;gap:10px;padding:7px 0;cursor:pointer;align-items:flex-start}
+.ck input{width:20px;height:20px;accent-color:var(--a);flex:none;margin-top:3px}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:20px}
+</style></head><body>
+<nav id="nav"></nav>
+<header><h1>Comparable and Comparator</h1><p>Deep revision with interview preparation, explained with banking examples: accounts, transactions, payments.</p></header>
+
+<section id="s1" style="--a:#2f7de1"><div class="card"><h2>1. Why sorting needs rules</h2>
+<p>A computer cannot put objects in order until it knows <b>how to compare any two of them</b>. Numbers are easy: 5 is less than 9. But what is the "smaller" of two bank accounts? Smaller balance? Earlier opening date? Name in A to Z?</p>
+<p><b>Comparison</b> (in one line): deciding which of two items should come first, or whether they tie.</p>
+<div class="co an"><b class="l">Analogy</b>A branch manager ranks customers by balance, and if two customers have the same balance, by name. That two-step rule is exactly what you hand to Java.</div>
+<div class="dia"><span class="bx">Meera 52000</span><span class="bx">Ravi 1500</span><span class="bx">Sana 98000</span><span class="ar">sort by balance ➜</span><span class="bx">Ravi 1500</span><span class="bx">Meera 52000</span><span class="bx">Sana 98000</span></div>
+</div></section>
+
+<section id="s2" style="--a:#0e9f8a"><div class="card"><h2>2. Comparable</h2>
+<p><b>Comparable</b> is an interface (a contract) with <b>one method</b>: <code class="i">int compareTo(T other)</code>. A class that implements it says: "I know how to compare myself with another object of my kind."</p>
+<p><b>Return value:</b> negative means "I come before other"; zero means "we tie"; positive means "I come after other". Example: my balance 1500, other's 52000 gives a negative number, so I come first.</p>
+<p>It lives <b>inside the class</b> because it defines the class's own <b>natural order</b>, the default order everyone expects. An Account's natural order here is by balance.</p>
+<script type="text/x-java" data-t="Account.java">package bank;
+
+import java.util.*;
+
+public class Account implements Comparable<Account> {
+    private final String accNo;
+    private final double balance;
+
+    public Account(String accNo, double balance) {
+        this.accNo = accNo;
+        this.balance = balance;
+    }
+    public double getBalance() { return balance; }
+    public String getAccNo() { return accNo; }
+
+    @Override
+    public int compareTo(Account other) {
+        return Double.compare(this.balance, other.balance); // low to high
+    }
+    @Override
+    public String toString() { return accNo + ":" + balance; }
+
+    public static void main(String[] args) {
+        List<Account> list = new ArrayList<>();
+        list.add(new Account("ACC1", 5000));
+        list.add(new Account("ACC2", 900));
+        Collections.sort(list);          // uses compareTo
+        System.out.println(list);        // [ACC2:900.0, ACC1:5000.0]
+    }
+}</script>
+<div class="co pc"><b class="l">Premise check</b>Comparable <b>is</b> a functional interface, because it has exactly one abstract method. Lambdas are rarely used with it for a <b>design reason, not a rule</b>: compareTo is meant to be written once, inside the class, as its permanent natural order. A lambda is an inline, throw-away rule, which fits Comparator far better.</div>
+<h3>The compareTo contract</h3>
+<p><b>Antisymmetry:</b> if A is before B, then B is after A. <b>Transitivity:</b> if A is before B and B before C, then A is before C. <b>Consistency with equals:</b> if compareTo says 0, equals should say true (strongly recommended).</p>
+<div class="co mk"><b class="l">Common mistake</b><code class="i">return a - b;</code> can overflow for large ints and give the wrong sign. Use <code class="i">Integer.compare(a,b)</code> or <code class="i">Double.compare(a,b)</code>.</div>
+</div></section>
+
+<section id="s3" style="--a:#8a5cf6"><div class="card"><h2>3. Comparator</h2>
+<p><b>Comparator</b> is a separate rule object (or lambda) that orders items <b>outside</b> the class. Use it when you need <b>several orderings</b> (by balance today, by name tomorrow), or when you <b>cannot edit the class</b> (it is from a library).</p>
+<p>It is a functional interface: one abstract method <code class="i">int compare(T o1, T o2)</code>, so lambdas work. Same sign rules as compareTo.</p>
+<h3>Three ways to write it (sort accounts by balance)</h3>
+<script type="text/x-java" data-t="Three styles">// 1. Anonymous class (old, verbose)
+Comparator<Account> c1 = new Comparator<Account>() {
+    public int compare(Account a, Account b) {
+        return Double.compare(a.getBalance(), b.getBalance());
+    }
+};
+// 2. Lambda
+Comparator<Account> c2 = (a, b) -> Double.compare(a.getBalance(), b.getBalance());
+// 3. Method reference with a factory method
+Comparator<Account> c3 = Comparator.comparingDouble(Account::getBalance);
+list.sort(c3);</script>
+<h3>Built-in helpers</h3>
+<p><b>Factory methods:</b> <code class="i">comparing</code> (any key), <code class="i">comparingInt</code>, <code class="i">comparingDouble</code> (avoid boxing), <code class="i">naturalOrder</code>, <code class="i">reverseOrder</code>. <b>Default methods:</b> <code class="i">reversed()</code>, <code class="i">thenComparing()</code>, <code class="i">thenComparingDouble()</code>, <code class="i">nullsFirst()</code>, <code class="i">nullsLast()</code>.</p>
+<script type="text/x-java" data-t="Chained: type, then amount descending">txns.sort(Comparator.comparing(Transaction::getType)
+        .thenComparing(Transaction::getAmount, Comparator.reverseOrder()));
+// DEBIT group first (A to Z), biggest amounts first inside each group</script>
+</div></section>
+
+<section id="s4" style="--a:#d98a00"><div class="card"><h2>4. Which collections and data types can be sorted</h2>
+<p>Sorting needs <b>positions</b>. Only a List has a fixed position for each item, so <b>Collections.sort works only on Lists</b>. Sets, Maps and Queues have their own rules for order.</p>
+<table><tr><th>Type</th><th>How to sort</th></tr>
+<tr><td>List</td><td><code class="i">Collections.sort(list)</code> or <code class="i">list.sort(comparator)</code></td></tr>
+<tr><td>Array</td><td><code class="i">Arrays.sort(arr)</code>; object arrays accept a comparator; primitive arrays (int[]) do not</td></tr>
+<tr><td>Set</td><td><code class="i">TreeSet</code> takes a comparator; <b>HashSet cannot be sorted</b></td></tr>
+<tr><td>Map</td><td><code class="i">TreeMap</code> takes a comparator on keys; <b>HashMap cannot be sorted</b>, so sort its <code class="i">entrySet()</code> in a list</td></tr>
+<tr><td>Queue</td><td><code class="i">PriorityQueue</code> takes a comparator; LinkedList and ArrayDeque do not sort</td></tr></table>
+<script type="text/x-java" data-t="Stream option">List<Account> sorted = accounts.stream()
+        .sorted(Comparator.comparingDouble(Account::getBalance))
+        .toList();   // original list is untouched</script>
+</div></section>
+
+<section id="s5" style="--a:#e0527a"><div class="card"><h2>5. Collections.sort(list) vs list.sort(null)</h2>
+<p><code class="i">Collections.sort(list)</code> simply calls <code class="i">list.sort(null)</code> inside. Here <b><code class="i">null</code> means "use natural ordering"</b> (compareTo). They are the same.</p>
+<script type="text/x-java" data-t="Same result">Collections.sort(accounts);   // natural order
+accounts.sort(null);          // identical: natural order
+accounts.sort(Comparator.comparing(Account::getAccNo)); // custom order instead</script>
+<p>Pass a comparator instead of null when you want an order <b>different from natural</b>, or the class has no natural order.</p>
+</div></section>
+
+<section id="s6" style="--a:#c4472f"><div class="card"><h2>6. Where Comparable is required</h2>
+<p>Whenever Java must order objects <b>without being given a comparator</b>: <code class="i">Collections.sort(list)</code>, <code class="i">Arrays.sort(objectArray)</code>, <b>TreeSet</b> and <b>TreeMap</b> keys, and <b>PriorityQueue</b>. Missing Comparable fails at runtime, not compile time.</p>
+<script type="text/x-java" data-t="Forgot Comparable">class Payment { double amount; Payment(double a){ amount = a; } }
+
+Set<Payment> set = new TreeSet<>();
+set.add(new Payment(500));  // ClassCastException: Payment cannot be cast to Comparable</script>
+</div></section>
+
+<section id="s7" style="--a:#3a9d3f"><div class="card"><h2>7. Comparable vs Comparator</h2>
+<table><tr><th>Point</th><th>Comparable</th><th>Comparator</th></tr>
+<tr><td>Package</td><td>java.lang</td><td>java.util</td></tr>
+<tr><td>Method</td><td>compareTo(T other)</td><td>compare(T a, T b)</td></tr>
+<tr><td>How many orderings</td><td>One natural order</td><td>Many custom orders</td></tr>
+<tr><td>Where the code lives</td><td>Inside the class</td><td>Outside the class</td></tr>
+<tr><td>Can use lambda</td><td>Rarely</td><td>Yes</td></tr>
+<tr><td>Typical use</td><td>Default order of Account</td><td>Sort by name, date, amount on demand</td></tr></table>
+</div></section>
+
+<section id="s8" style="--a:#17a2c4"><div class="card"><h2>8. Can we combine both?</h2>
+<p><b>Yes.</b> Implement Comparable for the natural order, and pass a Comparator whenever one particular sort needs something else. The comparator wins for that call.</p>
+<script type="text/x-java" data-t="Both together">Collections.sort(accounts);                                   // by balance (natural)
+accounts.sort(Comparator.comparing(Account::getAccNo));         // by account number, this call only
+accounts.sort(Comparator.comparingDouble(Account::getBalance).reversed()); // richest first</script>
+</div></section>
+
+<section id="s9" style="--a:#7a6ff0"><div class="card"><h2>9. JVM view</h2>
+<div class="co jv"><b class="l">JVM view</b>A Comparator is a normal <b>object on the heap</b>. A lambda is turned into an object at runtime: the JVM creates an instance of a hidden class that implements Comparator (via <code class="i">invokedynamic</code>); a lambda that captures nothing can be reused as a single instance. The list or TreeMap just holds a reference to it and calls <code class="i">compare()</code> when needed.</div>
+<p><b>TreeMap</b> keeps keys in a balanced tree. On every <code class="i">put</code> it calls <code class="i">compare(newKey, existingKey)</code> to decide left (negative), right (positive) or replace (zero). Keys ACC102, ACC101, ACC103 inserted:</p>
+<svg viewBox="0 0 360 150" width="100%" style="max-width:380px" role="img" aria-label="Tree with ACC102 at the root">
+<g stroke="#7a6ff0" stroke-width="2" fill="none"><line x1="180" y1="35" x2="90" y2="100"/><line x1="180" y1="35" x2="270" y2="100"/></g>
+<g fill="#7a6ff0"><rect x="125" y="12" width="110" height="30" rx="8"/><rect x="35" y="95" width="110" height="30" rx="8"/><rect x="215" y="95" width="110" height="30" rx="8"/></g>
+<g fill="#fff" font-size="14" text-anchor="middle" font-family="sans-serif"><text x="180" y="32">ACC102</text><text x="90" y="115">ACC101</text><text x="270" y="115">ACC103</text></g>
+<g fill="#7a6ff0" font-size="11" font-family="sans-serif"><text x="100" y="62">compare &lt; 0</text><text x="215" y="62">compare &gt; 0</text></g></svg>
+</div></section>
+
+<section id="s10" style="--a:#cc6a1a"><div class="card"><h2>10. Banking code examples</h2>
+<h3>Example A: sort accounts by balance (Comparable)</h3>
+<p>The Account class owns its natural order (balance, low to high), so a plain <code class="i">Collections.sort</code> works.</p>
+<script type="text/x-java" data-t="ExampleA.java">package bank;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+class Acct implements Comparable<Acct> {
+    final String no, holder;
+    final double balance;
+    Acct(String no, String holder, double balance) {
+        this.no = no; this.holder = holder; this.balance = balance;
+    }
+    public int compareTo(Acct o) { return Double.compare(balance, o.balance); }
+    public String toString() { return String.format("%s | %s | %.2f", no, holder, balance); }
+}
+
+public class ExampleA {
+    public static void main(String[] args) {
+        List<Acct> list = new ArrayList<>();
+        list.add(new Acct("ACC101", "Meera", 52000.50));
+        list.add(new Acct("ACC102", "Ravi", 1500.00));
+        list.add(new Acct("ACC103", "Sana", 98000.75));
+        list.add(new Acct("ACC104", "Arjun", 15000.00));
+        Collections.sort(list);
+        for (Acct a : list) System.out.println(a);
+    }
+}</script>
+<div class="out"><b>Expected output</b><pre>ACC102 | Ravi | 1500.00
+ACC104 | Arjun | 15000.00
+ACC101 | Meera | 52000.50
+ACC103 | Sana | 98000.75</pre></div>
+<p><b>Steps:</b> 1) four accounts go into a List. 2) <code class="i">Collections.sort</code> calls <code class="i">compareTo</code> on pairs. 3) <code class="i">Double.compare</code> returns negative/zero/positive. 4) the list is rearranged low to high and printed.</p>
+
+<h3>Example B: transactions by timestamp, then amount (chained lambda)</h3>
+<p>Transaction has no natural order here, so we describe the rule outside with a Comparator: earliest first, and for the same time, smaller amount first.</p>
+<script type="text/x-java" data-t="ExampleB.java">package bank;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+class Txn {
+    final String id, type;
+    final double amount;
+    final LocalDateTime time;
+    Txn(String id, String type, double amount, LocalDateTime time) {
+        this.id = id; this.type = type; this.amount = amount; this.time = time;
+    }
+    public String toString() { return String.format("%s %-6s %8.2f %s", id, type, amount, time); }
+}
+
+public class ExampleB {
+    public static void main(String[] args) {
+        List<Txn> txns = new ArrayList<>();
+        txns.add(new Txn("T1", "DEBIT", 2500, LocalDateTime.of(2026, 1, 5, 10, 0)));
+        txns.add(new Txn("T2", "CREDIT", 900, LocalDateTime.of(2026, 1, 5, 10, 0)));
+        txns.add(new Txn("T3", "DEBIT", 400, LocalDateTime.of(2026, 1, 4, 9, 30)));
+        txns.add(new Txn("T4", "CREDIT", 1200, LocalDateTime.of(2026, 1, 6, 8, 15)));
+
+        Comparator<Txn> byTime = (a, b) -> a.time.compareTo(b.time);
+        txns.sort(byTime.thenComparingDouble(t -> t.amount));
+        txns.forEach(System.out::println);
+    }
+}</script>
+<div class="out"><b>Expected output</b><pre>T3 DEBIT    400.00 2026-01-04T09:30
+T2 CREDIT   900.00 2026-01-05T10:00
+T1 DEBIT   2500.00 2026-01-05T10:00
+T4 CREDIT  1200.00 2026-01-06T08:15</pre></div>
+<p><b>Steps:</b> 1) the lambda compares two timestamps. 2) <code class="i">thenComparingDouble</code> is used only when timestamps tie (T1 and T2). 3) T2 (900) goes before T1 (2500). 4) <code class="i">sort</code> applies the chained rule.</p>
+
+<h3>Example C: TreeMap with a Comparator, PriorityQueue for payments</h3>
+<p>The TreeMap keeps account numbers in descending order. The PriorityQueue always hands out the largest pending payment first.</p>
+<script type="text/x-java" data-t="ExampleC.java">package bank;
+
+import java.util.Comparator;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.Queue;
+import java.util.TreeMap;
+
+class Payment {
+    final String id;
+    final double amount;
+    Payment(String id, double amount) { this.id = id; this.amount = amount; }
+}
+
+public class ExampleC {
+    public static void main(String[] args) {
+        Comparator<String> descending = (a, b) -> b.compareTo(a);
+        Map<String, String> accounts = new TreeMap<>(descending);
+        accounts.put("ACC101", "Meera");
+        accounts.put("ACC103", "Sana");
+        accounts.put("ACC102", "Ravi");
+        System.out.println("Accounts (descending by number):");
+        for (Map.Entry<String, String> e : accounts.entrySet())
+            System.out.println(e.getKey() + " -> " + e.getValue());
+
+        Queue<Payment> pending = new PriorityQueue<>((a, b) -> Double.compare(b.amount, a.amount));
+        pending.add(new Payment("P1", 1200));
+        pending.add(new Payment("P2", 45000));
+        pending.add(new Payment("P3", 300));
+        pending.add(new Payment("P4", 9800));
+        System.out.println("Payments (largest first):");
+        while (!pending.isEmpty()) {
+            Payment p = pending.poll();
+            System.out.printf("%s %.2f%n", p.id, p.amount);
+        }
+    }
+}</script>
+<div class="out"><b>Expected output</b><pre>Accounts (descending by number):
+ACC103 -> Sana
+ACC102 -> Ravi
+ACC101 -> Meera
+Payments (largest first):
+P2 45000.00
+P4 9800.00
+P1 1200.00
+P3 300.00</pre></div>
+<p><b>Steps:</b> 1) the TreeMap calls <code class="i">descending.compare</code> on each put, so keys sit in reverse order. 2) iterating shows that order. 3) the PriorityQueue comparator flips the arguments, so the biggest amount is at the head. 4) <code class="i">poll()</code> removes the head each time.</p>
+</div></section>
+
+<section id="s11" style="--a:#d6336c"><div class="card"><h2>11. Common pitfalls (wrong | right)</h2>
+<h3>Subtracting in compareTo</h3>
+<div class="pair"><script type="text/x-java" data-t="Wrong">return this.limit - other.limit; // overflow</script><script type="text/x-java" data-t="Right">return Integer.compare(this.limit, other.limit);</script></div>
+<h3>No Comparable in a TreeSet</h3>
+<div class="pair"><script type="text/x-java" data-t="Wrong">Set<Payment> s = new TreeSet<>();
+s.add(new Payment("P1", 10)); // ClassCastException</script><script type="text/x-java" data-t="Right">Set<Payment> s = new TreeSet<>(
+    Comparator.comparingDouble(p -> p.amount));</script></div>
+<h3>Comparator inconsistent with equals</h3>
+<p>TreeSet treats compare()==0 as "duplicate", so a different account with the same balance silently disappears.</p>
+<div class="pair"><script type="text/x-java" data-t="Wrong">Set<Acct> s = new TreeSet<>(
+  Comparator.comparingDouble(a -> a.balance));
+// two accounts with equal balance: one is dropped</script><script type="text/x-java" data-t="Right">Set<Acct> s = new TreeSet<>(
+  Comparator.comparingDouble((Acct a) -> a.balance)
+            .thenComparing(a -> a.no));</script></div>
+<h3>Sorting a HashMap directly</h3>
+<div class="pair"><script type="text/x-java" data-t="Wrong">Collections.sort(map); // does not compile
+map.sort(null);        // no such method</script><script type="text/x-java" data-t="Right">List<Map.Entry<String, Double>> es = new ArrayList<>(map.entrySet());
+es.sort(Map.Entry.comparingByValue());</script></div>
+<h3>Sorting an unmodifiable list</h3>
+<div class="pair"><script type="text/x-java" data-t="Wrong">List<Acct> l = List.of(a, b);
+l.sort(null); // UnsupportedOperationException</script><script type="text/x-java" data-t="Right">List<Acct> l = new ArrayList<>(List.of(a, b));
+l.sort(null);</script></div>
+</div></section>
+
+<section id="s12" style="--a:#2b8a9e"><div class="card"><h2>12. Q&amp;A</h2>
+<input id="qs" type="search" placeholder="Search questions, e.g. HashMap, lambda, null" aria-label="Search questions">
+<div id="qa"></div><p id="nomatch" hidden>No question matches your search.</p></div></section>
+
+<section id="s13" style="--a:#5b9a1f"><div class="card"><h2>13. Concept recap</h2>
+<div class="rc">
+<div style="--c:#0e9f8a"><b>Comparable</b><br>java.lang, compareTo, one natural order, lives in the class</div>
+<div style="--c:#8a5cf6"><b>Comparator</b><br>java.util, compare, many orders, can be a lambda</div>
+<div style="--c:#2f7de1"><b>Return values</b><br>negative = first, zero = tie, positive = second</div>
+<div style="--c:#d98a00"><b>Methods</b><br>reversed, thenComparing, comparing, comparingInt, naturalOrder, reverseOrder, nullsFirst, nullsLast</div>
+<div style="--c:#e0527a"><b>Sorting</b><br>Collections.sort, list.sort, Arrays.sort, TreeSet, TreeMap, PriorityQueue, stream sorted</div>
+<div style="--c:#d33a3a"><b>Rules</b><br>No subtraction in compare, keep consistent with equals, Comparable required for natural order</div>
+<div style="--c:#cc6a1a"><b>Banking rule of thumb</b><br>A consistent ordering keeps statements reproducible and makes payment queues fair and predictable.</div>
+</div></div></section>
+
+<section id="s14" style="--a:#6c7a89"><div class="card ck"><h2>14. Checklist</h2>
+<label><input type="checkbox"> I can explain what compareTo returns and what each sign means</label>
+<label><input type="checkbox"> I can write a Comparator using a lambda</label>
+<label><input type="checkbox"> I can chain comparators with thenComparing and reversed</label>
+<label><input type="checkbox"> I can say which collections can be sorted and how</label>
+<label><input type="checkbox"> I can explain why Collections.sort(list) is the same as list.sort(null)</label>
+<label><input type="checkbox"> I ran all three examples and the output matches</label>
+<label><input type="checkbox"> I committed this to GitHub</label>
+</div></section>
+<footer>Comparable and Comparator revision page</footer>
+
+<script>
+var NAV=[["s1","1 Why sort","#2f7de1"],["s2","2 Comparable","#0e9f8a"],["s3","3 Comparator","#8a5cf6"],["s4","4 Collections","#d98a00"],["s5","5 sort(null)","#e0527a"],["s6","6 Required","#c4472f"],["s7","7 Compare","#3a9d3f"],["s8","8 Combine","#17a2c4"],["s9","9 JVM","#7a6ff0"],["s10","10 Examples","#cc6a1a"],["s11","11 Pitfalls","#d6336c"],["s12","12 Q&A","#2b8a9e"],["s13","13 Recap","#5b9a1f"],["s14","14 Checklist","#6c7a89"]];
+document.getElementById("nav").innerHTML=NAV.map(function(n){return '<a href="#'+n[0]+'" style="--a:'+n[2]+'">'+n[1]+'</a>'}).join("");
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+var RE=/(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|(@\w+)|\b(package|import|public|private|static|final|class|interface|implements|extends|return|new|void|int|long|double|boolean|if|else|for|while|try|catch|null|this|var)\b|\b(\d+\.?\d*)\b|\b([A-Z]\w*)\b/g;
+function hl(src){var o="",last=0,m;RE.lastIndex=0;
+ while((m=RE.exec(src))){o+=esc(src.slice(last,m.index));
+  var cl=m[1]?"c":m[2]?"s":m[3]?"a2":m[4]?"k":m[5]?"n":"t";
+  o+='<span class="'+cl+'">'+esc(m[0])+'</span>';last=RE.lastIndex}
+ return o+esc(src.slice(last))}
+function block(src,tag){var w=document.createElement("div");w.className="cw";
+ w.innerHTML='<span class="tag">'+esc(tag||"Java")+'</span><button class="cp" type="button">Copy</button><pre><code>'+hl(src)+'</code></pre>';
+ w.querySelector(".cp").onclick=function(){var b=this;
+  function ok(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1400)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(src).then(ok,fb)}else fb();
+  function fb(){var t=document.createElement("textarea");t.value=src;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(t)}};
+ return w}
+var QA=[
+["What is Comparator?","A separate object or lambda with <code class=i>compare(a,b)</code> that defines an order outside the class.","accounts.sort((a,b) -> Double.compare(a.getBalance(), b.getBalance()));","Compliance wants accounts by opening date while the app shows balance: same class, different Comparators."],
+["Can we use the sort method on all collections like List, Map, and Queue?","No. Only List has <code class=i>sort</code> (and Collections.sort needs a List). Set, Map and Queue manage order differently: use TreeSet, TreeMap, PriorityQueue, or copy into a List.","","A HashMap of balances must be copied into a List of entries before ranking."],
+["Is Collections.sort() and list.sort(null) the same?","Yes. Collections.sort(list) calls list.sort(null), and null means natural ordering.","Collections.sort(list);\nlist.sort(null); // same","Both give the same account statement order."],
+["Which data types can be sorted by passing a comparator?","List: <code class=i>list.sort(c)</code>. Array: <code class=i>Arrays.sort(objArr, c)</code> (not primitive arrays). Set: <code class=i>new TreeSet<>(c)</code> (not HashSet). Map: <code class=i>new TreeMap<>(c)</code> sorts keys (not HashMap).","Arrays.sort(accountArray, Comparator.comparing(Account::getAccNo));","Branch reports often use arrays; a TreeMap keeps accounts sorted as they arrive."],
+["What is Comparable?","An interface in java.lang with <code class=i>compareTo</code>. It gives a class its natural order.","public int compareTo(Account o){ return Double.compare(balance, o.balance); }","Account's natural order is balance."],
+["Why is Comparable implemented in the class?","The order belongs to the object itself and travels everywhere: sort, TreeSet, PriorityQueue all find it without extra input.","","Every module that sorts accounts agrees on one default order."],
+["Why is Comparable not a functional interface instead of having a single abstract method?","Wrong premise: it <b>is</b> a functional interface (one abstract method), though not annotated with @FunctionalInterface. Lambdas are rare because natural order is meant to be defined once inside the class, not inline per use.","Comparable<Account> c = o -> 0; // legal, but poor design","A natural order is a business rule, so it should have a name and one home."],
+["Where is Comparable required?","Wherever no comparator is given: Collections.sort(list), Arrays.sort(objectArray), TreeSet, TreeMap keys, PriorityQueue.","","A PriorityQueue of payments with no comparator needs Payment to be Comparable."],
+["What is the difference between Comparable and Comparator?","Comparable: java.lang, compareTo, one natural order, inside the class. Comparator: java.util, compare, many orders, outside the class, lambda friendly.","","Natural order: balance. Custom: by holder name for a phone-banking lookup."],
+["Can we combine both Comparable and Comparator?","Yes. Implement Comparable for the default and pass a Comparator for a specific sort; the Comparator wins.","list.sort(Comparator.comparing(Account::getAccNo));","Default by balance, but the audit report sorts by account number."],
+["What does compareTo return, and what does each sign mean?","Negative: this comes first. Zero: tie. Positive: this comes after.","new Account(\"A\", 100).compareTo(new Account(\"B\", 500)); // negative","100 vs 500 balance: the smaller balance comes first."],
+["Why should you not subtract numbers in compareTo?","<code class=i>a - b</code> can overflow and flip the sign for large values. Use Integer.compare or Double.compare.","return Integer.compare(a, b);","A big credit limit minus a negative number can wrap around and mis-order accounts."],
+["What is the compareTo contract?","Antisymmetry (sign flips when you swap), transitivity (A<B and B<C means A<C), and consistency with equals (0 should mean equal).","","A broken contract can make a statement sort inconsistent or throw an error."],
+["What is the difference between Comparator.comparing and thenComparing?","<code class=i>comparing</code> starts a new Comparator from a key. <code class=i>thenComparing</code> is called on an existing one and breaks ties.","Comparator.comparing(Txn::getType).thenComparing(Txn::getAmount);","Group by DEBIT/CREDIT first, then by amount."],
+["What does nullsFirst and nullsLast do?","They wrap a Comparator so null values are placed at the start or end instead of causing a NullPointerException.","Comparator.comparing(Account::getNickname, Comparator.nullsLast(Comparator.naturalOrder()));","Some customers have no nickname; they should not crash the report."],
+["Why can't a HashMap be sorted directly?","It stores entries by hash buckets and has no concept of position. Sort its entrySet() in a List, or use TreeMap/LinkedHashMap.","List<Map.Entry<String,Double>> es = new ArrayList<>(map.entrySet());\nes.sort(Map.Entry.comparingByValue());","Ranking accounts by balance from a HashMap needs this copy."],
+["What is the difference between a natural order and a custom order?","Natural: the one default order from Comparable. Custom: any order from a Comparator for a specific need.","","Natural: balance. Custom: last transaction date."],
+["What is a ClassCastException with TreeSet, and how do you prevent it?","TreeSet needs ordering. If the elements are not Comparable and no Comparator is given, adding throws ClassCastException. Prevent it by implementing Comparable or passing a Comparator.","new TreeSet<Payment>(Comparator.comparingDouble(p -> p.amount));","A new Payment class used in a TreeSet without ordering fails at the first add."]];
+var qa=document.getElementById("qa");
+QA.forEach(function(q,i){var d=document.createElement("details");
+ d.innerHTML="<summary>"+(i+1)+". "+esc(q[0])+"</summary><div><p>"+q[1]+"</p><span class='cc'></span><p class='bk'>Banking: "+esc(q[3])+"</p></div>";
+ if(q[2])d.querySelector(".cc").replaceWith(block(q[2]));
+ qa.appendChild(d)});
+document.getElementById("qs").addEventListener("input",function(){var v=this.value.toLowerCase().trim(),n=0;
+ qa.querySelectorAll("details").forEach(function(d){var s=d.textContent.toLowerCase().indexOf(v)>-1;d.hidden=!s;if(s)n++;if(v&&s)d.open=false});
+ document.getElementById("nomatch").hidden=n>0});
+document.querySelectorAll("script[type='text/x-java']").forEach(function(s){
+ s.replaceWith(block(s.textContent.replace(/^\n/,""),s.getAttribute("data-t")))});
+var boxes=document.querySelectorAll(".ck input"),saved=[];
+try{saved=JSON.parse(localStorage.getItem("cc-check")||"[]")}catch(e){}
+boxes.forEach(function(b,i){b.checked=!!saved[i];b.addEventListener("change",function(){
+ var a=[].map.call(boxes,function(x){return x.checked});try{localStorage.setItem("cc-check",JSON.stringify(a))}catch(e){}})});
+</script></body></html>

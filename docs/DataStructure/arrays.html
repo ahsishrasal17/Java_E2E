@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java Arrays, End to End</title>
+<style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--card:#fff;--mut:#5b6475;--bd:#dfe3ea;--code:#161b26}
+@media(prefers-color-scheme:dark){:root{--bg:#10141c;--fg:#e6e9f0;--card:#1a2030;--mut:#9aa4b8;--bd:#2c3547;--code:#0a0d14}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+nav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:6px 8px;white-space:nowrap}
+nav a{font-size:12px;padding:4px 8px;border-radius:12px;text-decoration:none;color:var(--fg);border:1px solid var(--bd)}
+nav a:hover{background:var(--bd)}
+main{max-width:900px;margin:0 auto;padding:12px}
+header h1{margin:.4em 0 0}header p{color:var(--mut);margin-top:4px}
+section{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:10px;padding:4px 16px 14px;margin:16px 0}
+section h2{color:var(--a);font-size:1.25em}
+p{margin:.6em 0}
+.co{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);padding:8px 12px;border-radius:6px;margin:10px 0}
+.co b.l{display:inline-block;background:var(--c);color:#fff;font-size:11px;padding:1px 8px;border-radius:10px;margin-right:6px;text-transform:uppercase}
+.an{--c:#2e9e6b}.jv{--c:#3b6fe0}.it{--c:#d98a00}.cm{--c:#d6453d}.jl{--c:#8a4fd6}
+.cw{position:relative;margin:10px 0}
+pre{background:var(--code);color:#e6e9f0;padding:12px;border-radius:8px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;margin:0}
+.cp{position:absolute;top:6px;right:6px;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid #556;background:#2a3246;color:#dde;cursor:pointer}
+.k{color:#ff7b9c}.s{color:#9be28f}.c{color:#7f8aa3}.n{color:#ffc66d}
+.out{background:#0f2a1c;color:#b5f5c8;border-left:4px solid #2e9e6b;padding:8px 12px;border-radius:6px;font:13px ui-monospace,monospace;white-space:pre-wrap;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--bd);padding:6px 10px;text-align:left}th{background:color-mix(in srgb,var(--a) 15%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:0;margin:8px 0;align-items:flex-end}
+.cell{border:2px solid var(--a);min-width:52px;text-align:center;padding:4px 6px;font:13px ui-monospace,monospace}
+.cell small{display:block;color:var(--mut);font-size:11px}
+.lab{font:12px ui-monospace,monospace;color:var(--mut);margin:6px 8px 0 0;align-self:center}
+.sbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.sbs{grid-template-columns:1fr}}
+.bad,.good{font-weight:700;font-size:13px}.bad{color:#d6453d}.good{color:#2e9e6b}
+details{border:1px solid var(--bd);border-radius:8px;margin:6px 0;padding:6px 12px}summary{cursor:pointer;font-weight:600}
+#q{width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-size:15px}
+.rc{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.rc div{border-top:4px solid var(--c);background:var(--bg);border-radius:6px;padding:8px;font-size:14px}
+.chk label{display:block;padding:4px 0;cursor:pointer}
+.bank{font-size:13px;color:var(--mut);margin-top:6px}
+</style></head><body>
+<nav id="nav"></nav>
+<main>
+<header><h1>Java Arrays: End to End</h1><p>For Ashish. Plain English first, then the Java word. Every example uses banking.</p></header>
+
+<section id="s1" style="--a:#2e9e6b"><h2>1. What is an array (plain English)</h2>
+<p>An <b>array</b> is a <b>fixed-size container</b> that holds values of the <b>same type</b>, one after another. Once you create it with 5 slots, it always has 5 slots.</p>
+<div class="co an"><b class="l">Analogy</b>A row of numbered safe-deposit boxes, or a list of monthly balances: Jan, Feb, Mar... Each box has a number, and every box holds the same kind of thing.</div>
+<p>The box number is the <b>index</b>. <b>It starts at 0</b>, so the last index is <b>length - 1</b>.</p>
+<div class="row"><span class="lab">balances</span><div class="cell">5000<small>[0]</small></div><div class="cell">7200<small>[1]</small></div><div class="cell">6100<small>[2]</small></div><div class="cell">8300<small>[3]</small></div><div class="cell">9000<small>[4]</small></div></div>
+<p>Length is 5, last index is 4.</p></section>
+
+<section id="s2" style="--a:#3b6fe0"><h2>2. Declaring and initializing</h2>
+<p><b>Declaring</b> means telling Java the name and type. <b>Initializing</b> means actually creating the boxes and filling them.</p>
+<div data-c="decl"></div>
+<p><b>int[] a is preferred</b> because the type is "int array" and the name is a. It keeps the type in one place.</p>
+<table><tr><th>Element type</th><th>Default value</th></tr><tr><td>int</td><td>0</td></tr><tr><td>double</td><td>0.0</td></tr><tr><td>boolean</td><td>false</td></tr><tr><td>char</td><td>'\u0000'</td></tr><tr><td>Objects (String, ...)</td><td>null</td></tr></table>
+<div class="co cm"><b class="l">Common mistake</b>You cannot write a size and a list together: <code>new int[3] = {1,2,3}</code> is wrong.</div>
+<div data-c="mistake1"></div></section>
+
+<section id="s3" style="--a:#d6453d"><h2>3. JVM view</h2>
+<p>The <b>JVM</b> (Java Virtual Machine) is the program that runs your Java code. It keeps local variables on the <b>stack</b> and objects on the <b>heap</b>.</p>
+<div class="co jv"><b class="l">JVM view</b>An array is an <b>object on the heap</b>. The variable <code>a</code> on the stack holds only a <b>reference</b> (like an address slip) to it. Elements sit in <b>contiguous</b> (back to back) memory.</div>
+<svg viewBox="0 0 560 130" width="100%" role="img" aria-label="array memory"><g font-family="monospace" font-size="12" fill="currentColor">
+<rect x="10" y="40" width="80" height="34" fill="none" stroke="#d6453d" stroke-width="2"/><text x="18" y="62">a = @1000</text><text x="10" y="30">stack</text>
+<path d="M90 57 H190" stroke="#d6453d" stroke-width="2"/><text x="190" y="20">heap</text>
+<g stroke="#d6453d" stroke-width="2" fill="none"><rect x="190" y="40" width="70" height="34"/><rect x="260" y="40" width="70" height="34"/><rect x="330" y="40" width="70" height="34"/><rect x="400" y="40" width="70" height="34"/></g>
+<text x="215" y="62">10</text><text x="285" y="62">20</text><text x="355" y="62">30</text><text x="425" y="62">40</text>
+<text x="195" y="92">[0] @1000</text><text x="265" y="92">[1] @1004</text><text x="335" y="92">[2] @1008</text><text x="405" y="92">[3] @1012</text></g></svg>
+<p><b>Access by index is O(1)</b> (constant time, same effort for any size): <code>address = base + index × element size</code>. For index 3: 1000 + 3 × 4 = 1012. One calculation, no searching.</p>
+<p><b>length is a final field</b> of the array object, not a method. <code>arr.length</code>, no brackets.</p></section>
+
+<section id="s4" style="--a:#d98a00"><h2>4. Array properties</h2>
+<p>An array knows its own size through the <b>length</b> field.</p>
+<table><tr><th>Type</th><th>How to get size</th><th>Kind</th></tr><tr><td>Array</td><td>arr.length</td><td>field</td></tr><tr><td>String</td><td>s.length()</td><td>method</td></tr><tr><td>List</td><td>list.size()</td><td>method</td></tr></table>
+<div data-c="len"></div>
+<div class="co jl"><b class="l">Java link</b>Arrays are the only one of the three with a field. Strings and Lists are classes with methods.</div></section>
+
+<section id="s5" style="--a:#8a4fd6"><h2>5. Looping through an array</h2>
+<p>A <b>standard for loop</b> gives you the index. The <b>enhanced for loop (for-each)</b> gives you each value directly and is simpler when you only need to read values. <b>Its limit:</b> no index, and you cannot remove elements while iterating.</p>
+<div data-c="loops"></div><div class="out">Standard: 5000 7200 6100
+For-each: 5000 7200 6100</div></section>
+
+<section id="s6" style="--a:#0e9aa7"><h2>6. Printing arrays</h2>
+<p>Arrays do <b>not override toString()</b>, so printing one shows the type code and identity hash code, like <code>[I@1b6d3586</code> (<code>[I</code> means int array). Use <b>Arrays.toString</b>.</p>
+<div data-c="print"></div><div class="out">[I@1b6d3586
+[5000, 7200, 6100]</div></section>
+
+<section id="s7" style="--a:#c2478a"><h2>7. Two-dimensional arrays</h2>
+<p>A <b>2D array is an array whose elements are arrays</b>. Think of a table: rows = branches, columns = months.</p>
+<div class="row"><span class="lab">grid</span><div class="cell">row0 →</div><div class="cell">row1 →</div><div class="cell">row2 →</div></div>
+<div class="row"><span class="lab">row0</span><div class="cell">10<small>[0][0]</small></div><div class="cell">20<small>[0][1]</small></div><div class="cell">30<small>[0][2]</small></div><div class="cell">40<small>[0][3]</small></div></div>
+<div data-c="twod"></div><div class="out">[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+Branch 0 total: 600</div></section>
+
+<section id="s8" style="--a:#7a8f1c"><h2>8. Jagged arrays</h2>
+<p>In a <b>jagged array</b> each row can have a different length, because each row is its own array.</p>
+<div class="row"><span class="lab">r0</span><div class="cell">1</div><div class="cell">2</div><div class="cell">3</div></div>
+<div class="row"><span class="lab">r1</span><div class="cell">4</div></div>
+<div class="row"><span class="lab">r2</span><div class="cell">5</div><div class="cell">6</div></div>
+<div data-c="jag"></div>
+<div class="co cm"><b class="l">Common mistake</b>Looping with <code>grid[0].length</code> for every row. Always use <code>grid[i].length</code>.</div></section>
+
+<section id="s9" style="--a:#e0662b"><h2>9. Arrays utility class</h2>
+<p><code>java.util.Arrays</code> is a toolbox of static helper methods for arrays.</p>
+<div data-c="utils"></div>
+<div class="co cm"><b class="l">Common mistake</b><b>binarySearch needs a sorted array</b>. <b>Arrays.asList returns a fixed-size list</b>: add() throws UnsupportedOperationException.</div></section>
+
+<section id="s10" style="--a:#4a5fd6"><h2>10. Copying arrays</h2>
+<p><code>b = a</code> copies the <b>reference</b>, not the array. Both variables point to the same array.</p>
+<div class="row"><span class="lab">a →</span><div class="cell">1</div><div class="cell">2</div><div class="cell">3</div><span class="lab">← b</span></div>
+<p><b>Shallow copy</b> copies the top level only (inner objects are shared). <b>Deep copy</b> copies everything inside too.</p>
+<div data-c="copy"></div>
+<div class="co jv"><b class="l">JVM view</b>For a 2D array, <b>clone() is shallow</b>: it copies only the outer array, so the inner row arrays are shared with the original.</div></section>
+
+<section id="s11" style="--a:#b8322f"><h2>11. Common errors and exceptions</h2>
+<p>An <b>exception</b> is Java's way of stopping your program when something illegal happens.</p>
+<div data-c="errs"></div>
+<p><b>ArrayStoreException</b>: arrays remember their real type at runtime. <code>Object[]</code> can point to a <code>String[]</code> (covariance), but storing an Integer breaks the real type, so Java checks and throws.</p></section>
+
+<section id="s12" style="--a:#1f8f8f"><h2>12. Arrays vs ArrayList</h2>
+<table><tr><th></th><th>Array</th><th>ArrayList</th></tr>
+<tr><td>Size</td><td>Fixed</td><td>Resizable</td></tr><tr><td>Types</td><td>Primitives and objects</td><td>Objects only (Integer)</td></tr>
+<tr><td>Memory</td><td>Compact</td><td>Extra overhead, boxing</td></tr><tr><td>Methods</td><td>Only length</td><td>add, remove, contains...</td></tr>
+<tr><td>Add/remove</td><td>Manual shifting</td><td>Built in (O(n) middle)</td></tr></table>
+<div class="co it"><b class="l">Interview tip</b>Fixed known size and primitives: array. Unknown, growing size: ArrayList.</div></section>
+
+<section id="s13" style="--a:#6b6bd6"><h2>13. Time and space complexity</h2>
+<p><b>O(n)</b> means work grows with the number of elements.</p>
+<table><tr><th>Operation</th><th>Cost</th></tr><tr><td>Access by index</td><td>O(1)</td></tr><tr><td>Search (unsorted)</td><td>O(n)</td></tr><tr><td>Binary search (sorted)</td><td>O(log n)</td></tr><tr><td>Insert/delete in middle</td><td>O(n)</td></tr><tr><td>Sort</td><td>O(n log n)</td></tr><tr><td>Space</td><td>O(n)</td></tr></table>
+<p>Inserting 99 at index 1 means every later element shifts right:</p>
+<div class="row"><div class="cell">10</div><div class="cell">99</div><div class="cell">20→</div><div class="cell">30→</div><div class="cell">40→</div></div></section>
+
+<section id="s14" style="--a:#2e8f4f"><h2>14. Core patterns (introduction only)</h2>
+<p><b>Two pointers:</b> one index at the start, one at the end, moving inward. Banking: find two sorted transaction amounts that sum to a target.</p>
+<p><b>Prefix sum:</b> an array where each slot stores the running total so far. Banking: total deposits between month i and j in O(1).</p>
+<p><b>Sliding window:</b> a fixed-size range that slides along the array. Banking: highest 3-day total of withdrawals.</p>
+<div class="co it"><b class="l">Interview tip</b>Full practice comes in the DSA roadmap.</div></section>
+
+<section id="s15" style="--a:#a34fb8"><h2>15. Full banking code examples</h2>
+<p><b>Example A:</b> monthly balances with length, for-each, sum, and average.</p>
+<div data-c="exA"></div><div class="out">Balances: [5000.0, 7200.5, 6100.0, 8300.0]
+Total: 26600.5
+Average: 6650.125</div>
+<p>Step by step: the literal creates 4 slots; for-each adds each value to total; average divides by <code>balances.length</code>.</p>
+<p><b>Example B:</b> branch-wise sales (2D) and a jagged version.</p>
+<div data-c="exB"></div><div class="out">Branch 0 total: 600
+Branch 1 total: 1500
+Branch 2 total: 90
+[[100, 200, 300], [400, 500, 600], [90]]</div>
+<p>Step by step: outer loop picks the branch, inner loop adds its months; the jagged row uses <code>sales[i].length</code>.</p>
+<p><b>Example C:</b> copying transactions safely.</p>
+<div data-c="exC"></div><div class="out">Original: [100, 200, 300]
+Alias:    [999, 200, 300]
+Clone:    [1, 200, 300]
+Original after clone edit: [999, 200, 300]</div>
+<p>Step by step: the alias shares the array, so the change shows in both; the clone is a separate array, so editing it leaves the original alone.</p></section>
+
+<section id="s16" style="--a:#c9602a"><h2>16. Common pitfalls, side by side</h2>
+<div data-c="pit"></div></section>
+
+<section id="s17" style="--a:#3b6fe0"><h2>17. Q&amp;A</h2>
+<input id="q" placeholder="Search questions..." aria-label="Search questions"><div id="qa"></div></section>
+
+<section id="s19" style="--a:#555"><h2>19. Concept recap</h2><div class="rc" id="rc"></div></section>
+
+<section id="s18" style="--a:#2e9e6b"><h2>18. Checklist</h2><div class="chk" id="chk"></div></section>
+</main>
+<script>
+const R=String.raw;
+const CODE={
+decl:R`int[] a;            // preferred
+int b[];            // allowed, C style
+int[] c;  c = new int[5];             // declare, then assign
+int[] d = new int[5];                 // 5 slots, all 0
+int[] e = {1, 2, 3};                  // literal
+int[] f = new int[] {1, 2, 3};        // new + literal`,
+mistake1:R`// int[] x = new int[3] = {1,2,3};   // WRONG
+int[] x = new int[]{1, 2, 3};          // right
+int[] y = {1, 2, 3};                   // right`,
+len:R`double[] monthly = {5000, 7200.5, 6100};
+for (int i = 0; i < monthly.length; i++) {
+    System.out.println("Month " + (i + 1) + ": " + monthly[i]);
+}`,
+loops:R`int[] bal = {5000, 7200, 6100};
+for (int i = 0; i < bal.length; i++) System.out.print(bal[i] + " ");
+for (int b : bal) System.out.print(b + " ");`,
+print:R`int[] bal = {5000, 7200, 6100};
+System.out.println(bal);                    // [I@1b6d3586
+System.out.println(Arrays.toString(bal));   // [5000, 7200, 6100]`,
+twod:R`int[][] grid = new int[3][4];
+System.out.println(Arrays.deepToString(grid));
+int[][] sales = {{100, 200, 300}, {400, 500, 600}};
+int sum = 0;
+for (int r = 0; r < sales.length; r++)
+    for (int c = 0; c < sales[r].length; c++) sum += sales[r][c];`,
+jag:R`int[][] jagged = new int[3][];
+jagged[0] = new int[]{1, 2, 3};
+jagged[1] = new int[]{4};
+jagged[2] = new int[]{5, 6};`,
+utils:R`int[] amt = {500, 100, 300};
+Arrays.sort(amt);                          // [100, 300, 500]
+Arrays.toString(amt);                      // text form
+Arrays.deepToString(new int[][]{{1},{2}}); // nested text
+int[] atm = new int[4]; Arrays.fill(atm, 500);        // [500,500,500,500]
+int[] big = Arrays.copyOf(amt, 5);                    // pads with 0
+int[] part = Arrays.copyOfRange(amt, 1, 3);           // [300, 500]
+Arrays.equals(amt, new int[]{100, 300, 500});         // true
+Arrays.deepEquals(new int[][]{{1}}, new int[][]{{1}});// true
+Arrays.binarySearch(amt, 300);                        // 1 (sorted only)
+List<String> br = Arrays.asList("MG Road", "Indiranagar"); // fixed size
+int total = Arrays.stream(amt).sum();                 // 900`,
+copy:R`int[] a = {1, 2, 3};
+int[] b = a;                         // same array
+int[] c = a.clone();                 // new array (shallow)
+int[] d = new int[3];
+System.arraycopy(a, 0, d, 0, 3);     // src, srcPos, dest, destPos, len
+int[] e = Arrays.copyOf(a, a.length);
+int[][] g = {{1, 2}, {3, 4}};
+int[][] h = g.clone();               // rows shared!
+h[0][0] = 99;                        // g[0][0] is now 99 too`,
+errs:R`int[] a = new int[3];
+a[3] = 1;                    // ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3
+int[] n = new int[-1];       // NegativeArraySizeException: -1
+int[] z = null;
+int len = z.length;          // NullPointerException
+Object[] o = new String[2];
+o[0] = 1;                    // ArrayStoreException: java.lang.Integer`,
+exA:R`package bank.arrays;
+
+import java.util.Arrays;
+
+public class MonthlyBalances {
+    public static void main(String[] args) {
+        double[] balances = {5000, 7200.5, 6100, 8300};
+        double total = 0;
+        for (double b : balances) total += b;
+        System.out.println("Balances: " + Arrays.toString(balances));
+        System.out.println("Total: " + total);
+        System.out.println("Average: " + total / balances.length);
+    }
+}`,
+exB:R`package bank.arrays;
+
+import java.util.Arrays;
+
+public class BranchSales {
+    public static void main(String[] args) {
+        int[][] sales = {{100, 200, 300}, {400, 500, 600}};
+        for (int i = 0; i < sales.length; i++) {
+            int rowTotal = 0;
+            for (int j = 0; j < sales[i].length; j++) rowTotal += sales[i][j];
+            System.out.println("Branch " + i + " total: " + rowTotal);
+        }
+        int[][] jagged = new int[3][];
+        jagged[0] = new int[]{100, 200, 300};
+        jagged[1] = new int[]{400, 500, 600};
+        jagged[2] = new int[]{90};
+        for (int i = 0; i < jagged.length; i++) {
+            int t = 0;
+            for (int v : jagged[i]) t += v;
+            System.out.println("Branch " + i + " total: " + t);
+        }
+        System.out.println(Arrays.deepToString(jagged));
+    }
+}`,
+exC:R`package bank.arrays;
+
+import java.util.Arrays;
+
+public class SafeCopy {
+    public static void main(String[] args) {
+        int[] original = {100, 200, 300};
+        int[] alias = original;
+        alias[0] = 999;
+        System.out.println("Original: " + Arrays.toString(original));
+        int[] clone = Arrays.copyOf(original, original.length);
+        clone[0] = 1;
+        System.out.println("Clone:    " + Arrays.toString(clone));
+        System.out.println("Original after clone edit: " + Arrays.toString(original));
+    }
+}`};
+const PIT=[
+["System.out.println(arr);","System.out.println(Arrays.toString(arr));"],
+["if (a == b) {...}","if (Arrays.equals(a, b)) {...}"],
+["List<Integer> l = Arrays.asList(1,2);\nl.add(3); // throws","List<Integer> l = new ArrayList<>(Arrays.asList(1,2));\nl.add(3);"],
+["for (int i = 0; i <= arr.length; i++)","for (int i = 0; i < arr.length; i++)"],
+["int[] copy = arr; // same array","int[] copy = Arrays.copyOf(arr, arr.length);"]];
+const QA=[
+["What is an array?","A fixed-size container of same-type values, accessed by index.","","Monthly balances for one account."],
+["How do you declare and initialize an array?","Declare the type, then create it with new or a literal.","int[] a = new int[5];\nint[] b = {1, 2, 3};","A 12-slot array for yearly balances."],
+["What are the different ways of creating an array?","Declare then assign, new int[5], literal {...}, new int[]{...}.","int[] a; a = new int[2];\nint[] b = new int[]{1,2};","ATM denominations as a literal."],
+["What are the default values of array elements?","0, 0.0, false, null, '\\u0000' for int, double, boolean, objects, char.","","A new balance array starts at 0, safe for totals."],
+["Why is int a[] allowed but int[] a preferred?","C-style syntax is allowed for familiarity; int[] a keeps the full type together.","int a[], b;   // b is int, a is int[]\nint[] c, d;  // both int[]","Fewer type slips in account code."],
+["What is the difference between length in arrays and length() in String?","Array length is a field; String length() is a method.","arr.length; s.length();","Count balances vs characters of an account number."],
+["How do you loop through an array? What is the enhanced for loop?","Use an indexed for loop, or for-each to read each value directly.","for (int v : arr) System.out.println(v);","Sum every transaction."],
+["What are the limitations of the enhanced for loop?","No index, cannot remove while iterating, assigning to v does not change the array.","","Cannot know which month a balance is from."],
+["Why does System.out.println(arr) print something like [I@1b6d3586?","toString() is not overridden: it prints the type code and identity hash code.","","Logging an array this way hides real amounts."],
+["How do you print an array properly?","Arrays.toString for 1D, Arrays.deepToString for nested.","System.out.println(Arrays.toString(arr));","Print a day's transactions in logs."],
+["Where is an array stored in memory?","On the heap; the variable on the stack holds the reference.","","Passing an array to a method shares it."],
+["Why is accessing an element by index O(1)?","Address = base + index × element size, one calculation.","","Fetch any month's balance instantly."],
+["Is length a field or a method for arrays?","A final field, no parentheses.","","arr.length gives the number of months."],
+["What is a two-dimensional array?","An array whose elements are arrays.","int[][] g = new int[3][4];","Branch by month sales."],
+["What is a jagged array?","A 2D array whose rows have different lengths.","int[][] j = new int[2][];\nj[0] = new int[3]; j[1] = new int[1];","Branches open for different numbers of months."],
+["How do you print a 2D array?","Arrays.deepToString.","System.out.println(Arrays.deepToString(g));","Dump a branch report."],
+["What does Arrays.sort do, and can you sort a primitive array with a comparator?","Sorts ascending in place. Primitives cannot use a Comparator; use Integer[] for that.","Arrays.sort(intArr);\nArrays.sort(integerArr, Collections.reverseOrder());","Sort transaction amounts."],
+["What is the difference between Arrays.equals and ==?","== compares references; Arrays.equals compares contents.","","Two statements with the same amounts."],
+["What does Arrays.binarySearch require?","A sorted array; otherwise the result is undefined.","","Find an amount in sorted ledger values."],
+["What is the difference between Arrays.asList and new ArrayList<>(Arrays.asList(...))?","asList is a fixed-size view over the array; wrapping it in ArrayList gives a resizable copy.","","Add new branches to a list safely."],
+["What is the difference between copying a reference and copying an array?","A reference copy shares one array; an array copy makes a new one.","int[] b = a;            // shared\nint[] c = a.clone();    // separate","Editing the original ledger by accident."],
+["What is the difference between shallow copy and deep copy for arrays?","Shallow copies the top level, sharing inner objects; deep copies everything.","","Copying an array of Account objects."],
+["Does clone() on a 2D array make a deep copy?","No, it copies only the outer array; rows are shared.","","Changing a branch row changes both copies."],
+["When do you get ArrayIndexOutOfBoundsException?","When the index is below 0 or at least length. Check bounds first.","if (i >= 0 && i < arr.length) use(arr[i]);","Prevents reading a month that does not exist."],
+["What is NegativeArraySizeException?","Thrown when you create an array with a negative size.","new int[-1];","Size computed from a bad count."],
+["What is ArrayStoreException, and why does covariance allow it?","Arrays are covariant (String[] is an Object[]) but remember their real type, so a wrong store fails at runtime.","Object[] o = new String[1];\no[0] = 1;","Mixed types in a ledger array."],
+["Can an array be resized in Java? What is the workaround?","No. Create a bigger array and copy, or use ArrayList.","arr = Arrays.copyOf(arr, arr.length * 2);","Growing a transaction buffer."],
+["What is the difference between an array and an ArrayList?","Array is fixed and supports primitives; ArrayList resizes and holds objects.","","Known 12 months vs unknown transactions."],
+["What is the time complexity of access, search, insert, and delete in an array?","Access O(1), search O(n), insert/delete in the middle O(n).","","Looking up a balance vs scanning for an amount."],
+["Why is inserting in the middle of an array expensive?","Later elements must shift one place, up to n moves.","","Inserting a backdated transaction."],
+["What is the space complexity of an array?","O(n), one slot per element.","","One slot per month."],
+["What is the two-pointer technique on arrays?","Use two indexes moving toward each other or in the same direction.","int l = 0, r = a.length - 1;\nwhile (l < r) { l++; r--; }","Pair sorted amounts to a target."],
+["What is a prefix sum array, and when is it useful?","p[i] is the sum of the first i elements; range sums become O(1).","p[i+1] = p[i] + a[i];\nrange = p[j+1] - p[i];","Deposits between two months."],
+["What is a sliding window on an array?","A fixed or variable range moved along the array, updating the result incrementally.","sum += a[i] - a[i - k];","Best 3-day withdrawal total."],
+["Find the largest and second largest element in an array.","One pass tracking both.","int max = Integer.MIN_VALUE, second = Integer.MIN_VALUE;\nfor (int v : a) {\n  if (v > max) { second = max; max = v; }\n  else if (v > second && v < max) second = v;\n}","Top two balances."],
+["Reverse an array in place.","Swap from both ends moving inward.","for (int i = 0, j = a.length - 1; i < j; i++, j--) {\n  int t = a[i]; a[i] = a[j]; a[j] = t;\n}","Reverse a statement order."],
+["Find the missing number in an array of 1 to N.","Expected sum n(n+1)/2 minus actual sum.","int n = a.length + 1;\nint miss = n * (n + 1) / 2;\nfor (int v : a) miss -= v;","Find a missing check number."],
+["How do you find duplicates in an array?","Use a HashSet, or sort and compare neighbours.","Set<Integer> seen = new HashSet<>();\nfor (int v : a) if (!seen.add(v)) System.out.println(v);","Duplicate transaction IDs."],
+["Why is Arrays.asList(int[]) not what you expect?","Generics need objects, so the whole int[] becomes ONE element. Use Integer[].","List<int[]> l = Arrays.asList(new int[]{1,2}); // size 1","Lists of amounts silently wrong."],
+["What is the difference between int[] and Integer[] in memory and in generics?","int[] stores raw values; Integer[] stores references to objects (more memory, can hold null). Only Integer[] works with generics.","","Use int[] for large amount sets."]];
+const RC=[["Basics","fixed size, same type, zero-based index, length field","#2e9e6b"],["Creation","new int[n], literal {…}, default values","#3b6fe0"],["Memory","object on heap, contiguous, address = base + index × size, O(1) access","#d6453d"],["Looping","for, for-each (read-only)","#8a4fd6"],["Printing","Arrays.toString, Arrays.deepToString","#0e9aa7"],["2D and jagged","array of arrays, rows can differ in length","#c2478a"],["Utility","sort, fill, copyOf, copyOfRange, equals, binarySearch (sorted only), asList (fixed size)","#e0662b"],["Copying","reference vs shallow vs deep copy","#4a5fd6"],["Errors","ArrayIndexOutOfBounds, NegativeArraySize, ArrayStore, NullPointer","#b8322f"],["Complexity","access O(1), search O(n), sorted search O(log n), middle insert O(n)","#1f8f8f"],["Banking rule","Bounds checks keep one bad index from corrupting or crashing a transaction run.","#2e8f4f"]];
+const CK=["I can declare, create, and initialize arrays in three ways","I can explain default values","I can explain why arrays are objects stored on the heap","I can use length, for loops, and for-each loops","I can print an array correctly with Arrays.toString","I can create and traverse 2D and jagged arrays","I can copy arrays and explain shallow vs deep copy","I can explain ArrayIndexOutOfBoundsException and ArrayStoreException","I can compare arrays and ArrayList","I ran all three examples and the output matches","I committed this to GitHub"];
+const KW="int|double|boolean|char|long|void|new|public|static|class|for|while|if|else|return|import|package|null|true|false|String|List|Set|Object|Integer|Arrays|HashSet|ArrayList|Collections|System";
+const re=new RegExp("(//.*$)|(\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*')|\\b("+KW+")\\b|\\b(\\d+(?:\\.\\d+)?)\\b","gm");
+function hl(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(re,(m,c,s,k,n)=>c?`<span class=c>${c}</span>`:s?`<span class=s>${s}</span>`:k?`<span class=k>${k}</span>`:`<span class=n>${n}</span>`)}
+function block(code){const w=document.createElement("div");w.className="cw";const p=document.createElement("pre");p.innerHTML=hl(code);const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{b.textContent="Copied"},()=>{b.textContent="Press Ctrl+C"});setTimeout(()=>b.textContent="Copy",1500)};w.append(p,b);return w}
+document.querySelectorAll("[data-c]").forEach(d=>{if(d.dataset.c==="pit"){PIT.forEach(([w,g])=>{const s=document.createElement("div");s.className="sbs";const a=document.createElement("div"),b=document.createElement("div");a.innerHTML='<span class=bad>Wrong</span>';b.innerHTML='<span class=good>Right</span>';a.append(block(w));b.append(block(g));s.append(a,b);d.append(s)})}else d.replaceWith(block(CODE[d.dataset.c]))});
+const qa=document.getElementById("qa");
+QA.forEach(([q,a,c,b],i)=>{const d=document.createElement("details");d.dataset.t=(q+a).toLowerCase();const s=document.createElement("summary");s.textContent=(i+1)+". "+q;d.append(s);const p=document.createElement("p");p.textContent=a;d.append(p);if(c)d.append(block(c));const k=document.createElement("div");k.className="bank";k.textContent="Banking: "+b;d.append(k);qa.append(d)});
+document.getElementById("q").oninput=e=>{const v=e.target.value.toLowerCase();qa.querySelectorAll("details").forEach(d=>d.style.display=d.dataset.t.includes(v)?"":"none")};
+RC.forEach(([t,x,c])=>{const d=document.createElement("div");d.style.setProperty("--c",c);d.innerHTML="<b></b><br><span></span>";d.querySelector("b").textContent=t;d.querySelector("span").textContent=x;document.getElementById("rc").append(d)});
+let st={};try{st=JSON.parse(localStorage.getItem("arrChk")||"{}")}catch(e){}
+CK.forEach((t,i)=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=!!st[i];c.onchange=()=>{st[i]=c.checked;try{localStorage.setItem("arrChk",JSON.stringify(st))}catch(e){}};l.append(c," "+t);document.getElementById("chk").append(l)});
+document.querySelectorAll("section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("h2").textContent.split(" ").slice(0,2).join(" ");a.style.borderColor=s.style.getPropertyValue("--a");document.getElementById("nav").append(a)});
+</script></body></html>

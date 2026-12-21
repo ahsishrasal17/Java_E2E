@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stack, Queue, Deque and PriorityQueue: Java study guide</title>
+<style>
+:root{--bg:#faf8f4;--fg:#1d2433;--mut:#5b6475;--card:#fff;--bd:#dcd6ca;--code:#14171f;--ct:#e6e9f2}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--fg:#e8eaf0;--mut:#a3abbb;--card:#1b2029;--bd:#323a49}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Georgia,"Times New Roman",serif}
+nav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;font:13px system-ui,sans-serif}
+nav a{white-space:nowrap;padding:4px 9px;border-radius:12px;color:var(--fg);text-decoration:none;border:1px solid var(--bd)}
+nav a:hover{background:var(--bd)}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:1.9rem;margin:.6em 0 .2em}h2{margin:0 0 .5em;font-size:1.35rem}
+section{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:8px;padding:16px 18px;margin:18px 0}
+section h2{color:var(--a)}
+.s1{--a:#b4531a}.s2{--a:#1f7a5a}.s3{--a:#2d5fb8}.s4{--a:#8a3fb0}.s5{--a:#b0293f}.s6{--a:#0f7f8c}.s7{--a:#7a6a00}.s8{--a:#5a5f6b}
+@media(prefers-color-scheme:dark){.s1{--a:#f0894f}.s2{--a:#4fc79a}.s3{--a:#7ba6f5}.s4{--a:#c78ae6}.s5{--a:#f27a8d}.s6{--a:#4fc8d6}.s7{--a:#e0c23a}.s8{--a:#aab0bd}}
+.co{border-radius:6px;padding:8px 12px;margin:10px 0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);font-size:.95rem}
+.co b{color:var(--c);font:700 .85rem system-ui}
+.analogy{--c:#2b8a3e}.jvm{--c:#6741d9}.tip{--c:#1c7ed6}.mistake{--c:#d9480f}.premise{--c:#c2255c}.bank{--c:#8a6d00}
+pre.code{position:relative;background:var(--code);color:var(--ct);border-radius:8px;padding:14px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;margin:10px 0}
+.cp{position:absolute;top:6px;right:6px;background:#2c3345;color:#e6e9f2;border:0;border-radius:5px;padding:3px 9px;font:12px system-ui;cursor:pointer}
+.k{color:#c792ea}.s{color:#a5e075}.c{color:#7f8aa3;font-style:italic}.t{color:#6cc7f2}
+.out{background:#0b2a1b;color:#9dffc4;border-radius:8px;padding:10px 14px;font:13px ui-monospace,monospace;white-space:pre-wrap;margin:10px 0}
+.out:before{content:"Expected output";display:block;color:#6fcf97;font:11px system-ui;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font:14px system-ui}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:color-mix(in srgb,var(--a) 15%,transparent)}
+.wrap{overflow-x:auto}svg{max-width:100%;height:auto}svg text{fill:var(--fg);font:13px system-ui}svg .b{fill:var(--card);stroke:var(--a);stroke-width:2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+.bad,.good{border-radius:6px;padding:2px 8px;font:600 12px system-ui}.bad{color:#d9480f}.good{color:#2b8a3e}
+details{border:1px solid var(--bd);border-radius:6px;margin:8px 0;padding:6px 12px}summary{cursor:pointer;font-weight:600}
+#q{width:100%;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:15px system-ui}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.cards div{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:6px;font-size:.92rem}
+label{display:block;margin:6px 0;font-family:system-ui;cursor:pointer}
+</style></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>Stack, Queue, Deque and PriorityQueue</h1>
+<p>A Java study guide for Ashish, with banking examples and interview practice. Each idea is explained in plain English first, then in Java.</p>
+
+<section class="s1" id="what" data-t="1 What"><h2>1. What are these data structures?</h2>
+<p>A <b>data structure</b> is just a way of keeping items so that adding and removing them follows a rule. <b>Stack</b>: last in, first out (LIFO). <b>Queue</b>: first in, first out (FIFO). <b>Deque</b> (say "deck"): add and remove at both ends. <b>PriorityQueue</b>: the smallest (or chosen) element comes out first.</p>
+<div class="co analogy"><b>Analogy</b> Plates in a canteen: you take the top one (stack). Customers at a bank counter: the first to arrive is served first (queue). A VIP lane: important people jump ahead (PriorityQueue).</div>
+<div class="co bank"><b>Banking link</b> Undo a transaction edit = stack. Payment processing order = queue. Fraud alerts by risk = PriorityQueue. Nested brackets in a statement template = stack.</div></section>
+
+<section class="s2" id="stack" data-t="2 Stack"><h2>2. Stack</h2>
+<p><b>LIFO</b> means the item added last is removed first. On a Deque the stack methods are <b>push</b> (add on top), <b>pop</b> (remove the top), <b>peek</b> (look at the top without removing).</p>
+<div class="wrap"><svg width="440" height="190" viewBox="0 0 440 190"><rect class="b" x="20" y="20" width="120" height="30"/><text x="50" y="40">Plate C</text><rect class="b" x="20" y="54" width="120" height="30"/><text x="50" y="74">Plate B</text><rect class="b" x="20" y="88" width="120" height="30"/><text x="50" y="108">Plate A</text><path d="M160 25v-18M155 14l5-9 5 9" stroke="currentColor" fill="none"/><text x="175" y="30">push / pop / peek here (top)</text><text x="175" y="110">bottom: touched last</text></svg></div>
+<p>Trace: push 10, push 20, push 30, pop, pop.</p>
+<div class="wrap"><table><tr><th>Step</th><th>Action</th><th>Returns</th><th>Stack (top on left)</th></tr><tr><td>1</td><td>push(10)</td><td>-</td><td>[10]</td></tr><tr><td>2</td><td>push(20)</td><td>-</td><td>[20, 10]</td></tr><tr><td>3</td><td>push(30)</td><td>-</td><td>[30, 20, 10]</td></tr><tr><td>4</td><td>pop()</td><td>30</td><td>[20, 10]</td></tr><tr><td>5</td><td>pop()</td><td>20</td><td>[10]</td></tr></table></div>
+<p><b>Empty stack:</b> on ArrayDeque both <code>pop()</code> and <code>peek()</code>... careful: <b>pop throws NoSuchElementException</b>, while <b>peek returns null</b>. The legacy <code>java.util.Stack</code> throws <b>EmptyStackException</b> for both pop and peek.</p>
+<div class="co premise"><b>Premise check</b> "Is stack FIFO or LIFO?" <b>LIFO</b>. In the trace, 30 went in last and came out first.</div>
+<div class="co mistake"><b>Common mistake</b> Using legacy <code>java.util.Stack</code> in new code. See next section.</div></section>
+
+<section class="s3" id="why" data-t="3 Why ArrayDeque"><h2>3. Why not java.util.Stack? What is ArrayDeque?</h2>
+<p><code>java.util.Stack</code> extends <code>Vector</code>, so every method is <b>synchronized</b> (locked for one thread at a time), which is slower. It also lets you read from the middle (<code>get(i)</code>), which breaks the stack idea.</p>
+<p><b>ArrayDeque</b> is a resizable circular array that implements <code>Deque</code>. It is the recommended stack and queue in modern Java.</p>
+<div class="co premise"><b>Premise check</b> "If Stack exists, why ArrayDeque?" Because Stack is slow (synchronized), exposes middle access, and is a class not an interface. ArrayDeque is faster and cleaner.</div>
+<div class="co jvm"><b>JVM view</b> The array sits on the heap. <b>head</b> and <b>tail</b> are int indexes. When tail reaches the array end it wraps to index 0 if space is free.</div>
+<div class="wrap"><svg width="480" height="130" viewBox="0 0 480 130"><g class="b"><rect class="b" x="20" y="40" width="50" height="36"/><rect class="b" x="70" y="40" width="50" height="36"/><rect class="b" x="120" y="40" width="50" height="36"/><rect class="b" x="170" y="40" width="50" height="36"/><rect class="b" x="220" y="40" width="50" height="36"/><rect class="b" x="270" y="40" width="50" height="36"/><rect class="b" x="320" y="40" width="50" height="36"/><rect class="b" x="370" y="40" width="50" height="36"/></g><text x="35" y="63">E</text><text x="85" y="63">F</text><text x="285" y="63">A</text><text x="335" y="63">B</text><text x="385" y="63">C</text><text x="30" y="100">0</text><text x="80" y="100">1</text><text x="280" y="100">5</text><text x="380" y="100">7</text><text x="265" y="25">head = 5</text><text x="75" y="25">tail = 2 (next free)</text><text x="20" y="122">Elements wrap around: C at 7, then D... E at 0, F at 1.</text></svg></div></section>
+
+<section class="s4" id="solve" data-t="4 Problem solved"><h2>4. What problem does ArrayDeque solve?</h2>
+<p>One class that works as a stack, a queue or a double-ended queue, with <b>no synchronized overhead</b> and <b>amortised O(1)</b> add/remove at both ends. "Amortised" means: occasionally a resize costs more, but averaged over many calls it is constant.</p>
+<p><b>Stack methods</b> (push, pop, peek) all work on the <b>front</b>. <b>Queue methods</b> (offer, poll, peek) add at the <b>back</b> and remove from the <b>front</b>. Same array, different ends.</p></section>
+
+<section class="s5" id="null" data-t="5 Null"><h2>5. Null in ArrayDeque and others</h2>
+<p><b>ArrayDeque and PriorityQueue reject null. LinkedList allows it.</b> Reason: poll() and peek() return <b>null to mean "empty"</b>. If null could be stored, you could not tell "empty" from "a null element".</p>
+<pre class="code" data-k="nul"></pre>
+<div class="wrap"><table><tr><th>Class</th><th>null allowed?</th></tr><tr><td>ArrayDeque</td><td>No (NullPointerException)</td></tr><tr><td>LinkedList</td><td>Yes</td></tr><tr><td>PriorityQueue</td><td>No (NullPointerException)</td></tr></table></div></section>
+
+<section class="s6" id="queue" data-t="6 Queue"><h2>6. Queue</h2>
+<p><b>FIFO</b>. <code>Queue</code> extends <code>Collection</code>. Safe methods (no exception on empty): <b>offer, poll, peek</b> (return false/null). Throwing methods: <b>add, remove, element</b> (NoSuchElementException on empty).</p>
+<div class="wrap"><svg width="480" height="90" viewBox="0 0 480 90"><rect class="b" x="60" y="25" width="90" height="34"/><rect class="b" x="150" y="25" width="90" height="34"/><rect class="b" x="240" y="25" width="90" height="34"/><text x="80" y="47">Ashish</text><text x="175" y="47">Priya</text><text x="265" y="47">Rahul</text><text x="55" y="80">front (poll)</text><text x="250" y="80">back (offer)</text></svg></div>
+<p>Trace: offer Ashish, Priya, Rahul. Queue is [Ashish, Priya, Rahul]. poll gives Ashish, then Priya, then Rahul. Queue is empty.</p>
+<div class="co premise"><b>Premise check</b> "Is queue LIFO or FIFO?" <b>FIFO</b>: Ashish arrived first and left first.</div>
+<div class="co mistake"><b>Common mistake</b> Using add/remove on a shared queue where empty is normal. offer/poll are safer.</div></section>
+
+<section class="s7" id="impl" data-t="7 Implement"><h2>7. How to implement a queue</h2>
+<p>Always declare the <b>interface</b> type (Queue), so you can swap the implementation later without changing other code.</p>
+<pre class="code" data-k="impl"></pre>
+<p><b>Option 3 (concept):</b> keep an array plus <code>head</code> and <code>tail</code>. Enqueue writes at tail, dequeue reads at head. Without wrap-around, head moves right and the front of the array is wasted. <b>Circular indexes</b> (<code>(tail+1) % n</code>) reuse that space.</p></section>
+
+<section class="s8" id="deque" data-t="8 Deque"><h2>8. Deque (double-ended queue)</h2>
+<p>Operations at both ends: <b>addFirst, addLast, offerFirst, offerLast, pollFirst, pollLast, peekFirst, peekLast</b>. The offer/poll/peek forms return null/false instead of throwing.</p>
+<pre class="code" data-k="deq"></pre></section>
+
+<section class="s1" id="pq" data-t="9 PriorityQueue"><h2>9. PriorityQueue</h2>
+<p>A queue where the <b>smallest element comes out first</b> (natural order or your Comparator), not the first one in. Inside it is a <b>binary min-heap</b> stored in an array: parent at index i, children at 2i+1 and 2i+2.</p>
+<div class="wrap"><svg width="520" height="170" viewBox="0 0 520 170"><g stroke="currentColor" fill="none"><path d="M110 40L60 90M110 40L160 90M60 90L30 140M60 90L90 140"/></g><g class="b"><circle class="b" cx="110" cy="35" r="16"/><circle class="b" cx="60" cy="90" r="16"/><circle class="b" cx="160" cy="90" r="16"/><circle class="b" cx="30" cy="140" r="16"/><circle class="b" cx="90" cy="140" r="16"/></g><text x="104" y="40">1</text><text x="54" y="95">3</text><text x="154" y="95">2</text><text x="24" y="145">7</text><text x="84" y="145">5</text><text x="230" y="30">Array form (index: value)</text><rect class="b" x="230" y="45" width="36" height="30"/><rect class="b" x="266" y="45" width="36" height="30"/><rect class="b" x="302" y="45" width="36" height="30"/><rect class="b" x="338" y="45" width="36" height="30"/><rect class="b" x="374" y="45" width="36" height="30"/><text x="244" y="65">1</text><text x="280" y="65">3</text><text x="316" y="65">2</text><text x="352" y="65">7</text><text x="388" y="65">5</text><text x="240" y="95">0</text><text x="276" y="95">1</text><text x="312" y="95">2</text><text x="348" y="95">3</text><text x="384" y="95">4</text></svg></div>
+<p><b>offer and poll are O(log n)</b> (a new or moved element bubbles up or down the tree height). <b>peek is O(1)</b> (the root).</p>
+<div class="co premise"><b>Premise check</b> PriorityQueue is not FIFO and not LIFO. It is <b>ordered by priority</b>.</div>
+<pre class="code" data-k="pq"></pre>
+<div class="co mistake"><b>Common mistake</b> Iterating a PriorityQueue does not give sorted order. Iteration follows the heap array ([1, 3, 2, 7, 5] above). Use <b>poll()</b> repeatedly to get sorted order.</div></section>
+
+<section class="s2" id="patterns" data-t="10 Problems"><h2>10. Stack and queue problems</h2>
+<p><b>Valid parentheses (stack).</b> Push each opening bracket. On a closing bracket, pop and check it matches. At the end the stack must be empty. <i>Banking:</i> nested placeholders in a statement template such as <code>{ [ ( ) ] }</code>.</p>
+<pre class="code" data-k="par"></pre>
+<p><b>Next greater element (monotonic stack).</b> "Monotonic" means the stack stays sorted. Walk the array; while the current number is bigger than the stack top, pop the top and its answer is the current number. <i>Banking:</i> for each day's balance, find the next day with a higher balance.</p>
+<p><b>BFS with a queue.</b> Breadth-first search visits things level by level: process one, add its children to the back, take the next from the front. <i>Banking:</i> branch approvals processed level by level, from branch manager to regional to head office.</p></section>
+
+<section class="s3" id="cmp" data-t="11 Compare"><h2>11. Comparison table</h2>
+<div class="wrap"><table><tr><th></th><th>Stack (ArrayDeque)</th><th>Queue (ArrayDeque/LinkedList)</th><th>Deque (ArrayDeque)</th><th>PriorityQueue</th></tr>
+<tr><td>Order</td><td>LIFO</td><td>FIFO</td><td>Both ends</td><td>By priority</td></tr>
+<tr><td>Add</td><td>push</td><td>offer / add</td><td>offerFirst / offerLast</td><td>offer / add</td></tr>
+<tr><td>Remove</td><td>pop</td><td>poll / remove</td><td>pollFirst / pollLast</td><td>poll / remove</td></tr>
+<tr><td>Look at front</td><td>peek</td><td>peek / element</td><td>peekFirst / peekLast</td><td>peek / element</td></tr>
+<tr><td>null allowed</td><td>No</td><td>ArrayDeque No, LinkedList Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Internal</td><td>Circular array</td><td>Circular array / linked nodes</td><td>Circular array</td><td>Binary min-heap array</td></tr>
+<tr><td>Time</td><td>Amortised O(1)</td><td>ArrayDeque amortised O(1); LinkedList ends O(1), middle O(n)</td><td>Amortised O(1) both ends</td><td>offer, poll O(log n); peek O(1)</td></tr>
+<tr><td>Thread-safe</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>Best use</td><td>Undo, brackets</td><td>Processing in arrival order</td><td>Sliding window, both ends</td><td>Urgent first</td></tr></table></div></section>
+
+<section class="s4" id="thread" data-t="12 Thread-safe"><h2>12. Thread-safe options (brief)</h2>
+<p>None of the above is thread-safe. A <b>BlockingQueue</b> (LinkedBlockingQueue, ArrayBlockingQueue) makes the caller <b>wait</b> when it is empty (take) or full (put). <b>ConcurrentLinkedQueue</b> is non-blocking. See the Concurrency page for more.</p>
+<pre class="code" data-k="blk"></pre>
+<div class="co bank"><b>Banking link</b> A payment processor thread waits on <code>take()</code> until a payment request arrives.</div></section>
+
+<section class="s5" id="jvm" data-t="13 JVM view"><h2>13. JVM view</h2>
+<div class="co jvm"><b>JVM view</b> <b>ArrayDeque:</b> an <code>Object[]</code> on the heap with int <code>head</code> and <code>tail</code>. Adding at the front decrements head (wrapping), adding at the back writes at tail. When full, it allocates a bigger array and copies elements in order.</div>
+<div class="co jvm"><b>JVM view</b> <b>PriorityQueue:</b> an <code>Object[]</code> heap. On offer the element goes to the end, then <b>swaps upward</b> with its parent while smaller. On poll the root is removed, the last element moves to the root and <b>swaps downward</b> with the smaller child until the heap rule holds.</div></section>
+
+<section class="s6" id="ex" data-t="14 Examples"><h2>14. Banking code examples</h2>
+<h3>Example A: undo stack for transaction edits</h3><p>Each edit is pushed. Undo looks at the top with peek, then removes it with pop.</p>
+<pre class="code" data-k="ea"></pre><div class="out">Last edit: Change amount to 500
+Undoing: Change amount to 500
+Undoing: Add note
+Nothing left to undo: true</div>
+<p>Steps: push adds at the front; peek shows it without removing; pop removes it; isEmpty guards against NoSuchElementException.</p>
+<h3>Example B: payment processing queue</h3><p>Payments are processed in arrival order. poll returns null when empty, so no exception.</p>
+<pre class="code" data-k="eb"></pre><div class="out">Processing PAY-1
+Processing PAY-2
+Next on empty queue: null</div>
+<p>Steps: offer adds at the back; poll removes from the front; a third poll finds nothing and returns null.</p>
+<h3>Example C: fraud alerts by risk</h3><p>A Comparator makes the highest risk score come out first.</p>
+<pre class="code" data-k="ec"></pre><div class="out">Handling ACC-3 risk 95
+Handling ACC-1 risk 70
+Handling ACC-2 risk 20</div>
+<p>Steps: the Comparator sorts by risk descending; offer sifts each alert into the heap; poll always returns the root, the highest risk.</p></section>
+
+<section class="s7" id="pit" data-t="15 Pitfalls"><h2>15. Common pitfalls</h2>
+<pre class="code" data-k="pit"></pre>
+<p>Also: PriorityQueue with non-Comparable objects and no Comparator throws <b>ClassCastException</b> on the second offer; fix by implementing Comparable or passing a Comparator. Declare <code>Queue</code> or <code>Deque</code>, not <code>LinkedList</code>, unless you need List methods.</p></section>
+
+<section class="s8" id="qa" data-t="16 Q&amp;A"><h2>16. Q&amp;A</h2>
+<input id="q" type="search" placeholder="Search questions..." aria-label="Search questions"><div id="qalist"></div></section>
+
+<section class="s1" id="recap" data-t="18 Recap"><h2>18. Concept recap</h2><div class="cards" id="cards"></div></section>
+
+<section class="s2" id="check" data-t="17 Checklist"><h2>17. Checklist</h2><div id="cl"></div></section>
+</main>
+<script>
+const K={
+nul:`Deque<String> d = new ArrayDeque<>();
+d.add(null); // NullPointerException
+List<String> l = new LinkedList<>();
+l.add(null); // fine`,
+impl:`Queue<String> q1 = new LinkedList<>();  // option 1
+Queue<String> q2 = new ArrayDeque<>();  // option 2, recommended
+q2.offer("A"); q2.offer("B");
+System.out.println(q2.poll()); // A`,
+deq:`Deque<Integer> d = new ArrayDeque<>();
+d.offerLast(1); d.offerLast(2); d.offerFirst(0); // [0,1,2]
+d.pollFirst(); // 0 (queue style)
+d.pollLast();  // 2 (stack style)
+System.out.println(d.peekFirst()); // 1`,
+pq:`Queue<Integer> min = new PriorityQueue<>();
+min.offer(5); min.offer(1); min.offer(3);
+System.out.println(min.poll()); // 1
+Queue<Integer> max = new PriorityQueue<>(Comparator.reverseOrder());
+max.offer(5); max.offer(1); max.offer(3);
+System.out.println(max.poll()); // 5`,
+par:`static boolean valid(String s) {
+    Deque<Character> st = new ArrayDeque<>();
+    for (char c : s.toCharArray()) {
+        if (c == '(' || c == '[' || c == '{') st.push(c);
+        else {
+            if (st.isEmpty()) return false;
+            char o = st.pop();
+            if ((c == ')' && o != '(') || (c == ']' && o != '[') || (c == '}' && o != '{')) return false;
+        }
+    }
+    return st.isEmpty();
+}`,
+blk:`BlockingQueue<String> bq = new LinkedBlockingQueue<>();
+// producer thread: bq.put("PAY-1");
+// processor thread: String p = bq.take(); // waits if empty`,
+ea:`package com.bank.undo;
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class UndoDemo {
+    public static void main(String[] args) {
+        Deque<String> edits = new ArrayDeque<>();
+        edits.push("Add note");
+        edits.push("Change amount to 500");
+        System.out.println("Last edit: " + edits.peek());
+        while (!edits.isEmpty()) System.out.println("Undoing: " + edits.pop());
+        System.out.println("Nothing left to undo: " + edits.isEmpty());
+    }
+}`,
+eb:`package com.bank.payments;
+import java.util.ArrayDeque;
+import java.util.Queue;
+public class PaymentQueueDemo {
+    public static void main(String[] args) {
+        Queue<String> q = new ArrayDeque<>();
+        q.offer("PAY-1");
+        q.offer("PAY-2");
+        System.out.println("Processing " + q.poll());
+        System.out.println("Processing " + q.poll());
+        System.out.println("Next on empty queue: " + q.poll());
+    }
+}`,
+ec:`package com.bank.fraud;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+import java.util.Queue;
+public class FraudAlertDemo {
+    record Alert(String account, int risk) {}
+    public static void main(String[] args) {
+        Queue<Alert> q = new PriorityQueue<>(Comparator.comparingInt(Alert::risk).reversed());
+        q.offer(new Alert("ACC-1", 70));
+        q.offer(new Alert("ACC-2", 20));
+        q.offer(new Alert("ACC-3", 95));
+        while (!q.isEmpty()) {
+            Alert a = q.poll();
+            System.out.println("Handling " + a.account() + " risk " + a.risk());
+        }
+    }
+}`,
+pit:`// WRONG                                  // RIGHT
+Stack<Integer> s = new Stack<>();         Deque<Integer> s = new ArrayDeque<>();
+deque.add(null);                          if (x != null) deque.add(x);
+q.remove();   // throws when empty        q.poll();     // null when empty
+for (int x : pq) {...} // not sorted      while (!pq.isEmpty()) pq.poll();
+LinkedList<String> q = new LinkedList<>(); Queue<String> q = new ArrayDeque<>();
+deque.pop();  // throws when empty        if (!deque.isEmpty()) deque.pop();
+new PriorityQueue<Object>() w/ 2 offers   new PriorityQueue<>(comparator);`};
+const QA=[
+["What is a stack?","A pile where you add and remove at the top only (LIFO).","","Undo of transaction edits."],
+["Is a stack FIFO or LIFO?","LIFO: last in, first out.","","The last edit is undone first."],
+["What is ArrayDeque?","A resizable circular array implementing Deque; works as stack, queue or deque.","Deque<String> d = new ArrayDeque<>();","Backs undo stacks and payment queues."],
+["If Stack already exists, why do we need ArrayDeque?","Stack extends Vector: synchronized (slower) and allows middle access. ArrayDeque is faster and cleaner.","","Use it for single-threaded undo logic."],
+["What problem does ArrayDeque solve?","One fast, unsynchronized class for stack, queue and deque, with amortised O(1) at both ends.","","One class for undo and processing queues."],
+["Is null allowed in ArrayDeque?","No. add(null) throws NullPointerException, because poll/peek use null to mean empty.","d.add(null); // NPE","Use a real object, not null, for a missing transaction."],
+["Is a queue LIFO or FIFO?","FIFO.","","Payments are handled in arrival order."],
+["How can we implement a queue?","With ArrayDeque (recommended), LinkedList, or an array with head and tail indexes.","Queue<String> q = new ArrayDeque<>();","Payment queue."],
+["Is null allowed in a queue?","Depends on the class: LinkedList yes; ArrayDeque and PriorityQueue no.","","Avoid null payments anyway."],
+["What is a PriorityQueue?","A queue that returns the smallest (or Comparator-first) element, backed by a binary min-heap.","","Fraud alerts by risk."],
+["What is the difference between push, pop and peek?","push adds on top, pop removes the top (throws if empty), peek looks at the top (null if empty on ArrayDeque).","","Peek the last edit before undoing."],
+["What is the difference between offer and add, and poll and remove?","offer/poll return false/null on failure or empty; add/remove throw exceptions.","q.poll(); // null if empty","Empty payment queue is normal, so use poll."],
+["What does peek return on an empty queue, and what does element return?","peek returns null; element throws NoSuchElementException.","","Check for the next payment safely."],
+["Why does ArrayDeque not allow null?","null is the signal for 'empty' from poll and peek, so storing it would be ambiguous.","","A null payment would look like an empty queue."],
+["Why is java.util.Stack considered outdated?","It extends Vector (synchronized, slower), exposes list methods, and is superseded by Deque.","","Use ArrayDeque for new code."],
+["What is a Deque, and how is it different from a Queue?","A Deque adds and removes at both ends; a Queue only adds at the back and removes from the front.","","Cancel the newest or the oldest pending payment."],
+["What is the difference between offerFirst and offerLast?","offerFirst inserts at the front, offerLast at the back; both return false instead of throwing.","d.offerFirst(1); d.offerLast(2);","Urgent payment to the front."],
+["How does ArrayDeque grow, and why is it called circular?","When full it doubles into a new array and copies. head and tail wrap around the array end to reuse space.","","Constant-time operations for busy queues."],
+["How does a PriorityQueue store its elements internally?","In an array as a binary min-heap: children of i are 2i+1 and 2i+2.","","Highest-risk alert sits at the root."],
+["What is the time complexity of offer, poll and peek in PriorityQueue?","offer and poll O(log n); peek O(1).","","Millions of alerts still scale."],
+["Why does iterating a PriorityQueue not give sorted order?","Iteration follows the heap array, which only guarantees parent <= children. Poll repeatedly for sorted order.","","Never print alerts by iterating if order matters."],
+["How do you make a max-heap with PriorityQueue?","Pass Comparator.reverseOrder().","new PriorityQueue<>(Comparator.reverseOrder());","Highest balance first."],
+["Is PriorityQueue thread-safe?","No. Use PriorityBlockingQueue for threads.","","Shared alert queues across threads."],
+["What is a BlockingQueue, and when would you use it?","A queue whose take() waits when empty and put() waits when full; for producer-consumer work.","bq.take();","A payment processor waiting for requests."],
+["Can a PriorityQueue contain duplicates?","Yes. Equal elements are allowed; their relative order is not guaranteed.","","Two alerts with equal risk."],
+["How do you check valid parentheses using a stack?","Push openers; on a closer pop and compare; at the end the stack must be empty.","See section 10.","Statement template brackets."],
+["What is a monotonic stack, and what is next greater element?","A stack kept in sorted order. For each element, pop smaller ones; the current element is their next greater.","","Next day with a higher balance."],
+["When would you use a queue for breadth-first search?","When you must visit things level by level, nearest first.","","Branch approvals, level by level."],
+["What is the difference between LinkedList and ArrayDeque as a queue?","ArrayDeque: array, faster, less memory, no null. LinkedList: nodes, allows null, also a List.","","ArrayDeque for payments."],
+["How would you reverse a stack without using extra space?","Use recursion: pop the top, reverse the rest, insert the popped item at the bottom (uses the call stack).","","Reverse a list of undo steps."],
+["How would you implement a stack using two queues?","On push, offer to q2, move all of q1 into q2, then swap them. pop is then q1.poll().","","Shows how LIFO differs from FIFO."],
+["How would you find the k largest elements in a stream using a PriorityQueue?","Keep a min-heap of size k; offer each item and poll when size exceeds k. The heap holds the k largest.","pq.offer(x); if (pq.size() > k) pq.poll();","Top k largest transactions today."],
+["What happens if you call pop on an empty ArrayDeque?","It throws NoSuchElementException. Check isEmpty or use poll.","","Guard the undo button."],
+["Why declare Queue<T> q = new ArrayDeque<>() instead of ArrayDeque<T> q?","Programming to the interface lets you swap implementations and exposes only queue methods.","","Swap in a blocking queue later."],
+["What is the difference between a stack and recursion's call stack?","The data structure is one you manage; the call stack is the JVM's per-thread stack of method frames. Too-deep recursion gives StackOverflowError.","","Deep nesting can be done with an explicit stack."]];
+const REC=[["#2b8a3e","Stack: LIFO, push, pop, peek; use ArrayDeque, not java.util.Stack"],["#1c7ed6","Queue: FIFO, offer, poll, peek; add, remove, element throw on empty"],["#6741d9","ArrayDeque: circular array, no null, both ends amortised O(1), not synchronized"],["#8a6d00","LinkedList: allows null, implements List and Deque"],["#c2255c","PriorityQueue: min-heap, no null, offer/poll O(log n), peek O(1), iteration not sorted"],["#d9480f","Null: ArrayDeque no, LinkedList yes, PriorityQueue no"],["#0b7285","Thread-safe: BlockingQueue, ConcurrentLinkedQueue"],["#5f3dc4","Banking: LIFO for undo, FIFO for processing order, priority for urgent alerts"]];
+const CL=["I can explain LIFO and FIFO with a trace","I can explain why ArrayDeque replaces java.util.Stack","I can say which collections allow null","I can implement a queue in two ways","I can explain how a PriorityQueue orders its elements","I can explain why PriorityQueue iteration is not sorted","I ran all three examples and the output matches","I committed this to GitHub"];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const KW="package|import|public|private|static|class|record|void|new|return|if|else|for|while|int|char|boolean|true|false|null";
+function hl(s){return s.replace(new RegExp("(\\/\\/.*)|(\"(?:[^\"\\\\]|\\\\.)*\")|\\b("+KW+")\\b|\\b([A-Z]\\w*)\\b|(&)|(<)|(>)","g"),(m,c,st,k,t,a,l,g)=>c?'<span class=c>'+esc(c)+'</span>':st?'<span class=s>'+esc(st)+'</span>':k?'<span class=k>'+k+'</span>':t?'<span class=t>'+t+'</span>':esc(m));}
+document.querySelectorAll("pre.code").forEach(p=>{const src=K[p.dataset.k];p.innerHTML='<button class="cp">Copy</button><code>'+hl(src)+'</code>';p.querySelector(".cp").onclick=e=>{const b=e.target;const done=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)};if(navigator.clipboard)navigator.clipboard.writeText(src).then(done,done);else done();};});
+document.getElementById("nav").innerHTML=[...document.querySelectorAll("section[data-t]")].sort((a,b)=>parseInt(a.dataset.t)-parseInt(b.dataset.t)).map(s=>'<a href="#'+s.id+'">'+s.dataset.t+'</a>').join("");
+const ql=document.getElementById("qalist");
+ql.innerHTML=QA.map((x,i)=>'<details><summary>'+(i+1)+'. '+esc(x[0])+'</summary><p>'+esc(x[1])+'</p>'+(x[2]&&!x[2].startsWith("See")?'<pre class="code" data-q="'+i+'"></pre>':(x[2]?'<p><i>'+x[2]+'</i></p>':''))+'<div class="co bank"><b>Banking link</b> '+esc(x[3])+'</div></details>').join("");
+ql.querySelectorAll("pre[data-q]").forEach(p=>{p.innerHTML='<code>'+hl(QA[p.dataset.q][2])+'</code>';});
+document.getElementById("q").oninput=e=>{const v=e.target.value.toLowerCase();ql.querySelectorAll("details").forEach(d=>d.style.display=d.textContent.toLowerCase().includes(v)?"":"none");};
+document.getElementById("cards").innerHTML=REC.map(r=>'<div style="--c:'+r[0]+'">'+r[1]+'</div>').join("");
+let sv={};try{sv=JSON.parse(localStorage.getItem("sqdpq")||"{}")}catch(e){}
+document.getElementById("cl").innerHTML=CL.map((t,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(sv[i]?" checked":"")+'> '+t+'</label>').join("");
+document.getElementById("cl").onchange=e=>{sv[e.target.dataset.i]=e.target.checked;try{localStorage.setItem("sqdpq",JSON.stringify(sv))}catch(x){}};
+</script></body></html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java String: End to End</title>
+<style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--card:#fff;--mut:#5b6475;--bd:#e1e5ec}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--fg:#e6e9f0;--card:#1b1f2a;--mut:#9aa3b5;--bd:#2c3242}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px}
+nav a{white-space:nowrap;padding:4px 10px;border-radius:14px;font-size:13px;text-decoration:none;color:var(--fg);border:1px solid var(--ac)}
+main{max-width:900px;margin:auto;padding:12px}
+section{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--ac);border-radius:10px;padding:14px 16px;margin:16px 0}
+h1{margin:16px 12px}h2{margin-top:0;color:var(--ac)}h3{margin:12px 0 4px}
+.co{border-left:4px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);padding:6px 10px;border-radius:6px;margin:8px 0}
+.co b.l{color:var(--ac);text-transform:uppercase;font-size:12px;margin-right:6px}
+.cw{position:relative;margin:8px 0}pre{background:#0f1420;color:#e3e8f2;padding:12px;border-radius:8px;overflow-x:auto;margin:0;font:13px/1.5 ui-monospace,Consolas,monospace}
+.cp{position:absolute;right:6px;top:6px;font-size:12px;padding:2px 8px;border-radius:5px;border:0;background:#2e3a55;color:#fff;cursor:pointer}
+.k{color:#c792ea}.s{color:#c3e88d}.m{color:#7f8ca8;font-style:italic}.n{color:#f78c6c}
+.out{background:#0b2a1a;color:#9af0b5;padding:8px 12px;border-radius:8px;font:13px ui-monospace,monospace;white-space:pre-wrap}
+.out:before{content:"OUTPUT";display:block;font-size:11px;opacity:.7}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:4px 8px;text-align:left}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.cards div{border-left:5px solid var(--ac);background:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px}
+.diag{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin:8px 0}.box{border:2px solid var(--ac);border-radius:8px;padding:6px 10px;font-size:13px}.pool{border-style:dashed;background:color-mix(in srgb,var(--ac) 12%,transparent)}
+details{border:1px solid var(--bd);border-radius:8px;margin:6px 0;padding:6px 10px}summary{cursor:pointer;font-weight:600}
+input[type=search]{width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+label{display:block;margin:4px 0}
+</style></head><body>
+<nav id="nav"></nav>
+<main><h1>Java String: End to End</h1>
+<p style="margin:0 12px;color:var(--mut)">Banking-flavoured revision for interviews. Plain English first, then the technical word.</p>
+
+<section id="s1" data-t="1 What is a String" data-c="#2a7de1"><h2>1. What is a String?</h2>
+<p>A <b>String is a sequence of characters</b> (letters, digits, symbols). In Java it is an <b>object of class java.lang.String</b>, not a primitive like int.</p>
+<div class="co"><b class="l">Analogy</b>A narration printed on a bank statement. Once printed, you cannot edit it; you can only print a new one.</div>
+<div class="diag"><div class="box">STACK<br>name → <i>reference</i></div><div>➜</div><div class="box">HEAP<br>"Ashish" <i>(object)</i></div></div>
+<div class="co"><b class="l">JVM view</b>The variable holds only an address (reference) on the stack. The characters live on the heap.</div></section>
+
+<section id="s2" data-t="2 Literal vs new" data-c="#e0762b"><h2>2. Creating strings: literal vs new</h2>
+<p>A <b>literal</b> is text written in double quotes. <b>new</b> forces a brand-new object.</p>
+<pre class="c">String name  = "Ashish";
+String name1 = new String("Ashish");</pre>
+<div class="co"><b class="l">JVM view</b>The literal goes to the <b>String Pool</b>. new String(...) <b>always</b> creates a new heap object, even for the same content.</div>
+<div class="diag"><div class="box">name ➜</div><div class="box">name1 ➜</div><div class="box pool">HEAP ┃ POOL: "Ashish" ← name</div><div class="box">HEAP: "Ashish" ← name1</div></div></section>
+
+<section id="s3" data-t="3 == vs equals" data-c="#d6336c"><h2>3. == vs equals()</h2>
+<p><b>==</b> asks "same object?". <b>equals()</b> asks "same content?".</p>
+<pre class="c">System.out.println(name == name1);      // false
+System.out.println(name.equals(name1)); // true
+System.out.println(name1.equals(name)); // true (same result both ways)</pre>
+<div class="co"><b class="l">Common mistake</b>Using == on strings from user input or a database. They are new objects, so == gives false.</div>
+<div class="co"><b class="l">Java link</b>equalsIgnoreCase ignores case. HashMap keys rely on the equals/hashCode contract: equal objects must have equal hashCodes.</div></section>
+
+<section id="s4" data-t="4 String Pool" data-c="#12a07a"><h2>4. The String Pool</h2>
+<p>A special area that keeps <b>one copy of each literal</b>. Stored: literals and strings added by <b>intern()</b>. It lives <b>in the heap since Java 7</b> (before that, PermGen).</p>
+<div class="diag"><div class="box">HEAP<div class="box pool" style="margin-top:6px">String Pool: "Ashish", "HDFC"</div><div class="box" style="margin-top:6px">Other objects: new String("Ashish")</div></div></div>
+<pre class="c">String a = new String("Ashish").intern();
+System.out.println(a == "Ashish"); // true</pre>
+<p><b>Reuse is safe</b>: many variables share one pooled object, and because it is immutable, nobody can change it under another's feet.</p></section>
+
+<section id="s5" data-t="5 Immutability" data-c="#7048e8"><h2>5. Why Strings are immutable</h2>
+<p><b>Immutable = cannot be changed after creation.</b> Reasons: security (passwords, file paths, class names), thread safety, cached hashCode (safe HashMap keys), pool sharing.</p>
+<div class="co"><b class="l">JVM view</b>Conceptually the String holds a private final array of characters. Every operation returns a new String.</div>
+<pre class="c">String s = "hdfc";
+s.toUpperCase();        // result thrown away! s is still "hdfc"
+s = s.toUpperCase();    // fix: assign the result -> "HDFC"</pre>
+<div class="co"><b class="l">Interview tip</b>Reflection can change the internal array, but that is a hack. Never do it.</div></section>
+
+<section id="s6" data-t="6 + vs concat" data-c="#e03131"><h2>6. Concatenation: + vs concat()</h2>
+<p>Both create a new String. <b>concat accepts only String and throws NullPointerException on null</b>; <b>+</b> turns null into the text "null".</p>
+<pre class="c">String a = "Acc-", b = null;
+System.out.println(a + b);       // Acc-null
+System.out.println(a.concat(b)); // NullPointerException</pre>
+<div class="co"><b class="l">Common mistake</b>+ inside a loop creates a new object each round.</div>
+<pre class="c">String r = "";
+for (int i = 0; i &lt; 5000; i++) r += i;          // slow
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i &lt; 5000; i++) sb.append(i);      // fast</pre>
+<p>For simple one-line expressions the compiler rewrites + into StringBuilder (or invokedynamic in Java 9+), so it is fine there.</p></section>
+
+<section id="s7" data-t="7 Builders" data-c="#0c8599"><h2>7. String vs StringBuilder vs StringBuffer</h2>
+<table><tr><th></th><th>Mutable</th><th>Thread-safe</th><th>Speed</th></tr><tr><td>String</td><td>No</td><td>Yes (immutable)</td><td>-</td></tr><tr><td>StringBuilder</td><td>Yes</td><td>No</td><td>Fast</td></tr><tr><td>StringBuffer</td><td>Yes</td><td>Yes (synchronized)</td><td>Slower</td></tr></table>
+<div class="co"><b class="l">Analogy</b>StringBuilder is a draft statement you keep editing; String is the final printed statement.</div>
+<pre class="c">StringBuilder sb = new StringBuilder("TXN:");
+sb.append("UPI").append("-").append(500);
+String narration = sb.toString(); // TXN:UPI-500</pre></section>
+
+<section id="s8" data-t="8 Methods" data-c="#f08c00"><h2>8. String methods</h2>
+<table><tr><th>Group</th><th>Methods and notes</th></tr>
+<tr><td>Length/char</td><td>length(), charAt(i): "HDFC".charAt(0) = 'H'</td></tr>
+<tr><td>Case</td><td>toLowerCase(), toUpperCase()</td></tr>
+<tr><td>Compare</td><td>equals, equalsIgnoreCase, compareTo (difference of first differing chars, else of lengths), compareToIgnoreCase</td></tr>
+<tr><td>Search</td><td>contains, startsWith, endsWith, indexOf, lastIndexOf. <b>-1 = not found</b></td></tr>
+<tr><td>Extract</td><td>substring(begin), substring(begin,end) <b>end exclusive</b>; bad index gives StringIndexOutOfBoundsException</td></tr>
+<tr><td>Whitespace</td><td>trim() (ASCII), strip() (Unicode), stripLeading(), stripTrailing()</td></tr>
+<tr><td>Empty</td><td>isEmpty() length 0; isBlank() (Java 11+) empty or only spaces</td></tr>
+<tr><td>Replace</td><td>replace() literal; replaceAll() regex</td></tr>
+<tr><td>Split/join</td><td>split(regex), String.join(",", list)</td></tr>
+<tr><td>Create</td><td>valueOf(), String.format(), repeat(), lines(), chars()</td></tr></table>
+<pre class="c">package demo;
+public class MethodsDemo {
+    public static void main(String[] args) {
+        String ifsc = "  hdfc0001234 ";
+        String t = ifsc.strip().toUpperCase();
+        System.out.println(t.length());              // 11
+        System.out.println(t.charAt(4));             // 0
+        System.out.println(t.indexOf("X"));          // -1
+        System.out.println(t.substring(0, 4));       // HDFC
+        System.out.println("a.b".replace(".", "-")); // a-b
+        System.out.println("a.b".replaceAll(".", "-")); // ---
+        System.out.println("  ".isBlank() + " " + "  ".isEmpty()); // true false
+        System.out.println("A".compareTo("C"));      // -2
+        System.out.println("-".repeat(3));           // ---
+        System.out.println(String.join("|", "A", "B")); // A|B
+    }
+}</pre></section>
+
+<section id="s9" data-t="9 Java 11-26" data-c="#5f3dc4"><h2>9. Java 11 to 26 additions</h2>
+<p>Text blocks, formatted(), stripIndent(), repeat(), isBlank(), lines(). A <b>text block</b> is a multi-line string between triple quotes.</p>
+<pre class="c">String stmt = """
+    Dear %s,
+    Balance: Rs %d
+    """.formatted("Ashish", 25000);</pre></section>
+
+<section id="s10" data-t="10 split pitfalls" data-c="#c2255c"><h2>10. split() pitfalls</h2>
+<p>split takes a <b>regex</b>, and "." in a regex means "any character". So every character is treated as a separator.</p>
+<pre class="c">"a.b.c".split(".").length;   // 0 (empty array)
+"a.b.c".split("\\.").length; // 3</pre>
+<p>Special characters must be escaped with a backslash (written \\ in Java).</p></section>
+
+<section id="s11" data-t="11 Regex" data-c="#2b8a3e"><h2>11. Regex basics</h2>
+<p>A regex is a search pattern, like a <b>stencil</b> you lay over text.</p>
+<table><tr><td>. * + ? ^ $ | ( ) [ ] { }</td><td>special characters (escape with \ to use literally)</td></tr>
+<tr><td>[abc] [a-z] [^0-9]</td><td>one of / range / not</td></tr><tr><td>\d \D \w \W \s \S</td><td>digit, non-digit, word char, non-word, space, non-space</td></tr>
+<tr><td>* + ? {n} {n,} {n,m}</td><td>0+, 1+, 0-1, exactly n, n+, n to m</td></tr><tr><td>^ $ ( ) |</td><td>start, end, group, or</td></tr></table>
+<p><b>Greedy</b> takes as much as possible; <b>lazy</b> (add ?) takes as little: on "&lt;a&gt;&lt;b&gt;", &lt;.+&gt; matches all, &lt;.+?&gt; matches &lt;a&gt;.</p>
+<pre class="c">"HDFC0AB12CD".matches("[A-Z]{4}0[A-Z0-9]{6}");   // IFSC: true
+"1234567812345678".replaceAll("\\d(?=\\d{4})", "*"); // ************5678
+"9876543210".matches("\\d{10}");                     // mobile: true
+
+Pattern p = Pattern.compile("TXN(\\d+)");
+Matcher m = p.matcher("Paid via TXN90871 today");
+if (m.find()) System.out.println(m.group(1));       // 90871</pre>
+<div class="co"><b class="l">Common mistake</b>matches() must match the <b>whole</b> string. Use find() for partial matches.</div></section>
+
+<section id="s12" data-t="12 Passwords" data-c="#495057"><h2>12. Passwords: char[] vs String</h2>
+<p>A String stays in memory until garbage collected and cannot be wiped. A <b>char[] can be overwritten</b>.</p>
+<pre class="c">char[] pwd = {'s','e','c','1'};
+// ... verify login ...
+java.util.Arrays.fill(pwd, ' '); // wipe</pre>
+<div class="co"><b class="l">Interview tip</b>Common security question: say "cannot be cleared, may show in heap dumps and logs".</div></section>
+
+<section id="s13" data-t="13 switch" data-c="#1971c2"><h2>13. Switch on strings</h2>
+<p>Allowed since Java 7; it uses equals() and hashCode() internally.</p>
+<pre class="c">switch (type) {
+    case "CREDIT": bal += amt; break;
+    case "DEBIT":  bal -= amt; break;
+    default: System.out.println("Unknown");
+}</pre></section>
+
+<section id="s14" data-t="14 Pitfalls" data-c="#d9480f"><h2>14. Common pitfalls</h2>
+<table><tr><th>Wrong</th><th>Right</th></tr>
+<tr><td>a == b</td><td>a.equals(b)</td></tr><tr><td>s.trim();</td><td>s = s.trim();</td></tr>
+<tr><td>r += x in loop</td><td>StringBuilder.append(x)</td></tr><tr><td>replace(".*", "")</td><td>replaceAll(".*", "")</td></tr>
+<tr><td>split(".")</td><td>split("\\.")</td></tr><tr><td>"abc".substring(2,5)</td><td>check length first (end exclusive)</td></tr>
+<tr><td>matches("\\d+") for partial</td><td>Pattern + find()</td></tr><tr><td>name.length() when null</td><td>name != null &amp;&amp; ..., or "Ashish".equals(name), Objects.toString</td></tr></table></section>
+
+<section id="s15" data-t="15 Examples" data-c="#862e9c"><h2>15. Full banking examples</h2>
+<h3>A. Normalise and validate input</h3><p>Trim, lowercase, then check a 10-digit mobile number.</p>
+<pre class="c">package bank;
+public class InputDemo {
+    public static void main(String[] args) {
+        String email = "  ASHISH@Bank.COM ".trim().toLowerCase();
+        String mobile = " 9876543210 ".trim();
+        System.out.println(email);
+        System.out.println(mobile.matches("\\d{10}"));
+    }
+}</pre><div class="out">ashish@bank.com
+true</div><p>1) trim removes edge spaces, 2) toLowerCase returns a new String, 3) matches checks the whole value is 10 digits.</p>
+<h3>B. Statement narration: StringBuilder vs +</h3><p>Build many lines, and time both approaches.</p>
+<pre class="c">package bank;
+public class NarrationDemo {
+    public static void main(String[] args) {
+        long t1 = System.nanoTime();
+        String s = "";
+        for (int i = 1; i &lt;= 20000; i++) s += "TXN" + i + ";";
+        long plus = System.nanoTime() - t1;
+        long t2 = System.nanoTime();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i &lt;= 20000; i++) sb.append("TXN").append(i).append(';');
+        long sbt = System.nanoTime() - t2;
+        System.out.println("plus ms: " + plus / 1_000_000);
+        System.out.println("builder ms: " + sbt / 1_000_000);
+    }
+}</pre><div class="out">plus ms: 600   (varies by machine)
+builder ms: 3</div><p>The + loop copies the growing text every round; StringBuilder appends in place.</p>
+<h3>C. Mask a card number</h3><p>Show only the last four digits.</p>
+<pre class="c">package bank;
+public class MaskDemo {
+    public static void main(String[] args) {
+        String card = "1234567812345678";
+        String m1 = "*".repeat(12) + card.substring(12);
+        String m2 = card.replaceAll("\\d(?=\\d{4})", "*");
+        System.out.println(m1 + " " + m2 + " " + card);
+    }
+}</pre><div class="out">************5678 ************5678 1234567812345678</div><p>substring takes the last four; the regex stars any digit followed by four more digits. The original is unchanged, proving a new String was returned.</p></section>
+
+<section id="s16" data-t="16 Q&A" data-c="#0b7285"><h2>16. Q&amp;A</h2>
+<input type="search" id="q" placeholder="Search questions...">
+<div id="qa"></div>
+<p style="color:var(--mut);font-size:13px">Q&amp;A here covers the key interview questions; answers are kept short.</p></section>
+
+<section id="s17" data-t="17 Checklist" data-c="#37b24d"><h2>17. Checklist</h2><div id="ck"></div></section>
+
+<section id="s18" data-t="18 Recap" data-c="#f59f00"><h2>18. Concept recap</h2><div class="cards" id="rc"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+// nav
+document.querySelectorAll('section').forEach(s=>{s.style.setProperty('--ac',s.dataset.c);const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.t;a.style.setProperty('--ac',s.dataset.c);$('#nav').append(a)});
+// Q&A: [question, answer, code, banking]
+const QA=[
+["What is a String in Java?","An immutable sequence of characters, an object of java.lang.String.","","Account holder names are Strings."],
+["Is String a primitive type?","No. It is a class; primitives (int, char) are not objects.","","A balance is a primitive; its narration is a String."],
+["Literal vs new String(\"Ashish\")?","Literal reuses a pooled object; new always creates a fresh heap object.","String a=\"A\"; String b=new String(\"A\");","Two customers named the same may share one pooled name."],
+["How many objects does new String(\"Ashish\") create?","One on the heap, plus the pooled literal if it was not already there (so 1 or 2).","","Same as copying a printed statement from a template."],
+["== vs equals()?","== compares references, equals compares content.","a==b; a.equals(b);","Compare IFSC codes with equals."],
+["Why does == sometimes return true for literals?","Both point to the same pooled object.","\"HDFC\"==\"HDFC\" // true","Same bank code literal is shared."],
+["What does intern() do?","Returns the pooled copy, adding it if missing. Use for many repeated values to save memory.","s.intern()","Repeated bank names across millions of rows."],
+["Why are Strings immutable?","Security, thread safety, cached hashCode, pool sharing.","","A passed-around account number must not change."],
+["Is String truly immutable with reflection?","Reflection can alter internals, but it is a hack and breaks the pool; never do it.","","Never tamper with stored account data."],
+["+ vs concat()?","+ accepts any type and shows null as \"null\"; concat takes only String and throws NPE on null.","a.concat(null) // NPE","Missing middle name should not crash a statement."],
+["Why is + in a loop slow? What to use?","Each round copies the whole string. Use StringBuilder.","","Month-end statements with thousands of lines."],
+["String vs StringBuilder vs StringBuffer?","Immutable / mutable fast / mutable synchronized.","","Draft vs final statement."],
+["How does the compiler optimise concatenation?","Simple + expressions become StringBuilder (or invokedynamic from Java 9); constants are joined at compile time.","","\"AC-\"+\"001\" is one literal."],
+["What is the String Pool?","A heap area holding one copy of each literal and interned string.","","Shared names and codes."],
+["Are runtime-created strings pooled?","No, unless you call intern().","String c = a + b; // not pooled","Built narrations are not pooled."],
+["Why are Strings good HashMap keys?","Immutable, so hashCode never changes and is cached.","","Account number as map key."],
+["equals() vs equalsIgnoreCase()?","The second ignores case.","\"hdfc\".equalsIgnoreCase(\"HDFC\")","Bank names typed in any case."],
+["What does compareTo() return?","Difference of the first differing chars, else difference of lengths; 0 if equal.","\"A\".compareTo(\"C\") // -2","Sort customers by name."],
+["trim() vs strip()?","strip handles Unicode whitespace; trim only ASCII.","","Copy-pasted names with odd spaces."],
+["isEmpty() vs isBlank()?","isEmpty: length 0. isBlank: empty or only whitespace (Java 11+).","","Reject blank remarks."],
+["replace() vs replaceAll()?","replace is literal; replaceAll is regex.","\"a.b\".replaceAll(\".\",\"-\") // ---","Masking digits needs regex."],
+["How does substring() work?","substring(b,e) gives chars b to e-1; bad indexes throw StringIndexOutOfBoundsException.","\"HDFC0\".substring(0,4)","IFSC bank prefix."],
+["Why does \"a.b.c\".split(\".\") return an empty array?","The dot is a regex for any char, so everything is a separator; escape it as \\\\.","","Splitting amounts like 12.50."],
+["Why char[] for passwords?","A String cannot be wiped and lingers in memory; a char[] can be zeroed.","Arrays.fill(pwd,' ');","PIN handling."],
+["matches() vs find()?","matches needs the whole string to match; find looks for a match anywhere.","","Find TXN id inside a narration."],
+["Greedy vs lazy?","Greedy takes as much as possible; adding ? makes it take as little.",".+ vs .+?","Extract the first bracketed code."],
+["Reverse a string.","Use StringBuilder.reverse().","new StringBuilder(s).reverse().toString()","Reverse a reference code."],
+["Palindrome check.","Compare the string with its reverse.","s.equals(new StringBuilder(s).reverse().toString())","Symmetric voucher codes."],
+["Text block vs normal string?","Triple-quoted multi-line string with no escape clutter (Java 15+).","","Statement templates."],
+["Method call on a null string?","NullPointerException. Check null, or call equals on the literal.","\"CR\".equals(type)","Missing remarks field."]
+];
+$('#qa').innerHTML=QA.map((x,i)=>`<details><summary>${i+1}. ${x[0].replace(/</g,'&lt;')}</summary><p>${x[1]}</p>${x[2]?'<div class="cw"><pre class="c"></pre></div>':''}<p><i>Banking: ${x[3]}</i></p></details>`).join('');
+document.querySelectorAll('#qa details').forEach((d,i)=>{const p=d.querySelector('pre');if(p)p.textContent=QA[i][2]});
+$('#q').oninput=e=>{const v=e.target.value.toLowerCase();document.querySelectorAll('#qa details').forEach(d=>d.style.display=d.textContent.toLowerCase().includes(v)?'':'none')};
+// checklist
+const CK=["I can explain literal vs new String, and the pool","I can use == and equals() correctly","I can explain why Strings are immutable","I can explain + vs concat() and why StringBuilder is faster in loops","I can use the main String methods and explain their results","I can explain replace vs replaceAll and the split pitfall","I can write basic regex and use Pattern and Matcher","I can explain why passwords should use char[]","I ran all three examples and the output matches","I committed this to GitHub"];
+let st={};try{st=JSON.parse(localStorage.getItem('strck')||'{}')}catch(e){}
+$('#ck').innerHTML=CK.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}> ${t}</label>`).join('');
+$('#ck').onchange=e=>{st[e.target.dataset.i]=e.target.checked;try{localStorage.setItem('strck',JSON.stringify(st))}catch(x){}};
+// recap
+const RC=[["#2a7de1","Basics","String is an object, a sequence of chars, immutable"],["#e0762b","Creation","literal (pool) vs new (heap, always a new object)"],["#d6336c","Comparison","== same object, equals same content, equalsIgnoreCase"],["#12a07a","Pool","literals + intern(); in the heap since Java 7"],["#7048e8","Immutability","security, thread safety, hashCode caching, pool sharing"],["#e03131","Building","+ / concat make new objects; StringBuilder fast; StringBuffer synchronized"],["#f08c00","Methods","charAt, substring (end exclusive), indexOf (-1), trim vs strip, isEmpty vs isBlank"],["#862e9c","Replacing","replace literal, replaceAll regex"],["#2b8a3e","Regex",". * + ? [] ^ $ | () \\d \\w \\s, greedy vs lazy, matches vs find"],["#495057","Security","char[] for passwords, clear after use"],["#0b7285","Banking rule","validate and mask strings so customer data is never exposed"]];
+$('#rc').innerHTML=RC.map(r=>`<div style="--ac:${r[0]}"><b style="color:${r[0]}">${r[1]}:</b> ${r[2].replace(/</g,'&lt;')}</div>`).join('');
+// callout labels
+document.querySelectorAll('.co').forEach(c=>{});
+// highlight + copy
+const KW=/\b(public|class|static|void|new|int|long|char|String|StringBuilder|package|if|for|switch|case|default|break|null|import|return)\b/;
+const RX=new RegExp('(\\/\\/.*)|("""[\\s\\S]*?"""|"(?:\\\\.|[^"\\\\])*"|\'.\')|'+KW.source+'|(\\b\\d[\\d_]*\\b)','g');
+document.querySelectorAll('pre.c').forEach(p=>{const t=p.textContent;p.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(RX,(m,c,s,k,n)=>c?`<span class=m>${c}</span>`:s?`<span class=s>${s}</span>`:k?`<span class=k>${k}</span>`:`<span class=n>${n}</span>`);
+ let w=p.parentElement;if(!w.classList.contains('cw')){w=document.createElement('div');w.className='cw';p.replaceWith(w);w.append(p)}
+ const b=document.createElement('button');b.className='cp';b.textContent='Copy';b.onclick=()=>{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)})};w.append(b)});
+</script></body></html>

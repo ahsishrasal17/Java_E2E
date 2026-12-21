@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concurrency Fundamentals – Day 4</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d2433;--mute:#586277;--line:#d9dde6;--code:#161b26;--ck:#e6edf7;--kw:#ff7ab2;--st:#9be39a;--cm:#7f8aa3;--ty:#7cc7ff;--nu:#ffc66d}
+@media(prefers-color-scheme:dark){:root{--bg:#10141c;--card:#181e2a;--fg:#e6eaf2;--mute:#9aa5ba;--line:#2b3446;--code:#0a0d13}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav{position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;white-space:nowrap}
+nav a{color:var(--fg);text-decoration:none;font-size:13px;padding:4px 9px;border-radius:14px;border:1px solid transparent}
+nav a:hover{border-color:var(--a)}
+header{padding:34px 18px 10px;max-width:920px;margin:auto}
+h1{font:700 clamp(28px,5vw,42px)/1.15 Georgia,serif;margin:0 0 8px}
+header p{color:var(--mute);margin:0}
+main{max-width:920px;margin:auto;padding:8px 14px 60px}
+section{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:10px;padding:18px 20px;margin:20px 0}
+h2{font:700 24px/1.25 Georgia,serif;margin:0 0 10px;color:var(--a)}
+h3{margin:18px 0 6px;font-size:17px}
+p{margin:8px 0}
+code{background:var(--ck);padding:1px 5px;border-radius:4px;font-size:.92em}
+.co{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));padding:8px 12px;border-radius:6px;margin:12px 0}
+.co b.l{color:var(--c);margin-right:6px}
+.an{--c:#0f9d8a}.jv{--c:#2f7de1}.it{--c:#d68a00}.cm{--c:#d6392f}
+.codew{position:relative;margin:10px 0}
+pre.code,pre.out{background:var(--code);color:#e8ecf5;padding:14px;border-radius:8px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:0}
+pre.out{border-left:4px solid var(--st);color:#cfe9cf}
+.cp{position:absolute;top:6px;right:6px;background:#2a3347;color:#fff;border:0;border-radius:5px;font-size:12px;padding:3px 9px;cursor:pointer}
+.k{color:var(--kw)}.s{color:var(--st)}.c{color:var(--cm);font-style:italic}.t{color:var(--ty)}.n{color:var(--nu)}
+.lab{font-size:13px;font-weight:700;margin:12px 0 2px}
+.sbs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.sbs .w{color:#d6392f}.sbs .r{color:#0f9d8a}
+@media(max-width:700px){.sbs{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block;margin:10px 0}
+svg text{fill:var(--fg);font:12px system-ui,sans-serif}
+.bx{fill:var(--card);stroke:var(--a);stroke-width:2}
+.ar{stroke:var(--mute);stroke-width:2;fill:none}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left}
+th{background:var(--ck)}
+tr.bad td{background:color-mix(in srgb,#d6392f 14%,var(--card))}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{border-top:5px solid var(--c);background:var(--bg);border-radius:8px;padding:10px 14px}
+.card h3{margin:0 0 4px;color:var(--c)}
+.card ul{margin:0;padding-left:18px;font-size:14px}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--a)}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<header>
+<h1>Concurrency Fundamentals</h1>
+<p>Day 4 of 18 · Full multithreading reference in learning order: foundations, threads, locks, executors, interview bank.</p>
+</header>
+<main>
+
+<section id="n1" data-t="1 CPU & process" style="--a:#0f9d8a"><h2>1. CPU & process</h2>
+<p><b>CPU</b> is the chip that runs instructions. A <b>core</b> is one independent worker inside it; <b>one core runs one thread at a time</b>.</p>
+<p>A <b>process</b> is a running program with its own private memory (your JVM is one process). A <b>thread</b> is a lightweight worker inside a process; <b>threads of one process share its memory</b>.</p>
+<svg viewBox="0 0 640 200" role="img" aria-label="CPU cores, process, threads"><rect class="bx" x="10" y="20" width="150" height="160" rx="8"/><text x="60" y="40">CPU</text><rect class="bx" x="25" y="55" width="120" height="45" rx="6"/><text x="55" y="82">Core 1</text><rect class="bx" x="25" y="115" width="120" height="45" rx="6"/><text x="55" y="142">Core 2</text>
+<rect class="bx" x="220" y="20" width="410" height="160" rx="8" stroke-dasharray="6 4"/><text x="230" y="40">Process (the JVM): private memory</text>
+<rect class="bx" x="235" y="55" width="110" height="40" rx="6"/><text x="255" y="80">Thread 1</text><rect class="bx" x="365" y="55" width="110" height="40" rx="6"/><text x="385" y="80">Thread 2</text><rect class="bx" x="495" y="55" width="110" height="40" rx="6"/><text x="515" y="80">Thread 3</text>
+<rect class="bx" x="235" y="125" width="370" height="40" rx="6"/><text x="355" y="150">Shared heap</text><path class="ar" d="M145 77H235M145 137L385 95"/></svg>
+<h3>Time slicing and context switching</h3>
+<p><b>Time slicing:</b> with more threads than cores, the OS gives each thread a tiny slice (milliseconds) and rotates. <b>Context switching:</b> saving one thread's state (registers, program counter) and loading another's. It costs time, so <b>too many threads can make a program slower</b>.</p><pre class="out">Core 1 timeline: [T1][T2][T3][T1][T2][T3] ...   each [ ] = one time slice</pre><table><tr><th></th></tr><tr><td>Process</td></tr><tr><td>Thread</td></tr><tr><td>Memory</td><td>Own private memory</td><td>Shares the process heap</td></tr><tr><td>Creation cost</td><td>Heavy</td><td>Light</td></tr><tr><td>Communication</td><td>Needs IPC</td><td>Reads shared objects directly</td></tr><tr><td>If it crashes</td><td>Others unaffected</td><td>Can bring down the whole process</td></tr></table>
+<p><b>Why multithreading?</b> (1) Responsiveness: one slow task does not freeze others. (2) Throughput: use all cores. (3) Overlap waiting: while one thread waits on a DB or network call, another works.</p></section>
+<section id="s1" data-t="2 Concurrency" style="--a:#0f9d8a">
+<h2>2. What is concurrency?</h2>
+<p><b>Concurrency means making progress on many tasks during the same period of time.</b> They may take turns.</p>
+<p><b>Parallelism means doing many tasks at the exact same instant</b>, using several CPU cores.</p>
+<div class="co an"><b class="l">Analogy</b>Concurrency: <b>one teller</b> serves many customers by switching between them. Parallelism: <b>several tellers</b> serve customers at the same moment.</div>
+<p><b>A thread is one independent path of execution inside a program</b> (one "teller" doing a sequence of steps).</p>
+</section>
+<section id="s2" data-t="3 Why it matters" style="--a:#2f7de1">
+<h2>3. Why concurrency matters in backends</h2>
+<p>A bank server never serves one customer at a time. <b>Thousands of requests (balance check, transfer, login) arrive together.</b> The server gives each request its own thread so nobody waits for everyone else.</p>
+<svg viewBox="0 0 640 170" role="img" aria-label="Many requests hitting one server">
+<g><rect class="bx" x="10" y="10" width="120" height="28" rx="5"/><text x="22" y="29">Request: balance</text>
+<rect class="bx" x="10" y="52" width="120" height="28" rx="5"/><text x="22" y="71">Request: transfer</text>
+<rect class="bx" x="10" y="94" width="120" height="28" rx="5"/><text x="22" y="113">Request: deposit</text>
+<rect class="bx" x="10" y="136" width="120" height="28" rx="5"/><text x="22" y="155">Request: login</text></g>
+<path class="ar" d="M130 24L280 85M130 66L280 85M130 108L280 85M130 150L280 85"/>
+<rect class="bx" x="280" y="40" width="150" height="90" rx="8"/><text x="312" y="80">Bank server</text><text x="300" y="100">(one JVM process)</text>
+<path class="ar" d="M430 85H480"/>
+<rect class="bx" x="480" y="55" width="150" height="60" rx="8"/><text x="505" y="90">Shared accounts</text>
+</svg>
+</section>
+<section id="s3" data-t="4 Creating threads" style="--a:#7b4fd6">
+<h2>4. Creating threads</h2>
+<p>There are two classic ways. <b>Way 1: extend <code>Thread</code></b> and override <code>run()</code>, the method holding the work.</p>
+<pre class="code">class StatementJob extends Thread {
+    public void run() { System.out.println("Printing statement on " + getName()); }
+}
+// usage: new StatementJob().start();</pre>
+<p><b>Way 2: implement <code>Runnable</code></b>, a tiny interface meaning "a task that can be run".</p>
+<pre class="code">class StatementTask implements Runnable {
+    public void run() { System.out.println("Printing statement on " + Thread.currentThread().getName()); }
+}
+// usage: new Thread(new StatementTask()).start();</pre>
+<p><b>Runnable is preferred</b> because Java allows only one parent class, so extending Thread wastes it. Runnable separates the <i>task</i> from the <i>worker</i>, and works with thread pools later.</p>
+<p>Lambda version (Runnable has one method, so it shortens nicely):</p>
+<pre class="code">Thread t = new Thread(() -&gt; System.out.println("Hello from " + Thread.currentThread().getName()));
+t.start();</pre>
+<h3>start() vs run()</h3>
+<p><b><code>start()</code> asks the JVM to create a new thread, which then calls run().</b> <b><code>run()</code> alone is just a normal method call on the current thread.</b></p>
+<pre class="code">Thread t = new Thread(() -&gt; System.out.println(Thread.currentThread().getName()));
+t.run();   // MISTAKE: prints "main", no new thread was created
+t.start(); // correct: prints "Thread-0"</pre>
+<div class="co cm"><b class="l">Common mistake</b>Calling <code>run()</code> by accident. The code still "works", but runs sequentially with no concurrency.</div>
+</section>
+<section id="n2" data-t="5 Thread methods" style="--a:#7b4fd6"><h2>5. Thread methods</h2>
+<p>Methods you will use daily. <b>Know what each does and which state it causes.</b></p><table><tr><th>Method</th><th>What it does</th></tr><tr><td>start()</td><td>Creates a new thread, which then runs run()</td></tr><tr><td>run()</td><td>The task body. Calling it directly = normal call, no new thread</td></tr><tr><td>sleep(ms)</td><td>Pause current thread (TIMED_WAITING). <b>Keeps any lock it holds</b></td></tr><tr><td>join()</td><td>Caller waits until the other thread finishes</td></tr><tr><td>setDaemon(true)</td><td>Make a background thread. Call <b>before</b> start()</td></tr><tr><td>getState()</td><td>Returns NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED</td></tr><tr><td>setPriority(1-10)</td><td>Only a hint to the scheduler, not a guarantee</td></tr><tr><td>yield()</td><td>Hint: "I can give up the CPU now". May be ignored</td></tr><tr><td>interrupt()</td><td>Politely asks a thread to stop. Sleeping or waiting threads get InterruptedException</td></tr></table><pre class="code">package bank.concurrency;
+
+public class ThreadMethodsDemo {
+    public static void main(String[] args) throws InterruptedException {
+        Thread t = new Thread(() -&gt; {
+            try { Thread.sleep(500); }
+            catch (InterruptedException e) { System.out.println("interrupted"); return; }
+            System.out.println("worker done");
+        }, "worker");
+        System.out.println(t.getState());   // NEW
+        t.setPriority(Thread.MAX_PRIORITY);
+        t.start();
+        Thread.sleep(100);
+        System.out.println(t.getState());   // TIMED_WAITING
+        t.join();                           // wait for worker
+        System.out.println(t.getState());   // TERMINATED
+    }
+}</pre><pre class="out">NEW
+TIMED_WAITING
+worker done
+TERMINATED</pre>
+<h3>User thread vs daemon thread</h3>
+<p><b>The JVM stays alive while any user thread runs. Daemon threads (GC, monitors) are killed when the last user thread ends.</b> Never use a daemon for work that must finish, such as writing a transaction.</p>
+<h3>Can we start a thread twice? Can we override start()?</h3>
+<p><b>No to starting twice:</b> the second <code>start()</code> throws <code>IllegalThreadStateException</code>; make a new Thread. <b>Overriding start() is legal but a bad idea:</b> unless you call <code>super.start()</code>, no new thread is created.</p>
+<h3>sleep() vs wait()</h3><table><tr><th></th><th>sleep()</th><th>wait()</th></tr><tr><td>Class</td><td>Thread (static)</td><td>Object</td></tr><tr><td>Lock</td><td>Keeps the lock</td><td><b>Releases</b> the lock</td></tr><tr><td>Needs synchronized?</td><td>No</td><td>Yes, else IllegalMonitorStateException</td></tr><tr><td>Wakes when</td><td>Time ends</td><td>notify()/notifyAll() or timeout</td></tr></table>
+<h3>Why do join() and sleep() throw InterruptedException?</h3>
+<p>They block. Another thread may call <code>interrupt()</code>, and the exception is how the blocked thread <b>wakes up early and reacts</b> (stop, clean up). It is a checked exception so you cannot ignore it. Best practice: stop work, or call <code>Thread.currentThread().interrupt()</code> to keep the signal.</p>
+<h3>How to stop ("destroy") a thread, and why it matters</h3>
+<p><b><code>stop()</code> is deprecated and unsafe:</b> it kills a thread mid-update, possibly mid-transfer, leaving a balance half changed and locks in a bad state. <b>Stop cooperatively:</b> signal with interrupt (or a volatile flag) and let the thread exit its loop. This also frees resources and lets the JVM exit.</p><pre class="code">Thread worker = new Thread(() -&gt; {
+    while (!Thread.currentThread().isInterrupted()) {
+        // process one payment
+        try { Thread.sleep(100); }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+    System.out.println("cleaned up and exiting");
+});
+worker.start();
+worker.interrupt(); // ask it to stop</pre></section>
+<section id="s4" data-t="6 JVM view" style="--a:#2f7de1">
+<h2>6. JVM view: stacks and heap</h2>
+<p>The <b>stack</b> is private scratch space for one thread (local variables). The <b>heap</b> is the common storage area where objects live.</p>
+<div class="co jv"><b class="l">JVM view</b><b>Each thread has its own stack. The heap is shared by all threads.</b> If two threads hold a reference to the same <code>Account</code> object, they touch the same balance.</div>
+<svg viewBox="0 0 640 210" role="img" aria-label="Two thread stacks pointing to one heap object">
+<rect class="bx" x="10" y="20" width="170" height="70" rx="8"/><text x="22" y="42">Thread-1 stack</text><text x="22" y="64">acc → (reference)</text>
+<rect class="bx" x="10" y="120" width="170" height="70" rx="8"/><text x="22" y="142">Thread-2 stack</text><text x="22" y="164">acc → (reference)</text>
+<rect class="bx" x="400" y="20" width="230" height="170" rx="8" stroke-dasharray="6 4"/><text x="480" y="42">Shared heap</text>
+<rect class="bx" x="430" y="80" width="170" height="60" rx="8"/><text x="455" y="105">Account object</text><text x="455" y="125">balance = 100</text>
+<path class="ar" d="M180 55L430 100M180 155L430 120"/>
+</svg>
+<p><b>Sharing is the power</b> (threads cooperate on the same data without copying) <b>and the danger</b> (two threads can change it at once and corrupt it).</p>
+</section>
+<section id="s5" data-t="7 Lifecycle" style="--a:#d68a00">
+<h2>7. Thread lifecycle</h2>
+<p>A thread moves through states from birth to death. Java names six of them.</p>
+<svg viewBox="0 0 700 210" role="img" aria-label="Thread states">
+<rect class="bx" x="10" y="80" width="90" height="36" rx="6"/><text x="35" y="103">NEW</text>
+<rect class="bx" x="150" y="80" width="110" height="36" rx="6"/><text x="168" y="103">RUNNABLE</text>
+<rect class="bx" x="560" y="80" width="130" height="36" rx="6"/><text x="570" y="103">TERMINATED</text>
+<rect class="bx" x="300" y="10" width="110" height="36" rx="6"/><text x="328" y="33">BLOCKED</text>
+<rect class="bx" x="300" y="80" width="110" height="36" rx="6"/><text x="328" y="103">WAITING</text>
+<rect class="bx" x="285" y="160" width="140" height="36" rx="6"/><text x="292" y="183">TIMED_WAITING</text>
+<path class="ar" d="M100 98H150M260 90L300 28M260 98H300M260 106L290 165M410 28L560 90M410 98H560M425 170L560 108"/>
+</svg>
+<table><tr><th>State</th><th>Meaning, with a bank example</th></tr>
+<tr><td>NEW</td><td>Created, not started. A teller hired, not yet at the desk.</td></tr>
+<tr><td>RUNNABLE</td><td>Running or ready to run. Teller serving or next in line for the CPU.</td></tr>
+<tr><td>BLOCKED</td><td>Waiting for a lock. Teller needs the vault key someone else holds.</td></tr>
+<tr><td>WAITING</td><td>Waits indefinitely for another thread (<code>join()</code>, <code>wait()</code>). Teller waits for a manager's approval.</td></tr>
+<tr><td>TIMED_WAITING</td><td>Waits with a time limit (<code>sleep(1000)</code>). Teller pauses for a 1-second system retry.</td></tr>
+<tr><td>TERMINATED</td><td>Finished. Teller's shift is over.</td></tr></table>
+</section>
+<section id="s6" data-t="8 Race condition" style="--a:#d6392f">
+<h2>8. The race condition (the core problem)</h2>
+<p><b>A race condition is when the result depends on which thread happens to run first.</b> Here, <code>balance = balance + amt</code> looks like one step, but it is three: <b>read, add, write</b>. Another thread can slip in between.</p>
+<pre class="code">class Account {
+    int balance = 100;
+    void deposit(int amt) { balance = balance + amt; } // no synchronization
+}</pre>
+<p>Two threads each deposit 50. Expected balance: 200. One update gets lost:</p>
+<table><tr><th>Step</th><th>Thread A</th><th>Thread B</th><th>balance</th></tr>
+<tr><td>1</td><td>reads 100</td><td></td><td>100</td></tr>
+<tr><td>2</td><td></td><td>reads 100</td><td>100</td></tr>
+<tr><td>3</td><td>writes 100+50 = 150</td><td></td><td>150</td></tr>
+<tr class="bad"><td>4</td><td></td><td>writes 100+50 = 150 (stale read)</td><td>150, not 200</td></tr></table>
+<p>Typical wrong output when many deposits race:</p>
+<pre class="out">Expected: 200000
+Actual: 143862</pre>
+<div class="co it"><b class="l">Interview tip</b>Say it clearly: "<code>balance++</code> is not atomic. It is read-modify-write, so two threads can overwrite each other."</div>
+</section>
+<section id="s7" data-t="9 synchronized" style="--a:#0f9d8a">
+<h2>9. Fixing it with synchronized</h2>
+<p>A <b>lock (monitor)</b> is a token every object carries. Only one thread can hold it at a time.</p>
+<div class="co an"><b class="l">Analogy</b>A locker room with <b>one key</b>. Whoever has the key goes in; others wait outside until it is returned.</div>
+<p><b>Synchronized method</b> locks on <code>this</code>:</p>
+<pre class="code">synchronized void deposit(int amt) { balance = balance + amt; }</pre>
+<p><b>Synchronized block</b> locks a chosen object, and only around the risky lines:</p>
+<pre class="code">private final Object lock = new Object();
+void deposit(int amt) {
+    synchronized (lock) { balance = balance + amt; }
+}</pre>
+<p>With the lock, the same two-thread test is correct (full program in Example B):</p>
+<pre class="out">Expected: 200000
+Actual: 200000</pre>
+</section>
+<section id="s10" data-t="10 ReentrantLock" style="--a:#2f7de1">
+<h2>10. ReentrantLock (brief)</h2>
+<p>An explicit lock object you control by hand: <code>lock()</code> to take it, <code>unlock()</code> to release it.</p>
+<pre class="code">import java.util.concurrent.locks.ReentrantLock;
+
+private final ReentrantLock lock = new ReentrantLock();
+void deposit(int amt) {
+    lock.lock();
+    try {
+        balance = balance + amt;
+    } finally {
+        lock.unlock(); // always runs
+    }
+}</pre>
+<p><b>unlock() must be in <code>finally</code></b>: if an exception is thrown, the lock would otherwise stay held forever and every other thread would wait for ever.</p>
+</section>
+<section id="n3" data-t="11 Explicit locks" style="--a:#2f7de1"><h2>11. Explicit locks</h2>
+<p>Now compare the two kinds of lock.</p><table><tr><th></th><th>Intrinsic (synchronized)</th><th>Explicit (Lock)</th></tr><tr><td>Release</td><td>Automatic at block end</td><td>Manual: unlock() in finally</td></tr><tr><td>Try without waiting</td><td>No</td><td>tryLock()</td></tr><tr><td>Timeout</td><td>No</td><td>tryLock(time, unit)</td></tr><tr><td>Interruptible wait</td><td>No</td><td>lockInterruptibly()</td></tr><tr><td>Fairness option</td><td>No</td><td>new ReentrantLock(true)</td></tr><tr><td>Simplicity</td><td>High</td><td>More code, more power</td></tr></table>
+<p><b>Reentrant</b> means the same thread may take a lock it already holds (a hold count goes up). Without it, a synchronized method calling another synchronized method on the same object would block itself.</p><pre class="code">import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+
+ReentrantLock lock = new ReentrantLock();
+
+if (lock.tryLock()) {                 // returns at once: true/false
+    try { /* update balance */ } finally { lock.unlock(); }
+} else {
+    System.out.println("busy, try later");
+}
+
+if (lock.tryLock(2, TimeUnit.SECONDS)) { // wait at most 2 seconds
+    try { /* update balance */ } finally { lock.unlock(); }
+}</pre>
+<h3>ReadWriteLock</h3>
+<p><b>Many readers may read together, but a writer needs exclusive access.</b> Great for data read often and changed rarely, like an exchange-rate cache.</p><pre class="code">import java.util.concurrent.locks.ReentrantReadWriteLock;
+
+ReentrantReadWriteLock rw = new ReentrantReadWriteLock();
+double rate = 83.0;
+
+double getRate() {
+    rw.readLock().lock();
+    try { return rate; } finally { rw.readLock().unlock(); }
+}
+void setRate(double r) {
+    rw.writeLock().lock();
+    try { rate = r; } finally { rw.writeLock().unlock(); }
+}</pre>
+<h3>synchronized or Lock?</h3>
+<p><b>Default to synchronized</b> (simple, cannot forget to release). <b>Use Lock when you need</b> tryLock, timeouts, interruptible waits, fairness, read/write splitting, or several Conditions.</p></section>
+<section id="s8" data-t="12 volatile" style="--a:#7b4fd6">
+<h2>12. volatile</h2>
+<p><b>Visibility:</b> each CPU core may cache a variable. One thread can change a value and another may keep reading its old copy. <b><code>volatile</code> forces every read and write to go to main memory</b>, so changes become visible.</p>
+<pre class="code">class Worker implements Runnable {
+    private volatile boolean running = true; // without volatile, loop may never stop
+    public void run() { while (running) { /* process payments */ } }
+    void stop() { running = false; }
+}</pre>
+<p><b>volatile gives visibility, NOT atomicity.</b> A compound step like <code>counter++</code> is still read-add-write.</p>
+<pre class="code">volatile int counter = 0;
+void increment() { counter++; } // WRONG: updates still get lost</pre>
+<div class="co cm"><b class="l">Common mistake</b>Thinking "volatile makes it thread safe". It only fixes visibility.</div>
+</section>
+<section id="s9" data-t="13 Atomics" style="--a:#d68a00">
+<h2>13. Atomic classes</h2>
+<p><b>"Atomic" means one indivisible step.</b> <code>AtomicInteger</code> does read-add-write as one unbreakable operation, with no lock.</p>
+<p><code>compareAndSet(expected, newValue)</code> says: <b>"set it to newValue only if it is still expectedValue; tell me if it worked."</b> If another thread changed it first, it returns false and you retry.</p>
+<pre class="code">import java.util.concurrent.atomic.AtomicInteger;
+
+AtomicInteger txnCount = new AtomicInteger(0);
+txnCount.incrementAndGet();                 // safe ++
+boolean ok = txnCount.compareAndSet(1, 10); // true only if value was 1</pre>
+</section>
+<section id="s11" data-t="14 Deadlock" style="--a:#d6392f">
+<h2>14. Deadlock</h2>
+<p><b>Deadlock: two threads each hold something the other needs, and both wait forever.</b></p>
+<div class="co an"><b class="l">Analogy</b>Two people complete a transfer slip. One holds the top half, the other holds the bottom half. Each refuses to give theirs until they get the other's.</div>
+<pre class="code">void transfer(Account from, Account to, int amt) {
+    synchronized (from) {
+        synchronized (to) {      // DEADLOCK RISK
+            from.balance -= amt; to.balance += amt;
+        }
+    }
+}
+// Thread 1: transfer(A, B)   Thread 2: transfer(B, A)</pre>
+<svg viewBox="0 0 640 170" role="img" aria-label="Deadlock cycle">
+<rect class="bx" x="20" y="60" width="130" height="40" rx="6"/><text x="40" y="85">Thread 1</text>
+<rect class="bx" x="490" y="60" width="130" height="40" rx="6"/><text x="510" y="85">Thread 2</text>
+<rect class="bx" x="230" y="10" width="180" height="36" rx="6"/><text x="270" y="33">Lock on Account A</text>
+<rect class="bx" x="230" y="120" width="180" height="36" rx="6"/><text x="270" y="143">Lock on Account B</text>
+<path class="ar" d="M150 70L230 30"/><text x="150" y="35">holds</text>
+<path class="ar" d="M150 92L230 132" stroke-dasharray="5 4"/><text x="145" y="140">wants</text>
+<path class="ar" d="M490 92L410 132"/><text x="450" y="150">holds</text>
+<path class="ar" d="M490 70L410 30" stroke-dasharray="5 4"/><text x="445" y="35">wants</text>
+</svg>
+<p><b>Fix: every thread locks accounts in the same order</b> (for example, lowest account id first). Then no cycle is possible.</p>
+<pre class="code">Account first  = from.id &lt; to.id ? from : to;
+Account second = (first == from) ? to : from;
+synchronized (first) { synchronized (second) { /* move money */ } }</pre>
+</section>
+<section id="n4" data-t="15 Deadlock rules" style="--a:#d6392f"><h2>15. Deadlock rules</h2>
+<h3>The four conditions (all must hold)</h3><table><tr><th>Condition</th><th>Meaning</th><th>How to break it</th></tr><tr><td>Mutual exclusion</td><td>Resource used by one thread at a time</td><td>Hard to remove</td></tr><tr><td>Hold and wait</td><td>Holds one lock while waiting for another</td><td>Take all locks at once, or tryLock</td></tr><tr><td>No preemption</td><td>Lock cannot be forcibly taken away</td><td>tryLock with timeout, then release</td></tr><tr><td>Circular wait</td><td>A waits for B, B waits for A</td><td><b>Fixed lock order</b> (easiest fix)</td></tr></table>
+<p><b>Break any one condition and deadlock is impossible.</b> Also keep critical sections short and avoid calling unknown code while holding a lock.</p>
+<h3>Starvation</h3>
+<p><b>Starvation: a thread is ready but never gets the CPU or lock because others keep winning.</b> Causes: low priority, unfair locks, long-held locks. Fixes: fair locks (<code>new ReentrantLock(true)</code>), short critical sections, avoid relying on priorities. (<b>Livelock</b> is related: threads keep reacting to each other but make no progress.)</p></section>
+<section id="n5" data-t="16 Thread safety & wait/notify" style="--a:#d68a00"><h2>16. Thread safety & wait/notify</h2>
+<h3>Thread safety and why synchronization is needed</h3>
+<p><b>Thread-safe code gives correct results when many threads use it at once, with no extra care from the caller.</b> Synchronization is needed because of two dangers: <b>lost updates</b> (atomicity) and <b>stale reads</b> (visibility).</p><table><tr><th></th><th>Synchronized</th><th>Unsynchronized</th></tr><tr><td>Correct under many threads</td><td>Yes</td><td>No</td></tr><tr><td>Speed</td><td>Slower (waiting)</td><td>Faster</td></tr><tr><td>Use when</td><td>Shared mutable data</td><td>Data used by one thread only</td></tr></table>
+<p><b>What decides if you need a lock?</b> You need protection only if the data is <b>shared + mutable + touched by 2 or more threads</b>. Remove any one (keep it local, make it immutable, give each thread its own copy) and no lock is needed.</p>
+<h3>Why is println "synchronized internally"?</h3>
+<p><code>PrintStream.println</code> uses an internal lock so two threads' lines are not mixed into one garbled line. <b>It protects only that call, not your logic around it.</b></p>
+<h3>StringBuilder vs StringBuffer (and Thread.start())</h3>
+<p>Both have the same API. <b>StringBuffer's methods are <code>synchronized</code>; StringBuilder's are not</b>, so StringBuilder is faster but unsafe across threads. <code>Thread.start()</code> is synchronized only so a thread cannot be started twice; <b>it does not protect your data</b>.</p>
+<h3>Inter-thread communication: wait / notify</h3>
+<p>Threads need to signal each other, like a producer adding deposits and a consumer processing them. <b><code>wait()</code> releases the lock and sleeps; <code>notifyAll()</code> wakes waiters.</b> Both must be called inside <code>synchronized</code>. Always wait inside a <code>while</code> loop (spurious wakeups).</p><pre class="code">package bank.concurrency;
+
+import java.util.LinkedList;
+import java.util.Queue;
+
+public class ProducerConsumerDemo {
+    static class Buffer {
+        private final Queue&lt;Integer&gt; q = new LinkedList&lt;&gt;();
+        synchronized void put(int v) throws InterruptedException {
+            while (q.size() == 2) wait();   // full: wait
+            q.add(v);
+            notifyAll();
+        }
+        synchronized int take() throws InterruptedException {
+            while (q.isEmpty()) wait();     // empty: wait
+            int v = q.remove();
+            notifyAll();
+            return v;
+        }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        Buffer buf = new Buffer();
+        Thread producer = new Thread(() -&gt; {
+            try { for (int i = 1; i &lt;= 5; i++) buf.put(i); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        });
+        Thread consumer = new Thread(() -&gt; {
+            try { for (int i = 1; i &lt;= 5; i++) System.out.println("Consumed " + buf.take()); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        });
+        producer.start(); consumer.start();
+        producer.join(); consumer.join();
+    }
+}</pre><pre class="out">Consumed 1
+Consumed 2
+Consumed 3
+Consumed 4
+Consumed 5</pre><div class="co it"><b class="l">Interview tip</b>In real code prefer <code>BlockingQueue</code>, which does this waiting for you.</div></section>
+<section id="n6" data-t="17 Executor framework" style="--a:#7b4fd6"><h2>17. Executor framework</h2>
+<p>Creating a new thread per task is costly. <b>A thread pool keeps a fixed set of worker threads and reuses them.</b> Tasks wait in a queue until a worker is free.</p>
+<svg viewBox="0 0 700 170" role="img" aria-label="Thread pool"><rect class="bx" x="10" y="20" width="110" height="130" rx="6"/><text x="22" y="40">Submitted</text><text x="22" y="70">T1 T2 T3</text><text x="22" y="90">T4 T5 T6</text><path class="ar" d="M120 85H200"/><rect class="bx" x="200" y="55" width="130" height="60" rx="6"/><text x="215" y="80">Task queue</text><text x="215" y="98">(waiting tasks)</text><path class="ar" d="M330 85H400"/>
+<rect class="bx" x="400" y="15" width="120" height="36" rx="6"/><text x="420" y="38">Worker 1</text><rect class="bx" x="400" y="67" width="120" height="36" rx="6"/><text x="420" y="90">Worker 2</text><rect class="bx" x="400" y="119" width="120" height="36" rx="6"/><text x="420" y="142">Worker 3</text><path class="ar" d="M520 33L570 85M520 85H570M520 137L570 85"/><rect class="bx" x="570" y="55" width="120" height="60" rx="6"/><text x="585" y="80">Results</text><text x="585" y="98">(Future)</text></svg>
+<p><b><code>Executor</code></b> is a one-method interface: <code>execute(Runnable)</code>. <b><code>ExecutorService</code></b> extends it with <code>submit()</code>, <code>invokeAll()</code>, <code>shutdown()</code>, <code>awaitTermination()</code>.</p>
+<h3>Pool types</h3><table><tr><th>Factory method</th><th>Behaviour</th><th>Use for</th></tr><tr><td>newFixedThreadPool(n)</td><td>n workers, unbounded queue</td><td>Steady, predictable load</td></tr><tr><td>newSingleThreadExecutor()</td><td>1 worker, tasks run in order</td><td>Sequential jobs (audit log)</td></tr><tr><td>newCachedThreadPool()</td><td>Grows as needed, idle threads die after 60s</td><td>Many short tasks (risky: unbounded threads)</td></tr><tr><td>newScheduledThreadPool(n)</td><td>Run later or repeatedly</td><td>Daily interest job, polling</td></tr></table>
+<h3>Runnable vs Callable, and Future</h3><table><tr><th></th><th>Runnable</th><th>Callable&lt;V&gt;</th></tr><tr><td>Method</td><td>void run()</td><td>V call()</td></tr><tr><td>Returns a result</td><td>No</td><td>Yes</td></tr><tr><td>Checked exception</td><td>Cannot throw</td><td>Can throw Exception</td></tr></table>
+<p><b>A <code>Future</code> is a receipt for a result that is not ready yet.</b> <code>get()</code> blocks until ready; also <code>isDone()</code>, <code>cancel()</code>.</p><pre class="code">package bank.concurrency;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.*;
+
+public class ExecutorDemo {
+    public static void main(String[] args) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(3);
+        List&lt;Future&lt;Integer&gt;&gt; futures = new ArrayList&lt;&gt;();
+        for (int i = 1; i &lt;= 3; i++) {
+            final int acct = i;
+            futures.add(pool.submit(() -&gt; acct * 1000)); // Callable
+        }
+        int total = 0;
+        for (Future&lt;Integer&gt; f : futures) total += f.get(); // blocks until done
+        System.out.println("Total balance = " + total);
+        pool.shutdown();                                    // no new tasks
+        pool.awaitTermination(5, TimeUnit.SECONDS);
+    }
+}</pre><pre class="out">Total balance = 6000</pre>
+<p><b>Always call <code>shutdown()</code>:</b> pool workers are user threads, so the JVM will not exit otherwise. <code>shutdownNow()</code> also interrupts running tasks.</p>
+<p><b>Does an executor make code thread-safe? No.</b> It only runs tasks on pooled threads. If tasks share a mutable balance, you still need synchronized, locks or atomics.</p></section>
+<section id="n7" data-t="18 Safe collections" style="--a:#0f9d8a"><h2>18. Safe collections</h2>
+<p>Which structures are safe to share?</p><table><tr><th>Category</th><th>Classes</th></tr><tr><td>Not thread-safe</td><td>ArrayList, HashMap, HashSet, StringBuilder</td></tr><tr><td>Legacy synchronized (works, slow, old)</td><td>Vector, Hashtable, StringBuffer</td></tr><tr><td>Built for concurrency (java.util.concurrent)</td><td>ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, AtomicInteger</td></tr><tr><td>Immutable (always safe, nothing can change)</td><td>String, Integer, LocalDate, List.of(...)</td></tr></table><pre class="code">Map&lt;String, Integer&gt; balances = new ConcurrentHashMap&lt;&gt;();
+balances.merge("ACC1", 100, Integer::sum);   // atomic add</pre><div class="co cm"><b class="l">Common mistake</b>Even a thread-safe collection does not make a <b>check-then-act</b> safe: <code>if (!map.containsKey(k)) map.put(k, v)</code> can race. Use <code>putIfAbsent</code> or <code>merge</code>.</div></section>
+<section id="s12" data-t="19 Examples" style="--a:#0f9d8a">
+<h2>19. Banking code examples</h2>
+
+<h3>Example A: race condition (wrong version)</h3>
+<p>Two threads each deposit 1 rupee 100,000 times into one account. We expect 200,000.</p>
+<pre class="code">package bank.concurrency;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class RaceDemo {
+    static class Account {
+        int balance = 0;
+        void deposit(int amt) { balance = balance + amt; } // not safe
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        Account acc = new Account();
+        List&lt;Thread&gt; threads = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; 2; i++) {
+            Thread t = new Thread(() -&gt; {
+                for (int j = 0; j &lt; 100000; j++) acc.deposit(1);
+            });
+            threads.add(t);
+            t.start();
+        }
+        for (Thread t : threads) t.join();
+        System.out.println("Expected: 200000");
+        System.out.println("Actual: " + acc.balance);
+    }
+}</pre>
+<pre class="out">Expected: 200000
+Actual: 143862   (different on every run, almost always below 200000)</pre>
+<p><b>Step by step:</b> (1) Two threads share one <code>Account</code> on the heap. (2) Each loop does read-add-write 100,000 times. (3) Their steps interleave, so some writes overwrite others. (4) <code>join()</code> waits for both threads, then we print a wrong total.</p>
+
+<h3>Example B: fixed with synchronized</h3>
+<p>Identical program, but <code>deposit</code> is <code>synchronized</code>, so only one thread updates at a time.</p>
+<pre class="code">package bank.concurrency;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class SyncDemo {
+    static class Account {
+        private int balance = 0;
+        synchronized void deposit(int amt) { balance = balance + amt; }
+        synchronized int getBalance() { return balance; }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        Account acc = new Account();
+        List&lt;Thread&gt; threads = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; 2; i++) {
+            Thread t = new Thread(() -&gt; {
+                for (int j = 0; j &lt; 100000; j++) acc.deposit(1);
+            });
+            threads.add(t);
+            t.start();
+        }
+        for (Thread t : threads) t.join();
+        System.out.println("Expected: 200000");
+        System.out.println("Actual: " + acc.getBalance());
+    }
+}</pre>
+<pre class="out">Expected: 200000
+Actual: 200000</pre>
+<p><b>Step by step:</b> (1) <code>synchronized</code> makes a thread take the account's lock before entering <code>deposit</code>. (2) The other thread is BLOCKED until the lock is released. (3) Read-add-write can no longer interleave. (4) The total is correct on every run. The getter is synchronized too so reads see the latest value.</p>
+
+<h3>Example C: safe transfer without deadlock</h3>
+<p>Two threads transfer in opposite directions. Locks are always taken in account-id order.</p>
+<pre class="code">package bank.concurrency;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class SafeTransferDemo {
+    static class Account {
+        final int id;
+        int balance;
+        Account(int id, int balance) { this.id = id; this.balance = balance; }
+    }
+
+    static void transfer(Account from, Account to, int amt) {
+        Account first  = from.id &lt; to.id ? from : to;
+        Account second = (first == from) ? to : from;
+        synchronized (first) {
+            synchronized (second) {
+                if (from.balance &gt;= amt) {
+                    from.balance -= amt;
+                    to.balance += amt;
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        Account a = new Account(1, 1000);
+        Account b = new Account(2, 1000);
+        List&lt;Thread&gt; threads = new ArrayList&lt;&gt;();
+        threads.add(new Thread(() -&gt; { for (int i = 0; i &lt; 5; i++) transfer(a, b, 100); }));
+        threads.add(new Thread(() -&gt; { for (int i = 0; i &lt; 5; i++) transfer(b, a, 50); }));
+        for (Thread t : threads) t.start();
+        for (Thread t : threads) t.join();
+        System.out.println("A = " + a.balance);
+        System.out.println("B = " + b.balance);
+        System.out.println("Total = " + (a.balance + b.balance));
+    }
+}</pre>
+<pre class="out">A = 750
+B = 1250
+Total = 2000</pre>
+<p><b>Step by step:</b> (1) Both threads call <code>transfer</code> with the accounts in opposite order. (2) Inside, we sort them by id, so both threads lock account 1 first, then account 2. (3) No thread can hold one lock while wanting the other in a cycle, so no deadlock. (4) A: 1000 − 500 + 250 = 750. B: 1000 + 500 − 250 = 1250. The total stays 2000, so no money is created or lost.</p>
+</section>
+<section id="s13" data-t="20 Pitfalls" style="--a:#d6392f">
+<h2>20. Common pitfalls: wrong vs right</h2>
+<div class="lab">1. run() instead of start()</div>
+<div class="sbs"><div><div class="w">Wrong</div><pre class="code">new Thread(task).run();</pre></div><div><div class="r">Right</div><pre class="code">new Thread(task).start();</pre></div></div>
+<div class="lab">2. Different lock objects</div>
+<div class="sbs"><div><div class="w">Wrong</div><pre class="code">void deposit(int a) {
+    synchronized (new Object()) { balance += a; } // new lock each call
+}</pre></div><div><div class="r">Right</div><pre class="code">private final Object lock = new Object();
+void deposit(int a) {
+    synchronized (lock) { balance += a; }
+}</pre></div></div>
+<div class="lab">3. volatile for a counter</div>
+<div class="sbs"><div><div class="w">Wrong</div><pre class="code">volatile int count;
+void inc() { count++; }</pre></div><div><div class="r">Right</div><pre class="code">AtomicInteger count = new AtomicInteger();
+void inc() { count.incrementAndGet(); }</pre></div></div>
+<div class="lab">4. Forgetting unlock in finally</div>
+<div class="sbs"><div><div class="w">Wrong</div><pre class="code">lock.lock();
+balance += a;   // exception here = lock never released
+lock.unlock();</pre></div><div><div class="r">Right</div><pre class="code">lock.lock();
+try { balance += a; }
+finally { lock.unlock(); }</pre></div></div>
+<div class="lab">5. Assuming output order</div>
+<div class="sbs"><div><div class="w">Wrong</div><pre class="code">t1.start(); t2.start();
+// "t1 always prints first" is NOT guaranteed</pre></div><div><div class="r">Right</div><pre class="code">t1.start(); t1.join(); // wait for t1
+t2.start(); t2.join(); // order is now forced</pre></div></div>
+</section>
+<section id="s14" data-t="21 Interview bank" style="--a:#7b4fd6"><h2>21. Interview questions</h2><h3>Your list (answered)</h3><details><summary>How can we create a thread?</summary><p>Extend Thread, implement Runnable (or a lambda), or submit Runnable/Callable to an ExecutorService.</p></details><details><summary>Runnable vs Thread?</summary><p>Runnable is the task, Thread is the worker. Runnable leaves your one superclass free and works with thread pools.</p></details><details><summary>start() vs run()?</summary><p>start() creates a new thread that calls run(). Calling run() directly runs on the current thread.</p></details><details><summary>Sleep vs wait?</summary><p>sleep pauses and keeps its locks. wait releases the lock, needs synchronized, and waits for notify or timeout.</p></details><details><summary>What does join() do?</summary><p>The caller waits until the target thread terminates (optionally with a timeout).</p></details><details><summary>What does yield() do?</summary><p>A hint that the thread can give up the CPU. The scheduler may ignore it.</p></details><details><summary>What does setPriority() do?</summary><p>Sets a 1 to 10 hint. Not guaranteed, so never rely on it for correctness.</p></details><details><summary>User vs daemon threads?</summary><p>JVM exits when only daemon threads remain. Daemons suit background work; set before start().</p></details><details><summary>Concurrency vs parallelism?</summary><p>Concurrency: tasks interleave. Parallelism: tasks run at the same instant on several cores.</p></details><details><summary>Can we start a thread twice?</summary><p>No. IllegalThreadStateException. Create a new Thread.</p></details><details><summary>Can we override start()?</summary><p>Legal, but you must call super.start() or no thread is created. Avoid.</p></details><details><summary>Why is synchronization needed?</summary><p>To prevent lost updates (atomicity) and stale reads (visibility) on shared mutable data.</p></details><details><summary>Synchronized vs unsynchronized?</summary><p>Synchronized is safe but slower from waiting. Unsynchronized is faster but only safe for non-shared data.</p></details><details><summary>What is thread safety?</summary><p>Code stays correct when many threads use it concurrently without extra coordination by the caller.</p></details><details><summary>What is inter-thread communication?</summary><p>Threads signalling each other, via wait/notify/notifyAll, Condition, or a BlockingQueue.</p></details><details><summary>Why multithreading?</summary><p>Responsiveness, using all cores, and overlapping I/O waits.</p></details><details><summary>StringBuilder vs StringBuffer when Thread.start() is synchronized?</summary><p>StringBuffer methods are synchronized, StringBuilder's are not. start() is synchronized only to block double starts; it does not protect your data.</p></details><details><summary>What is a race condition?</summary><p>The result depends on timing of threads accessing shared data, e.g. two deposits losing an update.</p></details><details><summary>How do you avoid race conditions?</summary><p>Synchronized or locks, atomics, immutability, thread confinement, concurrent collections.</p></details><details><summary>What is starvation?</summary><p>A thread is ready but never gets CPU or a lock because others keep winning. Use fair locks and short critical sections.</p></details><details><summary>What are locks?</summary><p>Mechanisms ensuring only one thread at a time enters a critical section.</p></details><details><summary>Intrinsic vs explicit locks?</summary><p>Intrinsic = synchronized (automatic, simple). Explicit = Lock classes (tryLock, timeout, fairness, interruptible).</p></details><details><summary>What is a ReentrantLock?</summary><p>An explicit lock the same thread can acquire repeatedly; it must unlock the same number of times.</p></details><details><summary>lock, tryLock, tryLock(time), unlock?</summary><p>lock waits forever. tryLock returns immediately true/false. tryLock(time) waits up to the limit. unlock releases (in finally).</p></details><details><summary>Why is println synchronized internally?</summary><p>So concurrent lines do not interleave. It does not make your surrounding logic safe.</p></details><details><summary>Why do join() and sleep() throw InterruptedException?</summary><p>So a blocked thread can be woken by interrupt() and react (stop or clean up).</p></details><details><summary>Explain the four deadlock conditions.</summary><p>Mutual exclusion, hold and wait, no preemption, circular wait. Breaking any one prevents deadlock.</p></details><details><summary>Which collections are thread-safe?</summary><p>Not safe: ArrayList, HashMap, HashSet, StringBuilder. Legacy: Vector, Hashtable, StringBuffer. Concurrent: ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue. Immutable: String, Integer, List.of.</p></details><details><summary>What is a thread pool?</summary><p>A fixed set of reusable worker threads pulling tasks from a queue, avoiding the cost of creating a thread per task.</p></details><details><summary>How to destroy a thread and why?</summary><p>Do not use stop(). Use interrupt or a volatile flag so the thread exits cleanly, releasing locks and resources.</p></details><details><summary>When to use synchronized and when Lock?</summary><p>synchronized by default. Lock when you need tryLock, timeout, interruptibility, fairness or read/write locks.</p></details><details><summary>What decides if you need a lock?</summary><p>Data that is shared, mutable, and accessed by multiple threads.</p></details><details><summary>Does an executor make code thread-safe?</summary><p>No. It only manages threads. Shared mutable state still needs protection.</p></details><h3>Extra questions to prepare</h3><details><summary>Callable vs Runnable?</summary><p>Callable returns a value and may throw checked exceptions; Runnable does neither.</p></details><details><summary>What is a Future?</summary><p>A handle to a pending result. get() blocks, cancel() tries to stop it.</p></details><details><summary>shutdown() vs shutdownNow()?</summary><p>shutdown lets queued tasks finish. shutdownNow interrupts running tasks and drains the queue.</p></details><details><summary>fixed vs cached thread pool?</summary><p>Fixed has a set size with a queue. Cached creates threads as needed, which can exhaust memory under load.</p></details><details><summary>How do you choose pool size?</summary><p>CPU-bound: about the number of cores. I/O-bound: larger, depending on wait time.</p></details><details><summary>What does volatile guarantee?</summary><p>Visibility and ordering, not atomicity.</p></details><details><summary>What is happens-before?</summary><p>A rule guaranteeing that one thread's writes are visible to another (e.g. unlock then lock, start, join).</p></details><details><summary>What is a CAS (compareAndSet)?</summary><p>An atomic "update only if still the expected value", the base of Atomic classes.</p></details><details><summary>What does a static synchronized method lock?</summary><p>The Class object, not an instance.</p></details><details><summary>Why not synchronize on a String literal or a changing object?</summary><p>Literals are shared JVM-wide, and a reassigned object means threads lock different objects.</p></details><details><summary>wait/notify vs Condition?</summary><p>Condition (with Lock) allows several wait-sets per lock; wait/notify has one per object.</p></details><details><summary>Why call wait() in a while loop?</summary><p>To recheck the condition after wake-up, because of spurious wakeups.</p></details><details><summary>What is ThreadLocal?</summary><p>A variable with a separate copy per thread (e.g. per-request user context).</p></details><details><summary>What are CountDownLatch and CompletableFuture?</summary><p>Latch: wait until N events finish. CompletableFuture: chain async tasks without blocking.</p></details><details><summary>ConcurrentHashMap vs Hashtable?</summary><p>ConcurrentHashMap locks finer-grained and scales far better; Hashtable locks the whole map.</p></details><details><summary>What are virtual threads (Java 21)?</summary><p>Very cheap JVM-managed threads, good for huge numbers of blocking I/O tasks.</p></details></section>
+<section id="s15" data-t="22 Checklist" style="--a:#0f9d8a">
+<h2>22. Checklist</h2>
+<div id="cl"></div>
+</section>
+<section id="s16" data-t="23 Recap" style="--a:#2f7de1">
+<h2>23. Concept recap (interview revision)</h2>
+<div class="cards">
+<div class="card" style="--c:#0f9d8a"><h3>Basics</h3><ul><li>Concurrency = tasks interleaved; parallelism = tasks simultaneous.</li><li>Thread = one path of execution.</li><li>Process = own memory; threads share their process's memory.</li></ul></div>
+<div class="card" style="--c:#7b4fd6"><h3>Creating threads</h3><ul><li>Runnable preferred over extending Thread.</li><li>start() makes a new thread; run() is a plain call.</li></ul></div>
+<div class="card" style="--c:#2f7de1"><h3>JVM</h3><ul><li>Each thread has its own stack.</li><li>Heap is shared by all threads.</li><li>Shared mutable state is dangerous: unsafe concurrent updates.</li></ul></div>
+<div class="card" style="--c:#d68a00"><h3>Thread states</h3><ul><li>NEW, RUNNABLE, BLOCKED (wants lock), WAITING (no limit), TIMED_WAITING (timeout), TERMINATED.</li></ul></div>
+<div class="card" style="--c:#d6392f"><h3>Problems</h3><ul><li>Race condition: result depends on timing.</li><li>Deadlock: circular wait for locks.</li><li>Visibility: stale values across threads.</li><li>Atomicity: multi-step ops can be interrupted.</li></ul></div>
+<div class="card" style="--c:#0f9d8a"><h3>Tools</h3><ul><li>synchronized: method or block.</li><li>volatile: visibility only.</li><li>AtomicInteger: lock-free counter.</li><li>ReentrantLock: manual lock/unlock.</li></ul></div>
+<div class="card" style="--c:#7b4fd6"><h3>Rules</h3><ul><li>Lock the same object everywhere.</li><li>Unlock in finally.</li><li>Lock in a fixed order to avoid deadlock.</li></ul></div>
+<div class="card" style="--c:#d6392f"><h3>Pitfalls</h3><ul><li>run() instead of start().</li><li>volatile on counters.</li><li>Different lock objects.</li></ul></div>
+<div class="card" style="--c:#2f7de1"><h3>Executors</h3><ul><li>Pool = reusable workers + task queue.</li><li>Callable returns a value; Future.get() blocks.</li><li>Always shutdown(). Executor is not auto thread-safe.</li></ul></div><div class="card" style="--c:#d6392f"><h3>Deadlock and starvation</h3><ul><li>4 conditions: mutual exclusion, hold and wait, no preemption, circular wait.</li><li>Starvation: never gets CPU or lock.</li></ul></div><div class="card" style="--c:#0f9d8a"><h3>Locks and thread methods</h3><ul><li>tryLock avoids waiting; ReadWriteLock = many readers, one writer.</li><li>sleep keeps lock, wait releases it. Stop threads with interrupt, never stop().</li></ul></div>
+<div class="card" style="--c:#d68a00"><h3>Banking rule of thumb</h3><ul><li>If two threads can touch the same balance, protect it, or money appears or vanishes.</li></ul></div>
+</div>
+</section>
+</main>
+<script>
+(function(){
+var KW=/^(package|import|public|private|static|final|class|new|void|int|long|boolean|return|if|else|for|while|try|finally|catch|throws|extends|implements|synchronized|volatile|this|true|false|interface|null)$/;
+function hl(s){
+  var e=s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e.replace(/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|\b([A-Za-z_]\w*)\b|\b(\d+)\b/g,function(m,c,st,w,n){
+    if(c)return '<span class="c">'+c+'</span>';
+    if(st)return '<span class="s">'+st+'</span>';
+    if(w){if(KW.test(w))return '<span class="k">'+w+'</span>';if(/^[A-Z]/.test(w))return '<span class="t">'+w+'</span>';return w;}
+    if(n)return '<span class="n">'+n+'</span>';
+    return m;});
+}
+document.querySelectorAll('pre.code').forEach(function(p){
+  var raw=p.textContent;
+  var wrap=document.createElement('div');wrap.className='codew';
+  p.parentNode.insertBefore(wrap,p);wrap.appendChild(p);
+  p.innerHTML=hl(raw);
+  var b=document.createElement('button');b.className='cp';b.textContent='Copy';
+  b.onclick=function(){
+    function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(raw).then(done,fb);}else fb();
+    function fb(){var t=document.createElement('textarea');t.value=raw;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
+  };
+  wrap.appendChild(b);
+});
+var nav=document.getElementById('nav');
+document.querySelectorAll('section').forEach(function(s){
+  var a=document.createElement('a');a.href='#'+s.id;a.textContent=s.dataset.t;a.style.setProperty('--a',s.style.getPropertyValue('--a'));nav.appendChild(a);
+});
+var items=['I can explain concurrency vs parallelism in one sentence','I can explain why shared mutable state is risky','I can explain what synchronized does','I can explain the difference between volatile and synchronized','I can explain what a deadlock is and how to avoid it','I can explain sleep vs wait, join, daemon threads and how to stop a thread','I can explain ExecutorService, Callable and Future','I can answer every question in the interview bank','I ran all three examples and the output matches','I committed this to GitHub'];
+var KEY='concurrency_day4_checklist',saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+var cl=document.getElementById('cl');
+items.forEach(function(t,i){
+  var l=document.createElement('label');l.className='ck';
+  var c=document.createElement('input');c.type='checkbox';c.checked=!!saved[i];
+  c.onchange=function(){saved[i]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}};
+  l.appendChild(c);l.appendChild(document.createTextNode(t));cl.appendChild(l);
+});
+})();
+</script>
+</body>
+</html>

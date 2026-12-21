@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java Set, HashSet, LinkedHashSet, TreeSet – Study Guide</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#5b6578;--bd:#dde1ea;--code:#14181f}
+@media(prefers-color-scheme:dark){:root{--bg:#10131a;--card:#181c26;--tx:#e6e9f0;--mu:#9aa4b8;--bd:#2a3040;--code:#0a0c11}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,Segoe UI,Roboto,sans-serif}
+nav{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;white-space:nowrap}
+nav a{font-size:13px;padding:4px 9px;border-radius:14px;text-decoration:none;color:var(--tx);border:1px solid var(--bd)}
+nav a:hover{background:var(--a,#4c6ef5);color:#fff}
+header{padding:28px 18px 8px;max-width:980px;margin:auto}h1{margin:0 0 6px;font-size:1.8rem}
+main{max-width:980px;margin:auto;padding:0 14px 60px}
+section{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--a);border-radius:10px;padding:16px 18px;margin:18px 0}
+section>h2{margin:0 0 10px;color:var(--a);font-size:1.3rem}h3{margin:16px 0 6px}
+p{margin:8px 0}table{border-collapse:collapse;width:100%;font-size:14px}
+.tw{overflow-x:auto}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--a);color:#fff}
+.co{border-radius:8px;padding:8px 12px;margin:10px 0;border-left:4px solid;font-size:15px}
+.co b{display:inline-block;margin-right:6px;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.analogy{background:#fff4d6;border-color:#e0a800;color:#4a3a00}.jvm{background:#e3f0ff;border-color:#2b7de9;color:#0b2a52}
+.tip{background:#e2f7e8;border-color:#27a047;color:#0d3b1b}.mistake{background:#ffe3e3;border-color:#e03131;color:#4a0d0d}
+.premise{background:#f0e6ff;border-color:#8e44ec;color:#2d0f55}.bank{background:#dcf5f2;border-color:#0ca59a;color:#073d39}
+@media(prefers-color-scheme:dark){.analogy{background:#3a3110;color:#f5e3a0}.jvm{background:#112a47;color:#b9d6fb}.tip{background:#12341d;color:#b7ecc6}.mistake{background:#41181a;color:#f7bcbc}.premise{background:#2a1a45;color:#dcc8fb}.bank{background:#0c3532;color:#a8ece6}}
+.cw{position:relative;margin:10px 0}.cw pre{margin:0;background:var(--code);color:#e6edf3;border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.5 Consolas,Menlo,monospace}
+.cw button{position:absolute;top:6px;right:6px;background:#2b3345;color:#fff;border:0;border-radius:5px;padding:3px 9px;font-size:12px;cursor:pointer}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.an{color:#d2a8ff}
+.out{background:#0d1f14;color:#7ee787;border-radius:8px;padding:10px 12px;font:13px/1.5 Consolas,monospace;white-space:pre-wrap;margin:8px 0;border:1px solid #1f6f3a}
+.out:before{content:"OUTPUT";display:block;color:#56d364;font-size:11px;letter-spacing:.08em;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.two>div h4{margin:0 0 4px}.bad h4{color:#e03131}.good h4{color:#27a047}
+svg{max-width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;margin:8px 0}svg text{fill:var(--tx);font:12px sans-serif}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.cards div{border-radius:8px;padding:10px 12px;border-left:5px solid var(--a);background:var(--bg);font-size:14px}.cards b{color:var(--a)}
+details{border:1px solid var(--bd);border-radius:8px;margin:6px 0;padding:6px 12px}summary{cursor:pointer;font-weight:600}
+.gl{font-size:12px;color:var(--mu);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+#q{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px}
+.ck label{display:block;padding:6px 0;cursor:pointer}.ck input{margin-right:8px;transform:scale(1.2)}
+code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.92em}
+</style></head><body>
+<nav id="nav"></nav>
+<header><h1>Java Sets: Set, HashSet, LinkedHashSet, TreeSet</h1><p>A study guide with interview preparation, using banking examples. Each idea is explained in plain English first, then in Java.</p></header>
+<main>
+
+<section id="s1" data-t="1 What is a Set" style="--a:#4c6ef5"><h2>1. What is a Set (plain English)</h2>
+<p>A <b>Set is a collection that holds no duplicates</b>. It is like a bag where putting in the same thing twice leaves only one copy.</p>
+<div class="co analogy"><b>Analogy</b>A wedding guest list: each person can appear only once, no matter how many times someone writes their name.</div>
+<svg viewBox="0 0 520 150" width="520"><ellipse cx="170" cy="85" rx="130" ry="55" fill="none" stroke="#4c6ef5" stroke-width="3"/><text x="115" y="30">Set (a bag, no duplicates)</text>
+<g fill="#4c6ef5"><circle cx="100" cy="85" r="16"/><circle cx="170" cy="75" r="16"/><circle cx="240" cy="90" r="16"/></g><g fill="#fff" font-size="11"><text x="88" y="89" style="fill:#fff">C101</text><text x="158" y="79" style="fill:#fff">C102</text><text x="228" y="94" style="fill:#fff">C103</text></g>
+<text x="330" y="70">Add "C101" again?</text><text x="330" y="90" style="fill:#e03131">Rejected. add() returns false.</text><path d="M325 80 L300 85" stroke="#e03131" stroke-width="2"/></svg>
+<p><b>Set extends Collection</b> and has <b>no index-based access</b>: there is no <code>get(i)</code>, because a set has no "position 3".</p>
+<div class="tw"><table><tr><th>Method</th><th>What it does</th><th>Returns</th></tr>
+<tr><td>add(e)</td><td>Adds e if not present</td><td>boolean: true if added, false if already there</td></tr>
+<tr><td>remove(o)</td><td>Removes o if present</td><td>boolean: true if it was there</td></tr>
+<tr><td>contains(o)</td><td>Checks membership</td><td>boolean</td></tr><tr><td>size()</td><td>Number of elements</td><td>int</td></tr>
+<tr><td>isEmpty()</td><td>Checks for zero elements</td><td>boolean</td></tr><tr><td>iterator()</td><td>Walks the elements one by one</td><td>Iterator&lt;E&gt;</td></tr></table></div>
+<div class="co premise"><b>Premise check</b>"What is a Set?" It is an <b>interface</b>, not a class. HashSet, LinkedHashSet and TreeSet are its implementations, so you write <code>Set&lt;String&gt; s = new HashSet&lt;&gt;();</code></div>
+<div class="co bank"><b>Banking link</b>Customer IDs and account numbers are unique business keys. A Set enforces that for you.</div></section>
+
+<section id="s2" data-t="2 Duplicates and add()" style="--a:#e8590c"><h2>2. Duplicate detection and add()</h2>
+<p><b>add() tells you whether it worked.</b> It returns true if the element was new and false if it was already present (the set stays unchanged, no error).</p>
+<script type="text/plain" class="src">Set<String> ids = new HashSet<>();
+System.out.println(ids.add("C101")); // true  (new)
+System.out.println(ids.add("C101")); // false (duplicate, ignored)
+System.out.println(ids.size());      // 1</script>
+<p>Who decides "duplicate"? <b>HashSet and LinkedHashSet use hashCode then equals. TreeSet uses compareTo or a Comparator</b> (result 0 means "same").</p>
+<div class="co premise"><b>Premise check</b>"Can a Set contain duplicates?" No. Adding a duplicate does not throw. It is silently ignored and add() returns false.</div>
+<div class="co bank"><b>Banking link</b>The return value of add() is a free duplicate-transaction detector.</div></section>
+
+<section id="s3" data-t="3 hashCode" style="--a:#7048e8"><h2>3. What is hashCode and how is it generated</h2>
+<p><b>hashCode is an int that summarises an object's contents</b>, like a short fingerprint. It lets Java jump to the right "drawer" (bucket) instead of searching everything.</p>
+<p>For a String, Java combines the characters: <code>h = 31*h + char</code> for each character. For your own class, use <code>Objects.hash(fields...)</code>.</p>
+<script type="text/plain" class="src">System.out.println("C101".hashCode());           // same text -> same number, every run
+Account a = new Account("ACC1", "Asha");
+System.out.println(a.hashCode());                 // from Objects.hash below
+
+class Account {
+    String no, name;
+    Account(String no, String name) { this.no = no; this.name = name; }
+    @Override public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Account)) return false;
+        return no.equals(((Account) o).no);
+    }
+    @Override public int hashCode() { return Objects.hash(no); }
+}</script>
+<p><b>Bucket index (simplified idea):</b> <code>index = hash % numberOfBuckets</code>. The real HashMap first spreads the bits (<code>h ^ (h >>> 16)</code>) and uses <code>(n-1) &amp; hash</code>, but "hash modulo buckets" is the right mental model.</p>
+<div class="co tip"><b>Interview tip</b>Contract: <b>equal objects must have equal hashCodes</b>. The reverse is not required (two different objects may share a hash: a collision).</div>
+<div class="co mistake"><b>Common mistake</b>A class without equals and hashCode is compared by <b>identity</b> (same object in memory). Two Accounts with the same number are then treated as different, and duplicates are not detected.</div></section>
+
+<section id="s4" data-t="4 Null" style="--a:#d6336c"><h2>4. Null in a Set</h2>
+<p>HashSet and LinkedHashSet allow <b>one null</b> (null is simply stored in bucket 0). TreeSet with natural ordering <b>throws NullPointerException</b>.</p>
+<script type="text/plain" class="src">Set<String> h = new HashSet<>();
+h.add(null); h.add(null);
+System.out.println(h.size());          // 1
+
+Set<String> t = new TreeSet<>();
+t.add(null);                           // NullPointerException
+
+Set<String> t2 = new TreeSet<>(Comparator.nullsFirst(Comparator.naturalOrder()));
+t2.add(null); t2.add("B"); t2.add("A");
+System.out.println(t2);                // [null, A, B]</script>
+<p><b>Why?</b> A TreeSet must compare every new element with existing ones, and <code>null.compareTo(x)</code> is impossible. A Comparator such as <code>nullsFirst</code> tells the tree where null belongs.</p>
+<div class="co bank"><b>Banking link</b>A null customer ID is a data bug. TreeSet failing fast is sometimes useful.</div></section>
+
+<section id="s5" data-t="5 Order" style="--a:#1098ad"><h2>5. Is a Set sorted? Does it keep insertion order?</h2>
+<p>At the interface level, <b>Set makes no promise about order</b>. Each implementation decides: HashSet none, LinkedHashSet insertion order, TreeSet sorted order.</p>
+<script type="text/plain" class="src">String[] city = {"Mumbai", "Delhi", "Chennai", "Pune", "Kolkata"};
+Set<String> a = new HashSet<>(), b = new LinkedHashSet<>(), c = new TreeSet<>();
+for (String s : city) { a.add(s); b.add(s); c.add(s); }
+System.out.println("HashSet       " + a);
+System.out.println("LinkedHashSet " + b);
+System.out.println("TreeSet       " + c);</script>
+<div class="out">HashSet       [Delhi, Chennai, Pune, Kolkata, Mumbai]
+LinkedHashSet [Mumbai, Delhi, Chennai, Pune, Kolkata]
+TreeSet       [Chennai, Delhi, Kolkata, Mumbai, Pune]</div>
+<div class="co mistake"><b>Common mistake</b>HashSet output above only <i>looks</i> random. Its order comes from hash codes, can change after a resize, and must never be relied on.</div></section>
+
+<section id="s6" data-t="6 HashSet internals" style="--a:#2f9e44"><h2>6. HashSet: how it works internally</h2>
+<p><b>HashSet is a thin wrapper over a HashMap.</b> Each element you add becomes a <b>key</b> in the map, and the value is one shared dummy object called <code>PRESENT</code>. Since map keys are unique, the set has no duplicates.</p>
+<svg viewBox="0 0 560 230" width="560"><text x="10" y="18">add("C101"): hashCode() -> bucket index</text>
+<g stroke="#2f9e44" fill="none" stroke-width="2"><rect x="20" y="30" width="80" height="22"/><rect x="20" y="52" width="80" height="22"/><rect x="20" y="74" width="80" height="22"/><rect x="20" y="96" width="80" height="22"/><rect x="20" y="118" width="80" height="22"/><rect x="20" y="140" width="80" height="22"/></g>
+<text x="28" y="46">[0]</text><text x="28" y="68">[1]</text><text x="28" y="90">[2]</text><text x="28" y="112">[3]</text><text x="28" y="134">[4]</text><text x="28" y="156">[5] ...</text>
+<rect x="150" y="96" width="110" height="22" fill="#2f9e44"/><text x="160" y="112" style="fill:#fff">Node C101</text><rect x="300" y="96" width="110" height="22" fill="#2f9e44"/><text x="310" y="112" style="fill:#fff">Node C205</text>
+<path d="M100 107 L150 107 M260 107 L300 107" stroke="#2f9e44" stroke-width="2"/><text x="270" y="92" font-size="10">collision: same bucket</text>
+<text x="150" y="190">1) hashCode picks bucket [3]  2) equals() checks each node in it  3) same? duplicate : add node</text>
+<text x="150" y="210">key = element, value = PRESENT (one shared dummy Object)</text></svg>
+<p>Why <b>O(1) on average</b>: the hash jumps straight to one bucket, and with few collisions only 1 or 2 nodes are compared. Worst case is slower with many collisions.</p>
+<p><b>Capacity and load factor:</b> default initial capacity is <b>16</b> buckets, load factor is <b>0.75</b>. When size passes 16 x 0.75 = 12, the table <b>doubles to 32</b> and every element is re-placed (rehash). This is why order can change after a resize.</p>
+<div class="co jvm"><b>JVM view</b>On the heap: the HashSet object holds a reference to a HashMap object, which holds a <code>Node[] table</code> array. Each Node object holds hash, key, value (PRESENT) and a next pointer.</div></section>
+
+<section id="s7" data-t="7 LinkedHashSet internals" style="--a:#f08c00"><h2>7. LinkedHashSet: how it works internally</h2>
+<p><b>LinkedHashSet extends HashSet and is backed by a LinkedHashMap.</b> It is the same hash table, plus a <b>doubly linked list</b> (each entry knows its before and after) that remembers insertion order.</p>
+<svg viewBox="0 0 560 190" width="560"><text x="10" y="18">Hash table (fast lookup)</text><text x="300" y="18">Same entries, linked in insertion order</text>
+<g stroke="#f08c00" fill="none" stroke-width="2"><rect x="20" y="30" width="80" height="22"/><rect x="20" y="52" width="80" height="22"/><rect x="20" y="74" width="80" height="22"/><rect x="20" y="96" width="80" height="22"/></g>
+<g fill="#f08c00"><rect x="320" y="60" width="60" height="26"/><rect x="400" y="60" width="60" height="26"/><rect x="480" y="60" width="60" height="26"/></g>
+<g style="fill:#fff"><text x="330" y="77" style="fill:#fff">T1</text><text x="410" y="77" style="fill:#fff">T2</text><text x="490" y="77" style="fill:#fff">T3</text></g>
+<path d="M100 63 L320 70 M100 85 L480 78 M100 107 L400 80" stroke="#f08c00" stroke-dasharray="4" fill="none"/>
+<path d="M380 68 L400 68 M460 68 L480 68" stroke="#e03131" stroke-width="2"/><path d="M400 80 L380 80 M480 80 L460 80" stroke="#1971c2" stroke-width="2"/>
+<text x="330" y="115" style="fill:#e03131">red = after (next)</text><text x="330" y="132" style="fill:#1971c2">blue = before (previous)</text><text x="330" y="160">head -> T1 <-> T2 <-> T3 <- tail</text></svg>
+<p>Iteration walks the linked list, so you get insertion order. The cost is <b>a little extra memory</b> (two extra pointers per entry). Lookup stays O(1) average.</p>
+<div class="co premise"><b>Premise check</b>LinkedHashSet is <b>not "a list inside a set"</b>. It is a hash table with an extra ordering list through its entries. Re-adding an existing element does not change its position.</div></section>
+
+<section id="s8" data-t="8 TreeSet internals" style="--a:#c2255c"><h2>8. TreeSet: how it works internally</h2>
+<p><b>TreeSet is backed by a TreeMap, which is a red-black tree</b>: a binary search tree that rebalances itself. Each element is a node. <b>Smaller goes left, larger goes right</b>, so reading left to right gives sorted order.</p>
+<svg viewBox="0 0 520 210" width="520"><g stroke="#888" stroke-width="2"><path d="M260 40 L160 100 M260 40 L360 100 M160 100 L100 165 M160 100 L220 165 M360 100 L420 165"/></g>
+<g><circle cx="260" cy="40" r="24" fill="#222"/><circle cx="160" cy="100" r="24" fill="#d6336c"/><circle cx="360" cy="100" r="24" fill="#222"/><circle cx="100" cy="165" r="22" fill="#222"/><circle cx="220" cy="165" r="22" fill="#222"/><circle cx="420" cy="165" r="22" fill="#d6336c"/></g>
+<g style="fill:#fff;text-anchor:middle"><text x="260" y="44" style="fill:#fff;text-anchor:middle">HDFC</text><text x="160" y="104" style="fill:#fff;text-anchor:middle">AXIS</text><text x="360" y="104" style="fill:#fff;text-anchor:middle">ICIC</text><text x="100" y="169" style="fill:#fff;text-anchor:middle">ABCD</text><text x="220" y="169" style="fill:#fff;text-anchor:middle">BARB</text><text x="420" y="169" style="fill:#fff;text-anchor:middle">SBIN</text></g>
+<text x="10" y="20">Black / red nodes keep the tree balanced</text><text x="10" y="200">In-order (left, node, right): ABCD, AXIS, BARB, HDFC, ICIC, SBIN = sorted</text></svg>
+<p><b>Why O(log n):</b> red-black rules keep the tree balanced, so its depth is about log2(n). One million elements need roughly 20 comparisons.</p>
+<script type="text/plain" class="src">TreeSet<Integer> t = new TreeSet<>(List.of(10, 20, 30, 40, 50));
+System.out.println(t.first());          // 10
+System.out.println(t.last());           // 50
+System.out.println(t.ceiling(25));      // 30  (smallest >= 25)
+System.out.println(t.floor(25));        // 20  (largest  <= 25)
+System.out.println(t.headSet(30));      // [10, 20]          (< 30)
+System.out.println(t.tailSet(30));      // [30, 40, 50]      (>= 30)
+System.out.println(t.subSet(20, 40));   // [20, 30]          (>= 20 and < 40)
+System.out.println(t.descendingSet());  // [50, 40, 30, 20, 10]</script>
+<div class="co premise"><b>Premise check</b>"Does TreeSet contain hashCode and equals?" <b>No.</b> It uses compareTo or a Comparator for both ordering and duplicate detection. Proof where they disagree:</div>
+<script type="text/plain" class="src">class Acct implements Comparable<Acct> {
+    String no; int branch;
+    Acct(String no, int branch) { this.no = no; this.branch = branch; }
+    public int compareTo(Acct o) { return Integer.compare(branch, o.branch); } // compares branch only
+    // equals() NOT overridden: two Accts are never equal() unless same object
+}
+Set<Acct> s = new TreeSet<>();
+Acct x = new Acct("ACC1", 7), y = new Acct("ACC2", 7);
+System.out.println(x.equals(y));  // false
+s.add(x);
+System.out.println(s.add(y));     // false: compareTo returned 0
+System.out.println(s.size());     // 1</script></section>
+
+<section id="s9" data-t="9 Comparison" style="--a:#5f3dc4"><h2>9. Comparison of the three implementations</h2>
+<svg viewBox="0 0 560 120" width="560"><g font-weight="bold"><rect x="10" y="10" width="170" height="95" rx="8" fill="#2f9e44"/><rect x="195" y="10" width="170" height="95" rx="8" fill="#f08c00"/><rect x="380" y="10" width="170" height="95" rx="8" fill="#c2255c"/></g>
+<g style="fill:#fff"><text x="20" y="32" style="fill:#fff">HashSet</text><text x="20" y="54" style="fill:#fff">hash table</text><text x="20" y="74" style="fill:#fff">no order, O(1)</text><text x="205" y="32" style="fill:#fff">LinkedHashSet</text><text x="205" y="54" style="fill:#fff">hash table + linked list</text><text x="205" y="74" style="fill:#fff">insertion order, O(1)</text><text x="390" y="32" style="fill:#fff">TreeSet</text><text x="390" y="54" style="fill:#fff">red-black tree</text><text x="390" y="74" style="fill:#fff">sorted order, O(log n)</text></g></svg>
+<div class="tw"><table><tr><th>Feature</th><th>HashSet</th><th>LinkedHashSet</th><th>TreeSet</th></tr>
+<tr><td>Backing structure</td><td>HashMap (hash table)</td><td>LinkedHashMap (hash table + doubly linked list)</td><td>TreeMap (red-black tree)</td></tr>
+<tr><td>Order</td><td>No order</td><td>Insertion order</td><td>Sorted order</td></tr>
+<tr><td>add / contains / remove</td><td>O(1) average</td><td>O(1) average</td><td>O(log n)</td></tr>
+<tr><td>Null allowed</td><td>One null</td><td>One null</td><td>No (natural ordering); possible with a null-safe Comparator</td></tr>
+<tr><td>Duplicate check</td><td>hashCode + equals</td><td>hashCode + equals</td><td>compareTo / Comparator</td></tr>
+<tr><td>Memory use</td><td>Lowest of the three</td><td>More (extra list pointers)</td><td>More (node with left, right, parent, colour)</td></tr>
+<tr><td>Best use case</td><td>Fast uniqueness checks, order irrelevant</td><td>Unique items in arrival order</td><td>Sorted unique items, range queries</td></tr></table></div></section>
+
+<section id="s10" data-t="10 Immutable and operations" style="--a:#0b7285"><h2>10. Immutable sets and other useful methods</h2>
+<p>An <b>immutable</b> set cannot be changed after creation. Any add or remove throws <code>UnsupportedOperationException</code>.</p>
+<ul><li><b>Set.of(...)</b>: immutable, no nulls (NullPointerException), duplicate in the arguments throws IllegalArgumentException. Iteration order is unspecified.</li>
+<li><b>Set.copyOf(coll)</b>: immutable copy of another collection (duplicates removed).</li>
+<li><b>Collections.unmodifiableSet(s)</b>: a read-only <i>view</i>. If the original changes, the view changes.</li>
+<li><b>EnumSet</b>: very fast set for enum values, stored internally as bits.</li></ul>
+<p><b>Set operations</b> (these methods <b>change the set they are called on</b>, so copy first):</p>
+<script type="text/plain" class="src">Set<String> savings = new HashSet<>(Set.of("C1", "C2", "C3"));
+Set<String> loans   = new HashSet<>(Set.of("C2", "C3", "C4"));
+
+Set<String> union = new HashSet<>(savings);  union.addAll(loans);     // C1 C2 C3 C4
+Set<String> both  = new HashSet<>(savings);  both.retainAll(loans);   // C2 C3
+Set<String> only  = new HashSet<>(savings);  only.removeAll(loans);   // C1</script>
+<div class="co bank"><b>Banking link</b>Intersection: customers with both a savings account and a loan. Difference: savings customers who could be offered a loan.</div></section>
+
+<section id="s11" data-t="11 Iterate and remove" style="--a:#e03131"><h2>11. Iterating and removing safely</h2>
+<p>A for-each loop quietly uses an <b>iterator</b>. If you change the set through the set itself while looping, the iterator notices and throws <b>ConcurrentModificationException</b>.</p>
+<script type="text/plain" class="src">Set<String> s = new HashSet<>(Set.of("A1", "B2", "A3"));
+for (String x : s) { if (x.startsWith("A")) s.remove(x); }   // ConcurrentModificationException
+
+Iterator<String> it = s.iterator();                           // safe way 1
+while (it.hasNext()) { if (it.next().startsWith("A")) it.remove(); }
+
+s.removeIf(x -> x.startsWith("A"));                           // safe way 2 (shortest)</script></section>
+
+<section id="s12" data-t="12 JVM view" style="--a:#1971c2"><h2>12. JVM view</h2>
+<p>Everything created with <code>new</code> lives on the <b>heap</b>. The variable <code>s</code> on the stack only holds a reference.</p>
+<div class="co jvm"><b>JVM view</b><b>HashSet:</b> stack variable -> HashSet object -> HashMap object -> <code>Node[] table</code> -> Node objects (hash, key, PRESENT, next). Keys such as Strings are separate heap objects.</div>
+<div class="co jvm"><b>JVM view</b><b>TreeSet:</b> stack variable -> TreeSet object -> TreeMap object -> root Entry. Each Entry object holds key, value (PRESENT), <b>left</b>, <b>right</b>, <b>parent</b> references and a colour flag. Walking down left or right is just following references.</div></section>
+
+<section id="s13" data-t="13 Banking examples" style="--a:#0ca678"><h2>13. Banking code examples</h2>
+<h3>Example A: unique customer IDs from login events (HashSet)</h3>
+<p>Many customers log in more than once. We want each ID once, and add() returning false tells us a repeat.</p>
+<script type="text/plain" class="src">package com.bank.sets;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class UniqueCustomers {
+    public static void main(String[] args) {
+        List<String> logins = List.of("C101", "C102", "C101", "C103", "C102", "C104");
+        Set<String> unique = new HashSet<>();
+        for (String id : logins) {
+            boolean added = unique.add(id);
+            System.out.println(id + " -> " + (added ? "new" : "duplicate"));
+        }
+        System.out.println("Unique customers: " + unique.size());
+    }
+}</script>
+<div class="out">C101 -> new
+C102 -> new
+C101 -> duplicate
+C103 -> new
+C102 -> duplicate
+C104 -> new
+Unique customers: 4</div>
+<p><b>Steps:</b> (1) six login events, four distinct IDs. (2) Each add() computes the hash, finds the bucket, checks equals. (3) Repeats return false and are not stored. (4) size() is 4.</p>
+<h3>Example B: transaction IDs in received order, duplicates removed (LinkedHashSet)</h3>
+<p>A statement must show each transaction once, in the order received. LinkedHashSet gives uniqueness and order together.</p>
+<script type="text/plain" class="src">package com.bank.sets;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+public class TxnStatement {
+    public static void main(String[] args) {
+        List<String> received = List.of("T9001", "T9002", "T9001", "T9003", "T9002", "T9004");
+        Set<String> statement = new LinkedHashSet<>(received);
+        System.out.println("Statement: " + statement);
+        System.out.println("Duplicates dropped: " + (received.size() - statement.size()));
+    }
+}</script>
+<div class="out">Statement: [T9001, T9002, T9003, T9004]
+Duplicates dropped: 2</div>
+<p><b>Steps:</b> (1) The constructor adds each element in list order. (2) The second T9001 and T9002 are rejected. (3) The linked list keeps first-arrival order. (4) 6 - 4 = 2 duplicates.</p>
+<h3>Example C: sorted branch IFSC codes (TreeSet)</h3>
+<p>Branch lists are shown alphabetically. TreeSet sorts as it stores, and we also try the range methods and null.</p>
+<script type="text/plain" class="src">package com.bank.sets;
+
+import java.util.Set;
+import java.util.TreeSet;
+
+public class BranchList {
+    public static void main(String[] args) {
+        TreeSet<String> ifsc = new TreeSet<>();
+        ifsc.add("SBIN0001234");
+        ifsc.add("HDFC0000456");
+        ifsc.add("ICIC0000789");
+        ifsc.add("AXIS0000123");
+        ifsc.add("HDFC0000100");
+        ifsc.add("AXIS0000123");              // duplicate, ignored
+
+        System.out.println("All:   " + ifsc);
+        System.out.println("First: " + ifsc.first());
+        System.out.println("Last:  " + ifsc.last());
+        Set<String> before = ifsc.headSet("HDFC0000456");
+        System.out.println("Before HDFC0000456: " + before);
+
+        try {
+            ifsc.add(null);
+        } catch (NullPointerException e) {
+            System.out.println("Null rejected: NullPointerException");
+        }
+    }
+}</script>
+<div class="out">All:   [AXIS0000123, HDFC0000100, HDFC0000456, ICIC0000789, SBIN0001234]
+First: AXIS0000123
+Last:  SBIN0001234
+Before HDFC0000456: [AXIS0000123, HDFC0000100]
+Null rejected: NullPointerException</div>
+<p><b>Steps:</b> (1) Strings compare alphabetically via compareTo. (2) The repeated AXIS code compares as 0 and is ignored. (3) first() and last() are the ends of the tree. (4) headSet is exclusive of its argument. (5) null cannot be compared, so the tree throws.</p></section>
+
+<section id="s14" data-t="14 Pitfalls" style="--a:#d9480f"><h2>14. Common pitfalls, side by side</h2><div id="pit"></div></section>
+
+<section id="s15" data-t="15 Q&A" style="--a:#3b5bdb"><h2>15. Q&amp;A (interview preparation)</h2>
+<input id="q" type="search" placeholder="Search questions, e.g. null, TreeSet, hashCode..."><div id="qa"></div><p id="none" hidden>No matching questions.</p></section>
+
+<section id="s17" data-t="17 Recap" style="--a:#099268"><h2>17. Concept recap</h2><div class="cards" id="recap"></div></section>
+
+<section id="s16" data-t="16 Checklist" style="--a:#6741d9"><h2>16. Checklist</h2><div class="ck" id="ck"></div></section>
+</main>
+<script>
+const KW="package|import|public|private|class|static|void|new|return|if|else|for|while|try|catch|implements|extends|interface|boolean|int|long|String|final|null|true|false|this|instanceof|throws|char";
+const RX=new RegExp("(\\/\\/.*|\\/\\*[\\s\\S]*?\\*\\/)|(\"(?:\\\\.|[^\"\\\\])*\")|(@\\w+)|\\b("+KW+")\\b|\\b(\\d+L?)\\b","g");
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(src){let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(src))){o+=esc(src.slice(i,m.index));const c=m[1]?"c":m[2]?"s":m[3]?"an":m[4]?"k":"n";o+='<span class="'+c+'">'+esc(m[0])+"</span>";i=RX.lastIndex}return o+esc(src.slice(i))}
+function block(src){const d=document.createElement("div");d.className="cw";const p=document.createElement("pre");p.innerHTML=hl(src.trim());const b=document.createElement("button");b.textContent="Copy";
+b.onclick=()=>{const done=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(src.trim()).then(done,fb);else fb();
+function fb(){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");done()}catch(e){}}};
+d.append(p,b);return d}
+document.querySelectorAll("script.src").forEach(s=>s.replaceWith(block(s.textContent)));
+const nav=document.getElementById("nav");
+document.querySelectorAll("section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.dataset.t;a.style.setProperty("--a",getComputedStyle(s).getPropertyValue("--a"));nav.append(a)});
+
+const PIT=[
+["No equals/hashCode on a class in a HashSet","Set<Acct> s = new HashSet<>();\ns.add(new Acct(\"A1\"));\ns.add(new Acct(\"A1\"));\nSystem.out.println(s.size()); // 2 (identity)","// Acct overrides equals and hashCode on account no.\ns.add(new Acct(\"A1\"));\ns.add(new Acct(\"A1\"));\nSystem.out.println(s.size()); // 1"],
+["Expecting HashSet to keep insertion order","Set<String> s = new HashSet<>();\n// expects Mumbai, Delhi, Chennai...\nSystem.out.println(s);","Set<String> s = new LinkedHashSet<>();\n// prints in insertion order"],
+["Adding null to a TreeSet","Set<String> t = new TreeSet<>();\nt.add(null); // NullPointerException","Set<String> t = new TreeSet<>(\n  Comparator.nullsFirst(Comparator.naturalOrder()));\nt.add(null); // ok (or just don't add null)"],
+["TreeSet of objects with no Comparable and no Comparator","Set<Acct> t = new TreeSet<>();\nt.add(new Acct(\"A1\")); // ClassCastException","Set<Acct> t = new TreeSet<>(\n  Comparator.comparing(a -> a.no));\nt.add(new Acct(\"A1\")); // ok"],
+["Modifying a set inside a for-each loop","for (String x : s) {\n  if (x.startsWith(\"A\")) s.remove(x); // CME\n}","s.removeIf(x -> x.startsWith(\"A\"));"],
+["Mutable object whose hash changes after adding to a HashSet","Acct a = new Acct(\"A1\");\ns.add(a);\na.no = \"A2\";            // hash changed\nSystem.out.println(s.contains(a)); // false!","// Use immutable keys (final fields) or\n// remove, change, then re-add:\ns.remove(a); a.no = \"A2\"; s.add(a);"],
+["TreeSet comparator inconsistent with equals","// compares branch only\nnew TreeSet<>(Comparator.comparingInt(a -> a.branch));\n// two different accounts in branch 7: only one kept","// compare branch, then account no\nComparator.comparingInt((Acct a) -> a.branch)\n          .thenComparing(a -> a.no);"]];
+const pit=document.getElementById("pit");
+PIT.forEach(([t,w,r])=>{const h=document.createElement("h3");h.textContent=t;const g=document.createElement("div");g.className="two";
+const a=document.createElement("div");a.className="bad";a.innerHTML="<h4>Wrong</h4>";a.append(block(w));
+const b=document.createElement("div");b.className="good";b.innerHTML="<h4>Right</h4>";b.append(block(r));g.append(a,b);pit.append(h,g)});
+
+const QA=[
+["Set basics"],
+["What is a Set?","An interface in java.util that extends Collection and holds <b>no duplicates</b>. It has no index-based get(i).","Set<String> ids = new HashSet<>();","Customer IDs must be unique, so a Set models them directly."],
+["What is hashCode, and how is it generated?","An int summarising an object's content, used to pick a bucket. Strings use h = 31*h + char; custom classes use Objects.hash(fields). Equal objects must have equal hash codes.","Objects.hash(accountNo)","Two records for the same account number must land in the same bucket."],
+["Can a Set contain duplicate values?","No. A duplicate add is ignored and add() returns false. No exception.","set.add(\"C1\"); set.add(\"C1\"); // size 1","Repeated customer IDs collapse to one."],
+["Can a Set have a null value?","Depends on the implementation. HashSet and LinkedHashSet: one null. TreeSet (natural ordering): NullPointerException. Set.of: NullPointerException.","","A null customer ID is usually a data bug."],
+["Is a Set sorted?","Not by the interface. Only TreeSet (SortedSet/NavigableSet) is sorted.","","Use TreeSet for an alphabetical branch list."],
+["Does a Set maintain insertion order?","Not by the interface. LinkedHashSet does; HashSet does not; TreeSet sorts instead.","","Use LinkedHashSet to keep transactions in arrival order."],
+["What is the difference between HashSet, LinkedHashSet, and TreeSet?","HashSet: hash table, no order, O(1). LinkedHashSet: hash table + linked list, insertion order, O(1). TreeSet: red-black tree, sorted, O(log n).","","Pick by need: speed, arrival order, or sorted output."],
+["Internal working"],
+["How does HashSet work internally?","It wraps a HashMap. Elements are keys, the value is the dummy PRESENT. hashCode picks the bucket, equals confirms a match.","private static final Object PRESENT = new Object();","contains(customerId) jumps straight to one bucket."],
+["How does LinkedHashSet work internally?","It extends HashSet and uses a LinkedHashMap: the hash table plus a doubly linked list through entries in insertion order.","","Replaying transactions in arrival order."],
+["How does TreeSet work internally?","It wraps a TreeMap, a red-black tree. Smaller elements go left, larger go right; compareTo decides the path.","","Sorted IFSC codes come from walking the tree left to right."],
+["Why is TreeSet backed by a red-black tree?","A plain binary search tree can degrade into a linked list (O(n)). A red-black tree rebalances itself, keeping depth about log n and operations O(log n).","","Predictable speed even if IFSC codes arrive already sorted."],
+["What does add() return, and why?","boolean: true if the set changed (element was new), false if it was already present. It lets you detect duplicates in one call.","if (!seen.add(txnId)) System.out.println(\"duplicate\");","Duplicate-transaction detection in one line."],
+["Null and duplicates"],
+["Can a TreeSet have a null value?","Not with natural ordering: compareTo cannot take null, so NullPointerException. A null-safe Comparator such as Comparator.nullsFirst allows it.","new TreeSet<>(Comparator.nullsFirst(Comparator.naturalOrder()))","A null branch code should fail fast."],
+["Does a TreeSet contain hashCode and equals?","No. It never calls them for ordering or duplicates; it uses compareTo or a Comparator only.","","You can still override equals, but TreeSet ignores it."],
+["Why does TreeSet use compareTo for duplicate detection?","To find a position in the tree it must already compare elements. If compare returns 0, that position is taken, so the element counts as a duplicate.","","Two accounts with the same branch compare as 0 and one is dropped."],
+["What happens if compareTo and equals disagree in a TreeSet?","The TreeSet follows compareTo. Objects that are not equals() but compare as 0 are treated as duplicates, and only the first is kept. This breaks the Set contract, so keep them consistent.","","Compare by branch, then by account number."],
+["Comparison of the three"],
+["What is the order of HashSet, LinkedHashSet, and TreeSet?","HashSet: no guaranteed order. LinkedHashSet: insertion order. TreeSet: sorted order.","","Arrival order vs alphabetical order."],
+["What is the time complexity of add, contains, and remove in each?","HashSet: O(1) average. LinkedHashSet: O(1) average. TreeSet: O(log n).","","Millions of customer IDs: HashSet lookups stay fast."],
+["Which allows null, and which does not?","HashSet and LinkedHashSet allow one null. TreeSet (natural ordering) does not. Set.of does not.","","Validate IDs for null before adding."],
+["How does each check for duplicates?","HashSet and LinkedHashSet: hashCode then equals. TreeSet: compareTo or Comparator returning 0.","","Override equals and hashCode on the business key."],
+["When would you choose each one?","HashSet: fastest uniqueness, order irrelevant. LinkedHashSet: unique and in arrival order. TreeSet: sorted or range queries (first, headSet).","","Logins: HashSet. Statement: LinkedHashSet. IFSC list: TreeSet."],
+["Extra questions for interview preparation"],
+["What backs HashSet, and what value is stored for each key?","A HashMap. Each element is a key; the value is one shared dummy Object called PRESENT.","","Saves memory: one dummy object for all entries."],
+["What is the default capacity and load factor of HashSet?","Capacity 16, load factor 0.75. The table doubles when size exceeds 12 (16 x 0.75).","new HashSet<>(64, 0.75f)","Pre-size when you know you will load 1 million IDs."],
+["Why does HashSet not keep insertion order?","Placement is by hash code into buckets, not by arrival. Resizing re-places elements, so order can even change.","","Never print a HashSet and expect arrival order."],
+["How does LinkedHashSet keep insertion order?","Each entry has before and after links forming a doubly linked list; iteration follows that list.","","Reports that must match arrival sequence."],
+["What does TreeSet.first() and last() do?","first() returns the smallest element and last() the largest. Both throw NoSuchElementException if the set is empty.","ifsc.first(); ifsc.last();","Lowest and highest IFSC code in a branch list."],
+["What is the difference between headSet, tailSet, and subSet?","headSet(x): elements < x. tailSet(x): elements >= x. subSet(a, b): >= a and < b. Inclusive flags are available in overloads.","t.subSet(20, 40)","Transactions in an amount range."],
+["What is the difference between ceiling and floor in TreeSet?","ceiling(x): smallest element >= x. floor(x): largest element <= x. Both return null if none exist.","t.ceiling(25); t.floor(25);","Find the nearest interest slab for a balance."],
+["What is Set.of, and how is it different from Arrays.asList?","Set.of makes an immutable Set (no duplicates, no nulls). Arrays.asList returns a fixed-size List backed by the array: elements can be replaced, duplicates and nulls allowed, size cannot change.","Set.of(\"A\", \"B\")","Fixed lists of valid currency codes."],
+["Can Set.of accept null? What happens with duplicates?","No null: NullPointerException. Duplicate arguments: IllegalArgumentException. (Set.copyOf removes duplicates quietly.)","","Hard-coded constants fail early if mistyped."],
+["What does removeIf do on a set, and why is it safer than a for-each loop?","It removes all elements matching a condition using the internal iterator, so no ConcurrentModificationException.","set.removeIf(id -> id.startsWith(\"X\"));","Remove closed accounts from an active set."],
+["How do you find the union, intersection, and difference of two sets?","Copy first, then: addAll (union), retainAll (intersection), removeAll (difference). They modify the set they are called on.","a.retainAll(b);","Customers with both savings and loan accounts."],
+["What is EnumSet, and why is it fast?","A Set for enum values only, stored as a bit pattern (one bit per enum constant). Operations are tiny bit operations.","EnumSet.of(Type.SAVINGS, Type.CURRENT)","Allowed account types for a product."],
+["What happens if you modify a HashSet element's field after adding it?","If the field is part of hashCode, the element sits in the wrong bucket. contains and remove may fail and duplicates may sneak in. Use immutable keys.","","Never change an account number after storing it in a set."],
+["Why should a TreeSet element implement Comparable or have a Comparator?","The tree needs a way to order elements. Without either, adding throws ClassCastException.","new TreeSet<>(Comparator.comparing(a -> a.no))","Sort accounts by number or branch."],
+["How would you remove duplicates from a list while keeping its order?","Wrap it in a LinkedHashSet, then copy back if a List is needed.","List<String> r = new ArrayList<>(new LinkedHashSet<>(list));","Clean a transaction feed without reordering."],
+["How would you find the number of unique elements in a list?","new HashSet<>(list).size()","int n = new HashSet<>(list).size();","Count distinct customers who logged in today."],
+["Why is HashSet faster than TreeSet for lookups, and when is TreeSet still the right choice?","HashSet jumps to a bucket in O(1) average; TreeSet walks a tree in O(log n). Choose TreeSet when you need sorted order or range operations (first, last, ceiling, headSet).","","Sorted branch lists and nearest-value lookups."]];
+const qa=document.getElementById("qa");let n=0;
+QA.forEach(r=>{if(r.length===1){const g=document.createElement("div");g.className="gl";g.textContent=r[0];qa.append(g);return}
+n++;const d=document.createElement("details");const s=document.createElement("summary");s.textContent=n+". "+r[0];d.append(s);
+const p=document.createElement("p");p.innerHTML=r[1];d.append(p);if(r[2])d.append(block(r[2]));
+const b=document.createElement("div");b.className="co bank";b.innerHTML="<b>Banking link</b>"+r[3];d.append(b);qa.append(d)});
+document.getElementById("q").addEventListener("input",e=>{const v=e.target.value.toLowerCase().trim();let c=0;
+qa.querySelectorAll("details").forEach(d=>{const m=!v||d.textContent.toLowerCase().includes(v);d.style.display=m?"":"none";if(m)c++});
+qa.querySelectorAll(".gl").forEach(g=>g.style.display=v?"none":"");document.getElementById("none").hidden=c>0});
+
+const RC=[["Set","No duplicates, no index access, it is an interface.","#4c6ef5"],["Duplicates","HashSet/LinkedHashSet use equals + hashCode; TreeSet uses compareTo or Comparator.","#e8590c"],
+["HashSet","Backed by HashMap, no order, O(1) average, one null allowed.","#2f9e44"],["LinkedHashSet","Backed by LinkedHashMap, insertion order, O(1) average, one null allowed.","#f08c00"],
+["TreeSet","Backed by red-black tree, sorted order, O(log n), no null with natural ordering.","#c2255c"],["hashCode","Int summary of content, picks the bucket, equal objects must have equal hashes.","#7048e8"],
+["Immutable","Set.of (no nulls, no duplicates), Set.copyOf, Collections.unmodifiableSet.","#0b7285"],["Set operations","addAll = union, retainAll = intersection, removeAll = difference.","#d9480f"],
+["Banking rule of thumb","Customer IDs, account numbers and IFSC codes are unique business keys: store them in a Set so the structure itself blocks duplicates.","#0ca678"]];
+RC.forEach(([t,x,c])=>{const d=document.createElement("div");d.style.setProperty("--a",c);d.innerHTML="<b>"+t+":</b> "+x;document.getElementById("recap").append(d)});
+
+const CK=["I can explain what a Set is and what add returns","I can explain what hashCode is and how it picks a bucket","I can say which Set allows null, and why TreeSet does not","I can explain the order each Set keeps","I can explain how HashSet, LinkedHashSet, and TreeSet work internally","I can give the time complexity for each","I can explain why TreeSet uses compareTo, not hashCode, for duplicates","I ran all three examples and the output matches","I committed this to GitHub"];
+let saved={};try{saved=JSON.parse(localStorage.getItem("setGuideChecks")||"{}")}catch(e){}
+CK.forEach((t,i)=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=!!saved[i];
+c.onchange=()=>{saved[i]=c.checked;try{localStorage.setItem("setGuideChecks",JSON.stringify(saved))}catch(e){}};l.append(c,t);document.getElementById("ck").append(l)});
+</script></body></html>

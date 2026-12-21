@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java 8 End to End for Ashish</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d2330;--mut:#5b6475;--card:#fff;--bd:#dcdfe6;--code:#161b26}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--fg:#e6e9f0;--mut:#9aa3b5;--card:#1b2030;--bd:#2d3447;--code:#0b0e14}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Georgia,serif}
+#bar{position:fixed;top:0;left:0;height:4px;background:#e8590c;width:0;z-index:20}
+nav{position:sticky;top:4px;z-index:10;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:6px 10px}
+nav a{white-space:nowrap;font:600 13px system-ui,sans-serif;padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--fg);border-left:4px solid var(--c)}
+nav a:hover{background:var(--bd)}
+main{max-width:900px;margin:auto;padding:16px}
+h1{font-size:2rem;margin:.6em 0 .2em}h2{margin:0 0 .5em;color:var(--c)}h3{margin:1.2em 0 .3em}
+section{background:var(--card);border:1px solid var(--bd);border-top:6px solid var(--c);border-radius:10px;padding:8px 20px 20px;margin:22px 0}
+.co{border-left:5px solid var(--k);background:color-mix(in srgb,var(--k) 9%,transparent);padding:8px 12px;margin:12px 0;border-radius:0 8px 8px 0}
+.co b.l{font:700 13px system-ui;color:var(--k)}
+.cw{position:relative;margin:10px 0}pre{background:var(--code);color:#e3e8f2;padding:14px;border-radius:8px;overflow-x:auto;font:13px/1.5 Consolas,monospace;margin:0}
+.cp{position:absolute;top:6px;right:6px;font:12px system-ui;padding:3px 9px;border:0;border-radius:5px;background:#3a4258;color:#fff;cursor:pointer}
+.kw{color:#ff9d6b}.st{color:#8fd694}.cm{color:#7d889e}.nu{color:#79c0ff}
+.out{background:#10281c;color:#9be8b0;padding:10px 14px;border-radius:8px;font:13px Consolas,monospace;white-space:pre-wrap;margin:6px 0}
+table{border-collapse:collapse;width:100%;font:14px system-ui;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 9px;text-align:left}th{background:color-mix(in srgb,var(--c) 15%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font:14px system-ui}
+.bx{padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--c) 18%,transparent);border:2px solid var(--c)}
+.ar{color:var(--c);font-weight:700}
+details{border:1px solid var(--bd);border-radius:8px;padding:6px 12px;margin:8px 0}summary{cursor:pointer;font-weight:700;font-family:system-ui}
+#q{width:100%;padding:10px;font:16px system-ui;border:2px solid var(--c);border-radius:8px;background:var(--bg);color:var(--fg)}
+.rc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.rc div{border-left:6px solid var(--k);background:color-mix(in srgb,var(--k) 9%,transparent);padding:8px 12px;border-radius:6px;font:14px system-ui}
+label{display:block;padding:5px 0;font-family:system-ui}
+</style></head><body>
+<div id="bar"></div><nav id="nav"></nav>
+<main>
+<h1>Java 8 and later: one reference for Ashish</h1>
+<p><b>How to use this page:</b> read each part, run the examples, then test yourself in the Q&amp;A. Every technical word is explained in plain English first. Examples come from banking.</p>
+<div id="app"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function hl(s){return esc(s).replace(/(\/\/.*)/g,'<span class="cm">$1</span>').replace(/("[^"]*")/g,'<span class="st">$1</span>').replace(/\b(public|static|void|class|interface|default|import|package|new|return|final|if|else|try|catch|throws|extends|implements|int|long|double|boolean|var)\b/g,'<span class="kw">$1</span>').replace(/\b(\d+L?)\b/g,'<span class="nu">$1</span>')}
+const C=c=>`<div class="cw"><button class="cp">Copy</button><pre>${hl(c.trim())}</pre></div>`;
+const O=t=>`<div class="out">${esc(t.trim())}</div>`;
+const K={Analogy:'#c2410c','JVM view':'#475569','Interview tip':'#0f766e','Common mistake':'#b91c1c','Premise check':'#a16207','Banking link':'#1d4ed8','Before Java 8':'#6b21a8'};
+const N=(l,t)=>`<div class="co" style="--k:${K[l]}"><b class="l">${l}:</b> ${t}</div>`;
+const D=(...x)=>`<div class="row">${x.map(v=>v==='>'?'<span class="ar">&rarr;</span>':`<div class="bx">${v}</div>`).join('')}</div>`;
+const P=[
+['why','Why Java 8','#e8590c',`
+<h3>Why it came (March 2014)</h3><p>Before Java 8, <b>one small behaviour needed a long anonymous class</b>, collections had no pipeline processing, <b>Date was mutable and confusing</b>, and there was no built-in "maybe no value".</p>
+${N('Analogy','Before Java 8 you wrote the full form for every small task. Java 8 added shortcuts.')}
+<h3>Features at a glance</h3>${D('Lambdas','Functional interfaces','Default + static interface methods','Method references','Streams','Optional','java.time','CompletableFuture')}`],
+['lambda','Lambdas','#1971c2',`
+<h3>What is a lambda?</h3><p>A <b>lambda is a short, nameless function</b> you can pass around. Syntax: <code>(params) -> expression</code> or <code>(params) -> { statements; }</code>.</p>
+${C(`Runnable r = () -> System.out.println("zero params");
+Predicate<Integer> big = x -> x > 10000;          // one param
+BinaryOperator<Double> add = (a, b) -> a + b;      // two params
+Comparator<Account> byBal = (a, b) -> { return Double.compare(a.getBalance(), b.getBalance()); };`)}
+<p><b>Target typing:</b> a lambda needs a functional interface to aim at. <b>Captured local variables must be effectively final</b> (never reassigned).</p>
+${N('Before Java 8','<code>new Runnable(){ public void run(){...} }</code> for one line of logic.')}
+<h3>Lambda vs anonymous class</h3>${D('Anonymous class','>','new .class file, own <code>this</code>')}${D('Lambda','>','private method in enclosing class + invokedynamic call site; <code>this</code> = enclosing class')}
+${N('JVM view','The compiler turns the lambda body into a private (synthetic) method. At first use, invokedynamic builds the function object. No extra class file is written.')}
+${C(`Runnable a = new Runnable(){ public void run(){ System.out.println(this); } }; // prints Main$1@...
+Runnable b = () -> System.out.println(this);                                    // prints Main (enclosing)`)}
+<h3>Functional interface</h3><p>An interface with <b>exactly one abstract method</b>. Object methods (equals, hashCode, toString) do not count. <code>@FunctionalInterface</code> makes the compiler check this and documents intent.</p>
+${C(`@FunctionalInterface
+interface Fee { double apply(double amt); }
+// adding a second abstract method -> compile error:
+// "Unexpected @FunctionalInterface annotation ... multiple non-overriding abstract methods"
+interface Sub extends Fee {}                 // still functional
+interface Sub2 extends Fee { void x(); }     // NOT functional (2 abstract methods)`)}
+${N('Premise check','"A class becomes functional" is wrong. Only <b>interfaces</b> are functional. A class is never a functional interface.')}
+<h3>The function family (java.util.function)</h3>
+<table><tr><th>Name</th><th>Method</th><th>In</th><th>Out</th><th>Banking example</th></tr>
+<tr><td>Predicate&lt;T&gt;</td><td>test</td><td>T</td><td>boolean</td><td>amount &gt; 10000</td></tr>
+<tr><td>Function&lt;T,R&gt;</td><td>apply</td><td>T</td><td>R</td><td>Account to balance</td></tr>
+<tr><td>Consumer&lt;T&gt;</td><td>accept</td><td>T</td><td>nothing</td><td>print statement line</td></tr>
+<tr><td>Supplier&lt;T&gt;</td><td>get</td><td>none</td><td>T</td><td>new transaction ID</td></tr>
+<tr><td>BiPredicate / BiFunction / BiConsumer</td><td>test / apply / accept</td><td>T,U</td><td>boolean / R / nothing</td><td>balance + interest</td></tr>
+<tr><td>UnaryOperator&lt;T&gt;</td><td>apply</td><td>T</td><td>T</td><td>apply fee to Money</td></tr>
+<tr><td>BinaryOperator&lt;T&gt;</td><td>apply</td><td>T,T</td><td>T</td><td>add two balances</td></tr></table>
+${N('Premise check','<b>There is no BiSupplier.</b> Supplier takes no arguments. Two-argument types are BiPredicate, BiFunction, BiConsumer.')}
+${C(`Predicate<Txn> big = t -> t.getAmount() > 10000;
+Predicate<Txn> bigNotFailed = big.and(t -> !t.isFailed()).or(t -> t.isVip()).negate();
+Function<Account,Double> bal = Account::getBalance;
+Function<Double,Double> addTax = b -> b * 1.18;
+bal.andThen(addTax);  // bal first, then addTax
+bal.compose(x -> x);  // other first, then bal
+Consumer<String> p = System.out::println;  p.andThen(s -> log(s));
+Supplier<String> id = () -> UUID.randomUUID().toString();
+BiFunction<Double,Double,Double> withInterest = (bal2, rate) -> bal2 + bal2 * rate / 100;
+UnaryOperator<Double> fee = m -> m - 25;
+BinaryOperator<Double> sum = Double::sum;
+BinaryOperator.minBy(Comparator.comparingDouble(Account::getBalance));`)}
+<h3>Method references</h3><p>A shorthand for a lambda that <b>only calls one existing method</b>.</p>
+<table><tr><th>Kind</th><th>Example</th><th>Same lambda</th></tr><tr><td>Static</td><td>Integer::parseInt</td><td>s -> Integer.parseInt(s)</td></tr><tr><td>Particular object</td><td>transactionLog::add</td><td>t -> transactionLog.add(t)</td></tr><tr><td>Arbitrary object of a type</td><td>String::toUpperCase</td><td>s -> s.toUpperCase()</td></tr><tr><td>Constructor</td><td>Account::new</td><td>n -> new Account(n)</td></tr></table>
+${N('Interview tip','Use a method reference when it reads clearer. If the lambda has extra logic, keep the lambda.')}`],
+['iface','Interface methods','#7048e8',`
+<p><b>Default methods</b> have a body and the <code>default</code> keyword. They let an interface grow without breaking old implementers. They can return any type.</p>
+${C(`interface Account {
+    default String label() { return "ACC"; }     // returns String
+    default int limit()    { return 50000; }     // returns int
+    static Account of() { return new Account(){}; }   // static: call Account.of()
+    int MAX = 100;     // public static final automatically
+    void pay();        // public abstract automatically
+    public static void main(String[] a){ System.out.println("main works in an interface"); }
+}`)}
+${N('Premise check','Default methods <b>can</b> return values, any return type.')}
+<h3>Diamond problem</h3>${D('Interface A default hi()','Interface B default hi()','>','class C implements A, B: <b>must override</b>')}
+${C(`class C implements A, B {
+    public void hi() { A.super.hi(); }   // pick one. Without override: compile error
+}`)}
+<p><b>Static interface methods belong to the interface</b>, are not inherited, and cannot be overridden. A same-named class method is a separate method.</p>
+<p><b>Method hiding:</b> a static method in a class with the same signature as the parent's <b>hides</b> it. The call depends on the <b>reference type</b>, not the object.</p>
+${C(`class P { static void f(){ System.out.println("P"); } }
+class Ch extends P { static void f(){ System.out.println("Ch"); } }
+P x = new Ch(); x.f();   // prints P`)}
+${N('JVM view','Static methods are resolved at compile time. No virtual dispatch, so no overriding.')}
+<p>Interface methods are <b>public abstract</b> because an interface is a contract that implementers must expose publicly. Variables are <b>public static final</b> because they are shared constants: <code>MAX = 5;</code> in code gives a compile error.</p>`],
+['stream','Streams','#2f9e44',`
+<h3>What is a stream?</h3><p>A <b>pipeline of steps over a data source</b>. It does not store data and does not change the source.</p>
+<div class="row"><div class="bx">Source</div><span class="ar">&rarr;</span><div class="bx">filter (lazy)</div><span class="ar">&rarr;</span><div class="bx">map (lazy)</div><span class="ar">&rarr;</span><div class="bx"><b>collect</b> (starts belt)</div></div>
+${C(`list.stream();  Arrays.stream(arr);  Stream.of("a","b");
+Stream.iterate(1, n -> n * 2).limit(5);  Stream.generate(() -> "TXN").limit(3);
+IntStream.range(0, 10);  IntStream.rangeClosed(1, 10);`)}
+<h3>One-time use</h3>${D('Stream = one-time pipe','>','after a terminal op it is <b>closed</b>')}
+${C(`Stream<Txn> s = txns.stream();
+s.count();
+s.count();   // IllegalStateException: stream has already been operated upon or closed
+// fix: txns.stream().count();  (new stream)`)}
+${N('Premise check','Streams cannot be reused. A second terminal operation throws IllegalStateException.')}
+<h3>Lazy intermediate, eager terminal</h3><p>filter, map, distinct, sorted, limit, skip, peek, flatMap return a stream and <b>do nothing until a terminal operation</b> (forEach, collect, reduce, count, max, min, findFirst, findAny, anyMatch, allMatch, noneMatch, toList).</p>
+${C(`Stream<Txn> s = txns.stream().peek(t -> System.out.println("seen " + t));  // prints nothing
+s.collect(Collectors.toList());   // now it prints`)}
+<h3>Cheat sheet</h3>
+<table><tr><th>What I want to do</th><th>Operation</th></tr><tr><td>Get data into a stream</td><td>stream(), Arrays.stream(), Stream.of()</td></tr><tr><td>Keep only some items</td><td>filter</td></tr><tr><td>Change each item into something else</td><td>map</td></tr><tr><td>Remove repeats</td><td>distinct</td></tr><tr><td>Order them</td><td>sorted</td></tr><tr><td>Take first N / skip N</td><td>limit / skip</td></tr><tr><td>Biggest / smallest</td><td>max / min</td></tr><tr><td>Count them</td><td>count</td></tr><tr><td>Collect into a list</td><td>collect</td></tr><tr><td>Do something with each</td><td>forEach</td></tr></table>
+<h3>Does a stream change the source?</h3><p><b>No.</b> The list is not added to, removed from, or reordered. collect() makes a <b>new collection holding the same element objects</b>.</p>
+${N('Premise check','Elements are not copied. Mutating an element inside map() changes the original too. Safe way: create new objects.')}
+${C(`accounts.stream().map(a -> { a.setBalance(0); return a; }).collect(toList()); // BAD: source accounts changed
+accounts.stream().map(a -> new Account(a.getNo(), 0)).collect(toList());         // GOOD`)}
+<p><b>Parallel streams</b> help for large, CPU-heavy, independent work. They hurt for small lists, shared mutable state, or when order matters.</p>
+${C(`List<Integer> out = new ArrayList<>();
+IntStream.range(0,1000).parallel().forEach(out::add);   // WRONG: ArrayList is not thread-safe`)}
+<h3>flatMap and boxed</h3><p>map gives <b>one output per input</b>. flatMap gives a stream per input and <b>joins them into one</b>.</p>
+${D('[[t1,t2],[t3],[t4,t5]]','>','flatMap','>','[t1,t2,t3,t4,t5]')}
+${C(`List<Txn> all = branches.stream().flatMap(b -> b.getTxns().stream()).collect(toList());
+List<Integer> boxed = IntStream.rangeClosed(1,5).boxed().collect(toList());  // generics need objects
+int total = list.stream().mapToInt(Integer::intValue).sum();`)}`],
+['opt','Optional','#e67700',`
+<p><b>Optional is a box that holds a value or is empty.</b> It makes "maybe no value" explicit instead of returning null.</p>
+${D('Optional','>','[ account ]  or  [ empty ]')}
+${C(`Optional.of(acc);          // NullPointerException if acc is null
+Optional.ofNullable(acc);    // allows null
+Optional.empty();
+Optional<Account> o = accounts.stream().filter(a -> a.getNo().equals("123")).findFirst();
+o.isPresent();  o.ifPresent(a -> print(a));
+o.ifPresentOrElse(a -> print(a), () -> print("none"));   // Java 9+
+o.orElse(createDefault());           // createDefault() ALWAYS runs
+o.orElseGet(() -> createDefault());  // runs only if empty
+o.orElseThrow();                                          // NoSuchElementException
+o.orElseThrow(() -> new AccountNotFoundException("123"));
+o.map(Account::getBalance);  o.flatMap(Account::findLoan);`)}
+${N('Premise check','orElse and orElseGet are not the same. orElse evaluates its argument <b>always</b>. orElseGet only when empty.')}
+${N('Common mistake','Calling <code>get()</code> without checking. Prefer orElseThrow. Use Optional as a <b>return type</b>, not a field or parameter.')}`],
+['coll','Collectors','#0b7285',`
+${C(`Map<String,List<Txn>> byType = txns.stream().collect(groupingBy(Txn::getType));
+Map<String,Long> counts = txns.stream().collect(groupingBy(Txn::getType, counting()));
+Map<String,Double> sums = txns.stream().collect(groupingBy(Txn::getType, summingDouble(Txn::getAmount)));
+Map<Boolean,List<Txn>> parts = txns.stream().collect(partitioningBy(Txn::isApproved));`)}
+<p><b>groupingBy</b> makes any number of groups (keys). <b>partitioningBy</b> makes exactly two: true and false, and both keys always exist.</p>`],
+['date','Date and time','#087f5b',`
+<p>Old <code>Date</code>/<code>Calendar</code> were <b>mutable</b> (shared objects changed by other code), months were 0-based, zone support was weak, and <code>SimpleDateFormat</code> is not thread-safe. <b>java.time is immutable and thread-safe</b>: methods return new objects.</p>
+${C(`LocalDate due = LocalDate.of(2026, 12, 19);
+LocalDate later = due.plusDays(30);   // due unchanged
+LocalTime t = LocalTime.of(10, 30);
+LocalDateTime ldt = LocalDateTime.of(due, t);   // no zone
+ZonedDateTime kol = ZonedDateTime.of(ldt, ZoneId.of("Asia/Kolkata"));
+ZonedDateTime ny = kol.withZoneSameInstant(ZoneId.of("America/New_York"));
+System.out.println(ZoneId.getAvailableZoneIds().size());  // about 600, depends on JDK`)}
+${N('Premise check','The number of ZoneIds is about 600 and depends on the JDK time zone data. Run the line above to check.')}
+<p><b>UTC</b> is the reference time (offset +00:00). Zones are offsets from it.</p>${D('Kolkata UTC+05:30','London UTC+00:00 / +01:00 (summer)','New York UTC-05:00 / -04:00 (summer)')}
+<p><b>Instant</b> is a point on the timeline in UTC, counted from the epoch (1970-01-01T00:00:00Z).</p>
+<div class="row"><div class="bx">Instant (UTC point)</div><span class="ar">&rarr;</span><div class="bx">+ ZoneId = ZonedDateTime</div><span class="ar">&rarr;</span><div class="bx">drop zone = LocalDateTime</div></div>
+${C(`long ms = System.currentTimeMillis();       // millis since epoch
+Instant now = Instant.now();                // nanosecond precision
+Instant i = Instant.ofEpochMilli(ms);  Instant j = Instant.ofEpochSecond(1_700_000_000L);
+long back = i.toEpochMilli();`)}
+${N('Common mistake','Using LocalDateTime for an international payment. It has no zone, so the exact moment is lost.')}
+<h3>Duration vs Period</h3>
+<table><tr><th></th><th>Duration</th><th>Period</th></tr><tr><td>Measures</td><td>Time between two points</td><td>Calendar distance</td></tr><tr><td>Units</td><td>Hours, minutes, seconds</td><td>Years, months, days</td></tr><tr><td>ISO prefix</td><td>PT (PT2H30M)</td><td>P (P1Y2M3D)</td></tr></table>
+${C(`Duration d = Duration.between(start, end);                  // PT2H30M
+Period p = Period.between(loanStart, loanEnd);             // P1Y2M3D`)}
+${N('Premise check','Your notes say "Distance". It means <b>Duration</b>. PT is the Duration prefix. Period uses P.')}
+<h3>DateTimeFormatter</h3>
+${C(`DateTimeFormatter f = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+String s = ldt.format(f);  LocalDateTime p2 = LocalDateTime.parse("19-12-2026 10:30", f);`)}
+${N('Common mistake','<code>yyyy-mm-dd</code>: <b>MM is month, mm is minutes.</b> Write yyyy-MM-dd.')}`],
+['ex','Banking example','#c2255c',`
+<p>Complete runnable demo of Predicate, Function, stream, Optional, groupingBy and ZonedDateTime.</p>
+${C(`package demo;
+import java.time.*; import java.util.*; import java.util.stream.*;
+public class BankDemo {
+  record Txn(String id, String type, double amt, boolean ok) {}
+  public static void main(String[] args) {
+    List<Txn> t = List.of(new Txn("T1","DEBIT",15000,true), new Txn("T2","CREDIT",500,true), new Txn("T3","DEBIT",20000,false));
+    System.out.println(t.stream().filter(x -> x.amt() > 10000).map(Txn::id).collect(Collectors.toList()));
+    System.out.println(t.stream().collect(Collectors.groupingBy(Txn::type, Collectors.counting())));
+    System.out.println(t.stream().filter(x -> x.id().equals("T9")).findFirst().map(Txn::id).orElseGet(() -> "none"));
+    ZonedDateTime kol = ZonedDateTime.of(2026,12,19,10,30,0,0, ZoneId.of("Asia/Kolkata"));
+    System.out.println(kol.withZoneSameInstant(ZoneId.of("America/New_York")));
+    System.out.println(Duration.between(kol, kol.plusHours(2).plusMinutes(30)));
+    System.out.println(Period.between(LocalDate.of(2025,1,1), LocalDate.of(2026,3,4)));
+  }
+}`)}
+${O(`[T1, T3]
+{CREDIT=1, DEBIT=2}   (map order may vary)
+none
+2026-12-18T23:00-05:00[America/New_York]
+PT2H30M
+P1Y2M3D`)}
+<p>Steps: the filter keeps amounts above 10000, map pulls the ID, groupingBy counts per type, findFirst gives an empty Optional so orElseGet supplies "none". The same moment is shown in New York (5h30m behind India in winter). Duration is exact time, Period is calendar.</p>`],
+['pit','Pitfalls','#c92a2a',`
+<table><tr><th>Wrong</th><th>Right</th></tr>
+<tr><td>Reuse a stream</td><td>New stream from the source</td></tr><tr><td>No terminal operation (nothing runs)</td><td>End with collect/forEach/count</td></tr><tr><td>orElse(expensive())</td><td>orElseGet(() -> expensive())</td></tr><tr><td>opt.get() on empty</td><td>orElseThrow or ifPresent</td></tr><tr><td>Assume parallelStream is faster</td><td>Measure; avoid on small data</td></tr><tr><td>Optional as parameter or field</td><td>Optional as return type</td></tr><tr><td>yyyy-mm-dd</td><td>yyyy-MM-dd</td></tr><tr><td>LocalDateTime for global payment</td><td>Instant or ZonedDateTime</td></tr><tr><td>new Date() in new code</td><td>java.time</td></tr><tr><td>Change a captured local inside lambda</td><td>Use effectively final or an AtomicInteger</td></tr><tr><td>Method reference when lambda is clearer</td><td>Keep the lambda</td></tr></table>`],
+['qa','Q&amp;A','#5f3dc4',`
+<input id="q" placeholder="Search questions, e.g. orElse, Period, flatMap">
+<div id="qs"></div>`],
+['rec','Recap','#364fc7',`
+<div class="rc" id="rc"></div>`],
+['chk','Checklist','#2b8a3e',`<div id="ck"></div>`]
+];
+const QA=[
+['Why was Java 8 introduced, and when?','March 2014. To cut boilerplate, add pipelines over collections, fix Date, and add Optional. Banking: less code in transaction filters.'],
+['What are the main features of Java 8?','Lambdas, functional interfaces, default/static interface methods, method references, Streams, Optional, java.time, CompletableFuture.'],
+['What is a lambda expression?','A short nameless function aimed at a functional interface. Benefits: less code, behaviour as argument. Banking: <code>t -> t.getAmount() > 10000</code>.'],
+['What is a functional interface?','Exactly one abstract method (Object methods do not count). Banking: Predicate for transaction filters.'],
+['What is the importance of @FunctionalInterface?','Compiler checks the one-abstract-method rule and readers see the intent. A second abstract method becomes a compile error.'],
+['Does a class become functional if it extends a functional interface?','No. Only interfaces are functional. A sub-interface stays functional if it adds no abstract method.'],
+['Does a sub-interface stay functional if it adds one more abstract method?','No, it then has two abstract methods.'],
+['What are default methods?','Interface methods with a body, marked default. They add behaviour without breaking implementers. Banking: add a default fee() to Account.'],
+['Can default methods have a return type?','Yes, any type: <code>default int limit(){return 50000;}</code>.'],
+['What is the diamond problem and its fix?','Two interfaces give the same default method. The class must override and may call <code>A.super.m()</code>.'],
+['What are static methods in interfaces?','Utility methods owned by the interface, called as <code>Iface.m()</code>, not inherited.'],
+['Can interface static methods be overridden?','No, because they are not inherited.'],
+['What is method hiding?','A class static method with the same signature hides the parent one. Chosen by reference type at compile time.'],
+['Why are interface methods public abstract?','An interface is a public contract. Keywords are allowed but not needed.'],
+['Why are interface variables public static final?','They are shared constants and cannot be reassigned.'],
+['Can we write main() in an interface?','Yes, as a public static method; it can be run directly.'],
+['How do you create a thread with a lambda?','<code>new Thread(() -> System.out.println("hi")).start();</code> Runnable is the functional interface.'],
+['How do you write a Comparator with a lambda?','<code>(a,b) -> Double.compare(a.getBalance(), b.getBalance())</code> or <code>Comparator.comparingDouble(Account::getBalance)</code>.'],
+['What is an anonymous inner class?','A nameless class declared and created in one expression: <code>new Runnable(){...}</code>. Verbose, and it can hold state.'],
+['Anonymous class vs lambda?','Lambda: no extra class file (invokedynamic), <code>this</code> is the enclosing class, only one abstract method. Anonymous: new class, own this, can have state and many methods.'],
+['What does this refer to in each?','Lambda: the enclosing instance. Anonymous class: the anonymous instance.'],
+['What do Predicate, Function, Consumer, Supplier do?','test returns boolean; apply returns a result; accept returns nothing; get takes nothing and returns a value.'],
+['What do the Bi versions do?','Same idea with two inputs: BiPredicate, BiFunction, BiConsumer.'],
+['Is there a BiSupplier?','No. Supplier takes no arguments. Use a Supplier or a custom interface.'],
+['UnaryOperator and BinaryOperator?','UnaryOperator&lt;T&gt;: T in, T out. BinaryOperator&lt;T&gt;: two T in, one T out.'],
+['Four kinds of method reference?','Static, particular object, arbitrary object of a type, constructor.'],
+['Method reference vs lambda: when?','Use the reference when the lambda only calls one method. Keep the lambda for extra logic.'],
+['What is a stream?','A one-time pipeline over a source. Stores nothing, leaves the source unchanged.'],
+['Ways of creating a stream?','collection.stream(), Arrays.stream, Stream.of, iterate/generate with limit, IntStream.range/rangeClosed.'],
+['Can streams be reused?','No. A second terminal operation throws IllegalStateException.'],
+['Why are intermediate operations lazy?','They only describe steps; work starts at the terminal operation, which allows short-circuiting.'],
+['What are terminal operations?','forEach, collect, reduce, count, max, min, findFirst, findAny, anyMatch, allMatch, noneMatch, toList.'],
+['Advantages of streams?','Less boilerplate, readable pipelines, easy parallelism.'],
+['Parallel streams: when do they hurt?','Small data, shared mutable state, ordering needs.'],
+['Does a stream change the original object?','No. Elements are the same objects, so mutating them in map() changes the source.'],
+['Do stream ops add, remove or reorder the source list?','No.'],
+['Is a stream result always a new object?','The collection is new; the elements inside are the same objects.'],
+['Can mutable list objects still change?','Yes, by any code holding a reference. List unchanged is not the same as objects unchanged.'],
+['Difference between map and flatMap?','map: one output per input. flatMap: a stream per input, flattened into one.'],
+['How does flatMap work?','Each inner collection becomes a stream, all are merged into one flat stream.'],
+['What do filter, map, distinct, sorted, limit, skip, max, min, count, collect, forEach do?','See the cheat sheet in the Streams section.'],
+['Why was Optional introduced?','To make "maybe no value" explicit and avoid null checks.'],
+['Optional.of vs ofNullable vs empty?','of throws NullPointerException on null; ofNullable accepts null; empty is the empty box.'],
+['What does isPresent do?','True if a value exists.'],
+['What does ifPresent do?','Runs a consumer only if a value exists.'],
+['orElse vs orElseGet?','orElse argument is always evaluated; orElseGet runs its supplier only when empty.'],
+['What does orElseThrow do?','No-arg: NoSuchElementException. With supplier: your own exception.'],
+['Optional as parameter or field?','Avoid. Use it as a return type.'],
+['Is get() on empty Optional safe?','No. It throws NoSuchElementException.'],
+['What does groupingBy do?','Groups into a Map by key, optionally with a downstream collector like counting().'],
+['partitioningBy vs groupingBy?','partitioningBy gives Map&lt;Boolean, List&gt; with both keys; groupingBy gives any number of groups.'],
+['What is boxed and why?','IntStream.boxed() turns int into Integer, because generics need objects.'],
+['Why were Date classes a problem?','Mutable, 0-based months, not thread-safe formatter.'],
+['Does java.time solve it?','Yes: immutable, thread-safe, methods return new objects.'],
+['Old API time zone limit?','No real zone support; TimeZone was messy. New API has ZoneId and ZonedDateTime.'],
+['What is LocalDate?','Date only, e.g. 2026-12-19.'],['What is LocalTime?','Time only, e.g. 10:30.'],['What is LocalDateTime?','Date and time with no zone.'],['What is ZonedDateTime?','Date, time and zone, so it identifies an exact moment.'],
+['What is UTC?','Reference time at offset +00:00.'],['What are time zones?','Regions sharing an offset and daylight saving rules, named like Europe/London.'],
+['How many ZoneIds?','About 600, depends on the JDK. Check with <code>ZoneId.getAvailableZoneIds().size()</code>.'],
+['What is Instant?','A UTC point on the timeline counted from the 1970 epoch.'],
+['currentTimeMillis vs Instant?','currentTimeMillis returns a long of epoch millis; Instant is the typed, nanosecond version.'],
+['What is an epoch converter?','Converts epoch values to dates: <code>Instant.ofEpochSecond(s)</code>, <code>toEpochMilli()</code>.'],
+['What is Duration and PT?','Time between two points; ISO text starts with PT, e.g. PT2H30M.'],
+['What is Period and P?','Calendar years, months, days, e.g. P1Y2M3D.'],
+['Duration vs Period?','Duration is exact time; Period is calendar distance and handles month lengths.'],
+['What is DateTimeFormatter?','Converts dates to and from text using patterns.'],
+['MM vs mm?','MM is month, mm is minutes.']
+];
+const RC=[['Why Java 8','March 2014: lambdas, streams, Optional, java.time','#e8590c'],['Lambdas','Target a functional interface; effectively final; invokedynamic','#1971c2'],['Functional interface','One abstract method; annotation checks it','#1971c2'],['Default methods','Body in interface; X.super.m() resolves diamonds','#7048e8'],['Static interface methods','Not inherited or overridden; hiding is for class statics','#7048e8'],['Function family','Predicate, Function, Consumer, Supplier; Bi (no BiSupplier); Unary, Binary','#1971c2'],['Method references','static, bound, arbitrary, constructor','#1971c2'],['Streams','Lazy intermediates, terminal triggers, one-time use, source unchanged','#2f9e44'],['Optional','orElse always evaluates, orElseGet lazily','#e67700'],['Collectors','groupingBy map of groups, partitioningBy true/false, boxed','#0b7285'],['flatMap','map then flatten one level','#2f9e44'],['Dates','java.time immutable; Instant, ZoneId, ZonedDateTime','#087f5b'],['Duration vs Period','PT time vs P calendar; MM month, mm minutes','#087f5b'],['Banking rule','Store an Instant or ZonedDateTime for payments, never a local time without a zone','#c2255c']];
+const CK=['Explain why Java 8 came and its features','Write a lambda and name a functional interface','Explain default/static interface methods and the diamond','Explain method hiding','Choose among Predicate, Function, Consumer, Supplier, Bi, Unary/Binary','Write the four method references','Build a stream pipeline and explain laziness','Use the cheat-sheet operations','Use Optional, including orElse vs orElseGet','Explain groupingBy, partitioningBy, boxed, flatMap','Choose LocalDate, LocalDateTime, ZonedDateTime, Instant','Explain Duration (PT) and Period (P)','I ran the example and the output matches','I committed this to GitHub'];
+$('#app').innerHTML=P.map(p=>`<section id="${p[0]}" style="--c:${p[2]}"><h2>${p[1]}</h2>${p[3]}</section>`).join('');
+$('#nav').innerHTML=P.map(p=>`<a href="#${p[0]}" style="--c:${p[2]}">${p[1]}</a>`).join('');
+$('#qs').innerHTML=QA.map((q,i)=>`<details data-t="${(q[0]+q[1]).toLowerCase()}"><summary>${i+1}. ${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+$('#q').oninput=e=>{const v=e.target.value.toLowerCase();document.querySelectorAll('#qs details').forEach(d=>d.style.display=d.dataset.t.includes(v)?'':'none')};
+$('#rc').innerHTML=RC.map(r=>`<div style="--k:${r[2]}"><b>${r[0]}:</b> ${r[1]}</div>`).join('');
+let saved={};try{saved=JSON.parse(localStorage.getItem('j8ck')||'{}')}catch(e){}
+$('#ck').innerHTML=CK.map((c,i)=>`<label><input type="checkbox" data-i="${i}" ${saved[i]?'checked':''}> ${c}</label>`).join('');
+$('#ck').onchange=e=>{saved[e.target.dataset.i]=e.target.checked;try{localStorage.setItem('j8ck',JSON.stringify(saved))}catch(x){}};
+document.addEventListener('click',e=>{if(e.target.classList.contains('cp')){const t=e.target.nextElementSibling.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1200)})}});
+addEventListener('scroll',()=>{const h=document.documentElement;$('#bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
+</script></body></html>
