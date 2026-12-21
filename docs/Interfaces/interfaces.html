@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java Interfaces Deep Dive</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d2330;--mut:#5b6475;--card:#fff;--bd:#dcd8cf;--code:#151a24;--i:#1e6fd9;--a:#7a3fc4;--c:#d9680f;--r:#0f8a5f;--m:#c42b4f}
+@media(prefers-color-scheme:dark){:root{--bg:#10141c;--fg:#e6e9f0;--mut:#9aa3b5;--card:#181e2a;--bd:#2c3446;--code:#0a0d13;--i:#5aa2ff;--a:#b98cf0;--c:#ff9a4d;--r:#45d19a;--m:#ff6f8f}}
+*{box-sizing:border-box}html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Georgia,'Times New Roman',serif}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--i);z-index:20}
+nav{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--bd);padding:10px 12px 6px;display:flex;gap:14px;overflow-x:auto;white-space:nowrap;font:14px system-ui,sans-serif}
+nav a{color:var(--fg);text-decoration:none;padding:2px 0;border-bottom:3px solid var(--k)}
+main{max-width:920px;margin:auto;padding:16px}
+h1{font-size:2rem;margin:.6em 0 .2em}
+section{border-left:6px solid var(--k);padding:4px 0 4px 16px;margin:34px 0}
+section h2{color:var(--k);margin:.2em 0}
+h3{margin:1.2em 0 .3em}
+.I{--k:var(--i)}.A{--k:var(--a)}.C{--k:var(--c)}.R{--k:var(--r)}.M{--k:var(--m)}
+.co{border:1px solid var(--bd);border-left:5px solid var(--k);background:var(--card);padding:8px 12px;margin:12px 0;border-radius:4px;font-size:.95rem}
+.co b.l{font-family:system-ui,sans-serif;color:var(--k)}
+.cd{position:relative;margin:12px 0}
+.cd pre{margin:0;background:var(--code);color:#e3e8f2;padding:14px;border-radius:6px;overflow-x:auto;font:13px/1.5 Consolas,Menlo,monospace}
+.cd button{position:absolute;top:6px;right:6px;font:12px system-ui;background:#2d3650;color:#fff;border:0;border-radius:4px;padding:3px 9px;cursor:pointer}
+.k{color:#ff9d6e}.s{color:#8fd68f}.cm{color:#7f8aa3}.t{color:#7cc0ff}
+.out{background:var(--card);border:1px dashed var(--k);padding:8px 12px;font:13px monospace;white-space:pre-wrap;border-radius:4px}
+table{border-collapse:collapse;width:100%;font:14px system-ui,sans-serif;display:block;overflow-x:auto}
+th,td{border:1px solid var(--bd);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--card)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:620px){.g{grid-template-columns:1fr}}
+.bad,.ok{padding:8px 10px;border-radius:4px;font-size:.9rem}
+.bad{border:1px solid #c33;background:rgba(220,50,50,.1)}.ok{border:1px solid #2a9d5c;background:rgba(40,160,90,.1)}
+svg{max-width:100%;height:auto;background:var(--card);border:1px solid var(--bd);border-radius:6px;margin:10px 0}
+svg text{fill:var(--fg);font:12px system-ui,sans-serif}
+details{border:1px solid var(--bd);background:var(--card);border-radius:4px;margin:6px 0;padding:6px 12px}
+summary{cursor:pointer;font-weight:bold}
+#q{width:100%;padding:8px;font:16px system-ui;border:1px solid var(--bd);border-radius:4px;background:var(--card);color:var(--fg)}
+.rc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.rc div{border-left:5px solid var(--k);background:var(--card);padding:6px 10px;font-size:.9rem}
+li.chk{list-style:none;margin:6px 0}
+</style></head><body>
+<div id="bar"></div>
+<nav><a class="I" href="#p1">Interfaces</a><a class="A" href="#p2">Abstract vs interface</a><a class="C" href="#p3">Runnable/Callable</a><a class="R" href="#p4">AutoCloseable</a><a class="M" href="#p5">Marker interfaces</a><a class="I" href="#p6">Examples</a><a class="A" href="#p7">Pitfalls</a><a class="C" href="#p8">Q&amp;A</a><a class="R" href="#p10">Recap</a><a class="M" href="#p9">Checklist</a></nav>
+<main>
+<h1>Java Interfaces: Deep Dive</h1>
+<p>A reference for Ashish, built on banking examples. Each idea is explained in plain English first, then shown in code.</p>
+
+<section id="p1" class="I"><h2>Part 1: Interfaces</h2>
+<h3>1. What is an interface?</h3>
+<p>An interface is a <b>contract</b>: it says <b>what</b> a class must be able to do, not <b>how</b>.</p>
+<div class="co"><b class="l">Analogy:</b> Every bank card must support tap, chip and PIN. Each bank builds it differently, but the shop terminal works with all of them.</div>
+<svg viewBox="0 0 600 150"><rect x="200" y="8" width="200" height="40" fill="none" stroke="currentColor" stroke-dasharray="5"/><text x="222" y="33">«interface» PaymentGateway</text>
+<rect x="20" y="95" width="150" height="35" fill="none" stroke="currentColor"/><text x="42" y="117">CardGateway</text><rect x="225" y="95" width="150" height="35" fill="none" stroke="currentColor"/><text x="255" y="117">UpiGateway</text><rect x="430" y="95" width="150" height="35" fill="none" stroke="currentColor"/><text x="452" y="117">NetBankingGateway</text>
+<path d="M95 95L260 48M300 95V48M505 95L340 48" stroke="currentColor" fill="none"/></svg>
+<h3>2. Before Java 8</h3>
+<p>Only abstract methods and constants.</p>
+<div class="co"><b class="l">Premise check:</b> "Interfaces have only abstract methods" is true only up to Java 7. Java 8 added default and static methods. Java 9 added private methods.</div>
+<div class="co"><b class="l">Premise check:</b> Interface fields are always <code>public static final</code>. Interface methods are <code>public abstract</code> unless they are default, static or private.</div>
+<pre class="cdsrc">interface PaymentGateway {
+    int MAX_RETRIES = 3;               // public static final
+    boolean pay(String account, double amount); // public abstract
+}</pre>
+<h3>3. Java 8: default and static methods</h3>
+<p>A <b>default method</b> has a body inside the interface. A <b>static method</b> belongs to the interface name only and is not inherited.</p>
+<pre class="cdsrc">interface PaymentGateway {
+    boolean pay(String acc, double amt);
+    default double fee(double amt) { return amt * 0.01; }       // returns a value
+    static String version() { return "v2"; }                    // PaymentGateway.version()
+}</pre>
+<h3>4. Java 9: private methods</h3>
+<p>Private methods are helpers shared by default methods. They are invisible to implementers.</p>
+<pre class="cdsrc">interface PaymentGateway {
+    default String receipt(double a) { return format("PAID", a); }
+    default String refund(double a)  { return format("REFUND", a); }
+    private String format(String t, double a) { return t + ":" + a; }
+}</pre>
+<h3>5. Timeline</h3>
+<svg viewBox="0 0 600 90"><line x1="30" y1="40" x2="570" y2="40" stroke="currentColor"/><circle cx="120" cy="40" r="6" fill="#1e6fd9"/><text x="40" y="70">Java 7: abstract + constants</text><circle cx="330" cy="40" r="6" fill="#d9680f"/><text x="270" y="25">Java 8: default + static</text><circle cx="500" cy="40" r="6" fill="#0f8a5f"/><text x="440" y="70">Java 9: private</text></svg>
+<div class="co"><b class="l">Java version:</b> Java 8 (2014) and Java 9 (2017).</div>
+<h3>6. Multiple inheritance</h3>
+<p>A class can <b>extend one class</b> but <b>implement many interfaces</b>. It gets behaviour from several sources without the state clashes that multiple class inheritance would cause.</p>
+<h3>7. The diamond problem</h3>
+<p>Two interfaces with the same default method leave Java unsure which to call. The class must choose.</p>
+<svg viewBox="0 0 600 120"><rect x="60" y="10" width="170" height="30" fill="none" stroke="currentColor"/><text x="85" y="30">Debit.label()</text><rect x="370" y="10" width="170" height="30" fill="none" stroke="currentColor"/><text x="395" y="30">Credit.label()</text><rect x="215" y="80" width="170" height="30" fill="none" stroke="currentColor"/><text x="245" y="100">Card (must override)</text><path d="M145 40L260 80M455 40L340 80" stroke="currentColor"/></svg>
+<pre class="cdsrc">interface Debit  { default String label() { return "debit"; } }
+interface Credit { default String label() { return "credit"; } }
+class Card implements Debit, Credit { }   // COMPILE ERROR: inherits unrelated defaults
+
+class Card implements Debit, Credit {     // FIX
+    public String label() { return Debit.super.label() + "/" + Credit.super.label(); }
+}</pre>
+<h3>8. Method resolution order</h3>
+<p><b>1) The class wins. 2) Otherwise the most specific interface wins.</b></p>
+<svg viewBox="0 0 600 60"><text x="20" y="35">Class method → most specific sub-interface default → less specific interface default</text></svg>
+<pre class="cdsrc">interface A { default String who() { return "A"; } }
+interface B extends A { default String who() { return "B"; } }
+class C implements A, B { }
+class D implements A, B { public String who() { return "D"; } }
+// new C().who() -> "B" (B is more specific)   new D().who() -> "D" (class wins)</pre>
+<h3>9. Static methods are not overridable</h3>
+<pre class="cdsrc">interface Util { static String id() { return "iface"; } }
+class Impl implements Util { static String id() { return "class"; } } // unrelated, NOT an override
+// Util.id() -> "iface"; new Impl().id() won't call Util's; Impl.id() -> "class"</pre>
+<h3>10. Main in an interface</h3>
+<pre class="cdsrc">public interface Hello { static void main(String[] a) { System.out.println("hi"); } }
+// javac Hello.java &amp;&amp; java Hello</pre>
+<div class="co"><b class="l">Premise check:</b> Yes, an interface can have a main method and run it directly.</div>
+<h3>11. Functional interfaces</h3>
+<p>Exactly one abstract method, so a lambda can implement it. <code>@FunctionalInterface</code> makes the compiler check that rule. Default and static methods do not count.</p>
+<pre class="cdsrc">@FunctionalInterface interface FeeRule { double apply(double amt); }
+FeeRule r = amt -> amt * 0.02;</pre>
+<div class="co"><b class="l">Interview tip:</b> Say "class wins, then most specific interface, otherwise I override and use X.super.m()".</div>
+<div class="co"><b class="l">JVM view:</b> Default methods are real method bodies stored in the interface class file. The JVM looks up the class hierarchy first, then interfaces, using invokeinterface/invokevirtual.</div>
+</section>
+
+<section id="p2" class="A"><h2>Part 2: Abstract class vs interface</h2>
+<table><tr><th></th><th>Abstract class</th><th>Interface</th></tr>
+<tr><td>Keyword</td><td>abstract class, extends</td><td>interface, implements</td></tr>
+<tr><td>Inheritance</td><td>Single class</td><td>Many interfaces</td></tr>
+<tr><td>State</td><td>Instance fields</td><td>Only constants</td></tr>
+<tr><td>Constructors</td><td>Yes</td><td>No</td></tr>
+<tr><td>Method types</td><td>Any</td><td>abstract, default, static, private</td></tr>
+<tr><td>Access modifiers</td><td>Any</td><td>public by default</td></tr>
+<tr><td>Use when</td><td>Shared state, template method</td><td>Behaviour contract</td></tr></table>
+<h3>13. Example: both together</h3>
+<pre class="cdsrc">interface Chargeable { void charge(double amt); }
+abstract class BaseAccount {
+    protected double balance;
+    BaseAccount(double b) { balance = b; }
+}
+class Savings extends BaseAccount implements Chargeable {
+    Savings(double b) { super(b); }
+    public void charge(double amt) { balance -= amt; }
+}</pre>
+<div class="co"><b class="l">Interview tip:</b> Prefer interfaces for behaviour, abstract classes for shared state and a template method.</div></section>
+
+<section id="p3" class="C"><h2>Part 3: Runnable and Callable</h2>
+<p><b>Runnable</b> does a job and returns nothing. <b>Callable</b> does a job and hands back a result.</p>
+<div class="co"><b class="l">Premise check:</b> Callable&lt;V&gt; has call() returning V that may throw a checked Exception. Runnable has run() returning void and cannot throw a checked exception.</div>
+<pre class="cdsrc">Runnable log = () -> System.out.println("txn logged");
+Callable&lt;Double&gt; bal = () -> db.fetchBalance("AC1");  // may throw SQLException</pre>
+<h3>17-18. ExecutorService and Future</h3>
+<p><code>submit(Callable)</code> returns a <b>Future</b>, a claim ticket for the result. <b>get()</b> blocks until ready and wraps task failures in ExecutionException.</p>
+<svg viewBox="0 0 600 70"><text x="10" y="25">Callable → ExecutorService (pool) → Future&lt;V&gt; ← future.get() (blocks)</text><text x="10" y="50">Exception inside task → ExecutionException (cause = original)</text></svg>
+<pre class="cdsrc">ExecutorService ex = Executors.newFixedThreadPool(2);
+Future&lt;Double&gt; f = ex.submit(() -> 42.0);
+try { Double v = f.get(2, TimeUnit.SECONDS); }
+catch (TimeoutException e) { f.cancel(true); }
+catch (ExecutionException e) { e.getCause(); }
+// also: f.isDone(), f.cancel(true)</pre>
+<h3>19. Callable in a Thread</h3>
+<div class="co"><b class="l">Premise check:</b> Thread accepts only Runnable.</div>
+<pre class="cdsrc">new Thread(callable);                   // ERROR: no such constructor
+FutureTask&lt;Double&gt; ft = new FutureTask&lt;&gt;(callable);
+new Thread(ft).start(); ft.get();       // FIX (or use ExecutorService)</pre>
+<div class="co"><b class="l">JVM view:</b> Both objects live on the heap. The pool's worker thread takes the task from a queue and runs it. The Future is a heap handle that stores the result or exception.</div>
+<div class="co"><b class="l">Banking link:</b> Fetch balances from three systems in parallel, with a timeout so the screen never hangs.</div></section>
+
+<section id="p4" class="R"><h2>Part 4: AutoCloseable and Closeable</h2>
+<p>A <b>resource</b> (file, socket, DB connection) must be released. If you forget, you leak handles until the system fails.</p>
+<div class="co"><b class="l">Premise check:</b> Closeable extends AutoCloseable. Closeable.close() throws IOException. AutoCloseable.close() throws Exception, so an implementing class can narrow it.</div>
+<h3>23. try-with-resources</h3>
+<svg viewBox="0 0 600 60"><text x="10" y="25">open A → open B → body runs → close B → close A (reverse order)</text><text x="10" y="48">Body exception is primary; close exceptions are added as suppressed.</text></svg>
+<pre class="cdsrc">try (A a = new A("A"); B b = new B("B")) { body(); }
+// prints close order: B then A
+catch (Exception e) { for (Throwable t : e.getSuppressed()) System.out.println(t); }</pre>
+<h3>26. Your own AutoCloseable</h3>
+<pre class="cdsrc">class StatementSession implements AutoCloseable {
+    StatementSession() { System.out.println("logged on"); }
+    @Override public void close() { System.out.println("logged off"); }
+}</pre>
+<h3>27. JDBC</h3>
+<pre class="cdsrc">String sql = "SELECT bal FROM acct WHERE id=?";
+try (Connection c = ds.getConnection();
+     PreparedStatement ps = c.prepareStatement(sql)) {
+    ps.setString(1, id);
+    try (ResultSet rs = ps.executeQuery()) { if (rs.next()) use(rs.getDouble(1)); }
+}</pre>
+<div class="co"><b class="l">Common mistake:</b> Closing manually in finally. A close() exception in finally hides the real one, and nested finally blocks get messy.</div></section>
+
+<section id="p5" class="M"><h2>Part 5: Marker interfaces</h2>
+<p>A <b>marker interface</b> has no methods. It only tags a class so the JVM or a library treats it differently.</p>
+<div class="co"><b class="l">Premise check:</b> Cloneable and Serializable have no methods. Object.clone() throws CloneNotSupportedException if the class does not implement Cloneable.</div>
+<h3>30-31. Cloneable, shallow vs deep</h3>
+<svg viewBox="0 0 600 100"><text x="10" y="20">Shallow: txn1.items ──┐</text><text x="10" y="45">                      ├──► same List</text><text x="10" y="70">         txn2.items ──┘</text><text x="320" y="20">Deep: txn1.items → List A</text><text x="320" y="70">      txn2.items → List B (copy)</text></svg>
+<pre class="cdsrc">class Transaction implements Cloneable {
+    List&lt;String&gt; notes = new ArrayList&lt;&gt;();
+    @Override public Transaction clone() throws CloneNotSupportedException {
+        Transaction t = (Transaction) super.clone();
+        t.notes = new ArrayList&lt;&gt;(notes);   // deep step
+        return t;
+    }
+}</pre>
+<h3>32. Why clone is poor design</h3>
+<p>It skips constructors, needs casts, and makes final fields hard to set. Use a copy constructor:</p>
+<pre class="cdsrc">Transaction(Transaction o) { this.notes = new ArrayList&lt;&gt;(o.notes); }</pre>
+<h3>33-37. Serializable</h3>
+<svg viewBox="0 0 600 50"><text x="10" y="30">Object → ObjectOutputStream → bytes (file/cache/network) → ObjectInputStream → Object</text></svg>
+<pre class="cdsrc">class CachedAccount implements Serializable {
+    private static final long serialVersionUID = 1L;  // version check
+    String id; transient String pin;                    // pin skipped
+}</pre>
+<p><b>serialVersionUID</b>: if it differs on read, you get InvalidClassException. <b>transient</b> fields are skipped and come back as null or 0.</p>
+<div class="co"><b class="l">Common mistake:</b> Deserializing untrusted bytes can run attacker-chosen code. <b>Banking rule:</b> never deserialize data you did not produce.</div>
+<p>Modern alternatives: JSON with Jackson, and records for immutable data.</p></section>
+
+<section id="p6" class="I"><h2>Part 6: Banking examples (runnable)</h2>
+<h3>Example A: PaymentGateway</h3>
+<p>An interface with default, static and private methods, and two implementations.</p>
+<pre class="cdsrc">package bank;
+interface PaymentGateway {
+    String name();
+    default String receipt(double a) { return fmt(name(), a); }
+    static PaymentGateway of(String t) {
+        return t.equals("UPI") ? new UpiGateway() : new CardGateway();
+    }
+    private String fmt(String n, double a) { return n + " paid " + a; }
+}
+class CardGateway implements PaymentGateway { public String name() { return "Card"; } }
+class UpiGateway implements PaymentGateway { public String name() { return "UPI"; } }
+public class ExampleA {
+    public static void main(String[] args) {
+        System.out.println(PaymentGateway.of("UPI").receipt(500));
+        System.out.println(PaymentGateway.of("CARD").receipt(250));
+    }
+}</pre>
+<div class="out">UPI paid 500.0
+Card paid 250.0</div>
+<p>Step by step: the static factory picks the class, receipt() is the inherited default, and the private helper formats the text.</p>
+<h3>Example B: Callable and Future</h3>
+<pre class="cdsrc">package bank;
+import java.util.concurrent.*;
+public class ExampleB {
+    public static void main(String[] args) throws Exception {
+        ExecutorService ex = Executors.newSingleThreadExecutor();
+        Callable&lt;Double&gt; interest = () -> 10000 * 0.07;
+        Future&lt;Double&gt; f = ex.submit(interest);
+        try { System.out.println("Interest: " + f.get(2, TimeUnit.SECONDS)); }
+        catch (ExecutionException e) { System.out.println("Failed: " + e.getCause()); }
+        finally { ex.shutdown(); }
+    }
+}</pre>
+<div class="out">Interest: 700.0000000000001</div>
+<p>The task runs on the pool thread, get() waits up to 2 seconds, and a failure inside call() would show up as ExecutionException. The floating-point tail is why banks use BigDecimal.</p>
+<h3>Example C: BankStatement with suppressed exception</h3>
+<pre class="cdsrc">package bank;
+public class ExampleC {
+    static class BankStatement implements AutoCloseable {
+        public void close() throws Exception { throw new Exception("close failed"); }
+    }
+    public static void main(String[] args) {
+        try (BankStatement s = new BankStatement()) {
+            throw new IllegalStateException("body failed");
+        } catch (Exception e) {
+            System.out.println("Primary: " + e.getMessage());
+            for (Throwable t : e.getSuppressed()) System.out.println("Suppressed: " + t.getMessage());
+        }
+    }
+}</pre>
+<div class="out">Primary: body failed
+Suppressed: close failed</div>
+<p>The body throws first. Java still calls close(), and the second failure is attached to the first rather than replacing it.</p>
+<h3>Example D: Transaction copies</h3>
+<pre class="cdsrc">package bank;
+import java.io.*;
+import java.util.*;
+public class ExampleD {
+    static class Txn implements Cloneable, Serializable {
+        private static final long serialVersionUID = 1L;
+        List&lt;String&gt; notes = new ArrayList&lt;&gt;();
+        transient String otp = "9921";
+        Txn() {}
+        Txn(Txn o) { notes = new ArrayList&lt;&gt;(o.notes); }          // copy constructor
+        @Override public Txn clone() throws CloneNotSupportedException {
+            Txn t = (Txn) super.clone(); t.notes = new ArrayList&lt;&gt;(notes); return t;
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        Txn a = new Txn(); a.notes.add("salary");
+        Txn b = a.clone(); b.notes.add("clone-only");
+        Txn c = new Txn(a);
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        try (ObjectOutputStream o = new ObjectOutputStream(bo)) { o.writeObject(a); }
+        Txn d;
+        try (ObjectInputStream i = new ObjectInputStream(new ByteArrayInputStream(bo.toByteArray()))) { d = (Txn) i.readObject(); }
+        System.out.println(a.notes + " " + b.notes + " " + c.notes + " " + d.notes + " otp=" + d.otp);
+    }
+}</pre>
+<div class="out">[salary] [salary, clone-only] [salary] [salary] otp=null</div>
+<p>The deep clone leaves the original untouched. The copy constructor gives the same result. The serialized copy loses the transient otp.</p></section>
+
+<section id="p7" class="A"><h2>Part 7: Common pitfalls</h2>
+<div class="g"><div class="bad"><b>Wrong:</b> int count; in an interface (it becomes a constant).</div><div class="ok"><b>Right:</b> keep state in an abstract class.</div>
+<div class="bad"><b>Wrong:</b> two same-signature defaults, no override.</div><div class="ok"><b>Right:</b> override and call X.super.m().</div>
+<div class="bad"><b>Wrong:</b> impl.staticMethod() on an interface static.</div><div class="ok"><b>Right:</b> InterfaceName.staticMethod().</div>
+<div class="bad"><b>Wrong:</b> new Thread(callable).</div><div class="ok"><b>Right:</b> FutureTask or ExecutorService.</div>
+<div class="bad"><b>Wrong:</b> future.get() with no timeout.</div><div class="ok"><b>Right:</b> get(2, SECONDS) and handle TimeoutException.</div>
+<div class="bad"><b>Wrong:</b> close() in finally.</div><div class="ok"><b>Right:</b> try-with-resources.</div>
+<div class="bad"><b>Wrong:</b> shallow clone with a mutable List.</div><div class="ok"><b>Right:</b> copy the list too, or use a copy constructor.</div>
+<div class="bad"><b>Wrong:</b> no serialVersionUID.</div><div class="ok"><b>Right:</b> declare it explicitly.</div>
+<div class="bad"><b>Wrong:</b> deserializing untrusted bytes.</div><div class="ok"><b>Right:</b> use JSON with validation, or an ObjectInputFilter.</div>
+<div class="bad"><b>Wrong:</b> implements Cloneable without overriding clone().</div><div class="ok"><b>Right:</b> override clone() as public and deep-copy the fields.</div></div></section>
+
+<section id="p8" class="C"><h2>Part 8: Q&amp;A</h2>
+<input id="q" placeholder="Search questions..." aria-label="Search questions">
+<div id="qa"></div></section>
+
+<section id="p10" class="R"><h2>Part 10: Concept recap</h2><div class="rc">
+<div class="I"><b>Interfaces:</b> contract, public abstract by default, Java 8 default and static, Java 9 private</div>
+<div class="I"><b>Multiple inheritance:</b> implement many; diamond fixed by override or X.super.m()</div>
+<div class="I"><b>Resolution:</b> class wins, then most specific interface</div>
+<div class="A"><b>Interface vs abstract:</b> state and constructors only in abstract classes</div>
+<div class="C"><b>Runnable</b> run, void, no checked exception. <b>Callable</b> call, returns value, may throw</div>
+<div class="C"><b>Future:</b> get, get with timeout, ExecutionException wraps failures</div>
+<div class="R"><b>AutoCloseable</b> throws Exception; <b>Closeable</b> throws IOException</div>
+<div class="R"><b>try-with-resources:</b> reverse close order, suppressed exceptions</div>
+<div class="M"><b>Cloneable:</b> marker, shallow unless overridden, prefer copy constructors</div>
+<div class="M"><b>Serializable:</b> marker, serialVersionUID, transient skipped, never deserialize untrusted data</div>
+<div class="M"><b>Banking rule:</b> close every statement and protect serialized customer data</div></div></section>
+
+<section id="p9" class="M"><h2>Part 9: Checklist</h2><ul id="cl" style="padding:0"></ul></section>
+</main>
+<script>
+// code panels: highlight + copy
+document.querySelectorAll('pre.cdsrc').forEach(function(p){
+  var raw=p.textContent, w=document.createElement('div'); w.className='cd';
+  var h=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  h=h.replace(/(\/\/.*)/g,'<span class="cm">$1</span>').replace(/("[^"]*")/g,'<span class="s">$1</span>')
+   .replace(/\b(public|private|class|interface|static|default|implements|extends|return|new|try|catch|finally|throws|throw|void|final|abstract|package|import|transient|super|if)\b/g,'<span class="k">$1</span>');
+  var pre=document.createElement('pre'); pre.innerHTML=h;
+  var b=document.createElement('button'); b.textContent='Copy';
+  b.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(raw).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)})};
+  w.appendChild(pre);w.appendChild(b);p.replaceWith(w);
+});
+// progress bar
+addEventListener('scroll',function(){var d=document.documentElement;document.getElementById('bar').style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%'});
+// Q&A
+var QA=[
+["What is an interface?","A contract of what a class can do, not how. Banking: PaymentGateway."],
+["How do interfaces only having abstract methods change from Java 7 to Java 8?","They stopped being abstract-only: Java 8 added default and static methods. Banking: add fee() to PaymentGateway without breaking old gateways."],
+["What did Java 8 add to interfaces?","Default methods (with bodies) and static methods."],
+["What did Java 9 add to interfaces?","Private methods, used as helpers for default methods."],
+["Can a default method return a value?","Yes, any type. default double fee(double a){return a*0.01;}"],
+["How do interfaces solve the multiple inheritance problem in Java?","A class extends one class but implements many interfaces, so behaviour is shared without sharing instance state."],
+["What is the diamond problem with default methods, and how is it solved?","Two interfaces give the same default; the class gets a compile error unless it overrides, usually calling A.super.m()."],
+["What is the method resolution order for default methods?","The class wins, then the most specific sub-interface."],
+["Can static methods in an interface be overridden?","No, they are not inherited. Call them on the interface name."],
+["Can an interface have a main method?","Yes. Declare public static void main and run it with java InterfaceName."],
+["Can an interface have variables? What are their default modifiers?","Yes, but they are always public static final constants."],
+["Why are interface methods public by default?","Because an interface is a public contract that implementers must expose; weaker access would break callers."],
+["What is the difference between an interface and an abstract class?","Abstract classes hold state and constructors with single inheritance; interfaces define contracts with multiple inheritance. Banking: BaseAccount (abstract) vs Chargeable (interface)."],
+["Can an interface have a constructor? Can an abstract class?","Interface no; abstract class yes, called through super() by subclasses."],
+["When should you use an interface, and when an abstract class?","Interface for behaviour, abstract class for shared state or a template method."],
+["Can an abstract class implement an interface without implementing its methods?","Yes; the first concrete subclass must implement them."],
+["What is the difference between Runnable and Callable?","Runnable: run(), void, no checked exceptions. Callable: call(), returns V, may throw Exception."],
+["Can Callable throw a checked exception? Can Runnable?","Callable yes; Runnable no."],
+["Can you pass a Callable directly to a Thread? Why not?","No. Thread only accepts Runnable. Wrap it in FutureTask or submit it to an ExecutorService."],
+["What does Future represent?","A handle to the pending result of an async task."],
+["How does Future.get() behave, and what exception wraps a task's failure?","It blocks until done; failures come wrapped in ExecutionException (see getCause())."],
+["How do you avoid blocking forever on Future.get()?","Use get(timeout, unit) and handle TimeoutException."],
+["What does Future.cancel do?","It tries to cancel the task; cancel(true) interrupts it if running. It returns false if the task already finished."],
+["What is the difference between AutoCloseable and Closeable?","Closeable extends AutoCloseable and narrows close() to throw IOException."],
+["What is try-with-resources?","Syntax that closes resources automatically when the block ends."],
+["In what order are resources closed?","Reverse order of declaration."],
+["What is a suppressed exception, and how do you read it?","A close() exception attached to the primary one; read it with e.getSuppressed()."],
+["Does try-with-resources close a resource if the body throws?","Yes, always."],
+["Which JDBC types must be closed, and why?","Connection, Statement/PreparedStatement and ResultSet; otherwise connections and cursors leak and the pool runs dry."],
+["Why is try-with-resources better than closing in finally?","Shorter, closes in the right order, and keeps the original exception by suppressing close failures."],
+["What is a marker interface?","An interface with no methods that tags a class for the JVM or a library."],
+["What does Cloneable do, and what happens if you call clone() without it?","It permits Object.clone() to copy; without it you get CloneNotSupportedException."],
+["What is the difference between a shallow clone and a deep clone?","Shallow shares nested mutable objects; deep copies them too."],
+["Why is clone() considered poor design?","It skips constructors, needs casts, struggles with final fields, and is easy to get wrong."],
+["What is a copy constructor, and why is it preferred?","A constructor that takes the same type and copies its fields. It is explicit, type-safe, and works with final fields."],
+["What does Serializable do?","It allows ObjectOutputStream to turn an object into bytes and back."],
+["What is serialVersionUID, and why declare it?","A version number for the class; if it differs when reading, InvalidClassException is thrown. Declaring it avoids accidental breakage."],
+["What does transient do?","Marks a field to be skipped in serialization (e.g. password, PIN)."],
+["Why is deserializing untrusted data dangerous?","Crafted bytes can trigger malicious code during object construction. Never deserialize what you did not produce."],
+["Name the modern alternatives to Java serialization.","JSON via Jackson, Protocol Buffers, and records as immutable data carriers."],
+["Can a class implement two interfaces with the same default method? What must it do?","Yes, but it must override and may pick one with X.super.m()."],
+["What is the difference between a static method in a class and a static method in an interface?","Class statics are inherited by subclasses; interface statics are not and are called only via the interface name."],
+["Can an interface extend another interface? Can it extend a class?","It can extend many interfaces. It cannot extend a class."],
+["What is a functional interface, and how does it relate to default methods?","One abstract method; any number of default and static methods are allowed."],
+["What does the @FunctionalInterface annotation enforce?","A compile error if the interface does not have exactly one abstract method."],
+["Can an abstract class have a static main method, and how is it run?","Yes; java ClassName runs it. It needs no instance."],
+["What is the difference between Future.get() and CompletableFuture.join()?","get() throws checked exceptions (ExecutionException, InterruptedException); join() throws the unchecked CompletionException."],
+["What happens if an exception is thrown in close() and the body has no exception?","That exception propagates as the primary exception."],
+["Why does Java use interfaces for Serializable instead of an abstract class?","A class can only extend one class, so an interface can be added to any class, even one that already has a parent."],
+["Can a marker interface be used to change the behaviour of your own code? Give an example.","Yes, check with instanceof. Example: interface Auditable{} and an audit step that runs only for instances of it."]];
+var box=document.getElementById('qa');
+QA.forEach(function(x,i){var d=document.createElement('details');d.innerHTML='<summary>'+(i+1)+'. '+x[0]+'</summary><p>'+x[1]+'</p>';box.appendChild(d)});
+document.getElementById('q').addEventListener('input',function(e){var v=e.target.value.toLowerCase();box.querySelectorAll('details').forEach(function(d){d.style.display=d.textContent.toLowerCase().indexOf(v)>-1?'':'none'})});
+// checklist
+var items=["I can explain how interfaces grew from Java 7 to Java 9","I can explain how interfaces handle multiple inheritance and the diamond problem","I can explain method resolution order for default methods","I can choose between an interface and an abstract class","I can explain Runnable vs Callable and use Future with a timeout","I can write a try-with-resources block and explain suppressed exceptions","I can explain marker interfaces and shallow vs deep clone","I can explain serialization, serialVersionUID, and transient","I ran all four examples and the output matches","I committed this to GitHub"];
+var st={};try{st=JSON.parse(localStorage.getItem('ifc')||'{}')}catch(e){}
+var ul=document.getElementById('cl');
+items.forEach(function(t,i){var l=document.createElement('li');l.className='chk';var c=document.createElement('input');c.type='checkbox';c.id='c'+i;c.checked=!!st[i];
+c.onchange=function(){st[i]=c.checked;try{localStorage.setItem('ifc',JSON.stringify(st))}catch(e){}};
+var lb=document.createElement('label');lb.htmlFor=c.id;lb.textContent=' '+t;l.appendChild(c);l.appendChild(lb);ul.appendChild(l)});
+</script></body></html>
