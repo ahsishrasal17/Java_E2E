@@ -1,5 +1,7 @@
 package org.ashish.learning.Collection.Queue;
 
+import org.ashish.learning.CoreConcepts.ComparatorAndComparable.Comparator.Comparator;
+
 import java.util.PriorityQueue;
 import java.util.Queue;
 
